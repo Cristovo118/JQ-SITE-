@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Meu Site</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<style>
+/* layout: uma tela por vez; menu flutuante no celular, lateral no computador */
+:root{--bg:#f1f5f3;--card:#fff;--fg:#10231f;--muted:#566b65;--line:#dbe6e2;--soft:#e6efec;--accent:#0b6e5f;--on:#fff;--hero:#0d3b34;--hero-fg:#f2fbf8;--pop:#ffb547;--pop-fg:#2b1a00;--shadow:0 10px 30px rgba(13,59,52,.10)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#091513;--card:#11221f;--fg:#e6f3ef;--muted:#93aea6;--line:#1f3934;--soft:#172e29;--accent:#4fd1b5;--on:#06201b;--hero:#14453c;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#091513;--card:#11221f;--fg:#e6f3ef;--muted:#93aea6;--line:#1f3934;--soft:#172e29;--accent:#4fd1b5;--on:#06201b;--hero:#14453c;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+main{max-width:660px;margin:0 auto;padding-block:24px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,.count{font-family:"Bricolage Grotesque",system-ui,sans-serif;text-wrap:balance}
+h1{font-size:2rem;line-height:1.15;margin:0 0 18px;font-weight:800}
+h2{font-size:1.15rem;margin:0 0 10px}
+section:not([hidden]){animation:entra .25s ease-out}
+@keyframes entra{from{transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.hero{background:var(--hero);color:var(--hero-fg);border-radius:28px;padding:28px 24px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-35px;top:-45px;width:130px;height:130px;border-radius:50%;border:26px solid var(--pop);opacity:.9}
+.hero h1{margin:36px 0 6px;font-size:2.4rem;overflow-wrap:anywhere}
+.hero p{opacity:.85;margin:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;color:inherit;text-decoration:none;box-shadow:var(--shadow);transition:transform .15s;min-width:0}
+.tile:hover{transform:translateY(-3px)}
+.tile strong{display:block}.tile small{color:var(--muted)}
+.tile svg{width:42px;height:42px;padding:9px;border-radius:14px;background:var(--soft);color:var(--accent);margin-bottom:14px}
+.destaque{background:var(--pop);color:var(--pop-fg);border:0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.destaque h2{margin:0}
+.count{font-size:3rem;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+p{margin:0 0 10px}.muted{color:var(--muted);font-size:.875rem}
+input,select,textarea{width:100%;font:inherit;font-weight:400;color:var(--fg);background:var(--soft);border:1px solid transparent;border-radius:14px;padding:12px 14px;margin-top:4px}
+label{display:block;margin-bottom:14px;font-weight:600}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:14px;padding:12px 18px;background:var(--accent);color:var(--on)}
+button.sec{background:transparent;color:var(--accent);border:1px solid var(--line);padding:7px 12px;font-size:.875rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center}.row input{min-width:0;margin:0}
+ul{list-style:none;margin:14px 0 0;padding:0}
+li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+li span{flex:1;min-width:0;overflow-wrap:anywhere}
+li input{width:22px;height:22px;margin:0;accent-color:var(--accent);flex:none}
+ul:empty::after{content:"Nenhuma tarefa ainda. Adicione a primeira acima.";color:var(--muted);font-size:.875rem}
+.done{text-decoration:line-through;color:var(--muted)}
+#msgs{height:44vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.msg{max-width:82%;padding:10px 14px;border-radius:18px 18px 18px 4px;background:var(--soft);overflow-wrap:anywhere;align-self:flex-start}
+.msg.me{align-self:flex-end;border-radius:18px 18px 4px 18px;background:var(--accent);color:var(--on)}
+.avatar{width:92px;height:92px;border-radius:30px;background:var(--pop);color:var(--pop-fg);display:grid;place-items:center;font:800 2.6rem "Bricolage Grotesque",system-ui,sans-serif;margin:0 auto 20px}
+nav{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:600px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);display:flex;padding:6px;gap:2px}
+nav a{flex:1 1 auto;min-width:0;text-align:center;text-decoration:none;color:var(--muted);font-size:.68rem;font-weight:600;padding:8px 2px;border-radius:18px}
+nav svg{display:block;margin:0 auto 3px;width:21px;height:21px}
+nav a[aria-current]{background:var(--accent);color:var(--on)}
+@media (min-width:900px){
+ body{padding-left:230px}
+ main{padding-block:40px}
+ nav{top:16px;bottom:16px;left:16px;right:auto;width:200px;margin:0;flex-direction:column;justify-content:flex-start;padding:12px;gap:6px}
+ nav a{flex:none;display:flex;align-items:center;gap:12px;text-align:left;font-size:.95rem;padding:12px 14px}
+ nav svg{margin:0}
+}
+.abas{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:18px;margin-bottom:14px}
+.abas button{flex:1;background:transparent;color:var(--muted)}
+.abas button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+.topo{margin-bottom:12px}.topo h2{margin:0;min-width:0;overflow-wrap:anywhere}
+#amigos button{display:block;width:100%;text-align:left;background:var(--soft);color:var(--fg);margin-top:8px;overflow-wrap:anywhere}
+#msgs:empty::after{content:"Nenhuma mensagem ainda.";color:var(--muted);margin:auto}
+</style>
+
+<main>
+<section id="inicio">
+  <div class="hero"><h1 id="ola">Olá!</h1><p>Bem-vindo ao seu espaço.</p></div>
+  <div class="card destaque"><h2>Tarefas pendentes</h2><div class="count" id="pend">0</div></div>
+  <div class="tiles"><a class="tile" href="#app"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><strong>App</strong><small>Suas tarefas</small></a><a class="tile" href="#chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><strong>Chat</strong><small>Mensagens</small></a><a class="tile" href="#perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><strong>Perfil</strong><small>Seus dados</small></a><a class="tile" href="#configuracao"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><strong>Configuração</strong><small>Tema e texto</small></a></div>
+</section>
+
+<section id="app" hidden>
+  <h1>App</h1>
+  <div class="card"><h2>Lista de tarefas</h2>
+    <form class="row" id="fTask"><input id="task" placeholder="Nova tarefa" aria-label="Nova tarefa"><button>Adicionar</button></form>
+    <ul id="tasks"></ul></div>
+</section>
+
+<section id="chat" hidden>
+  <h1>Chat</h1>
+  <p class="card" id="aviso" role="status">Carregando o chat…</p>
+  <form class="card" id="fLogin" hidden>
+    <h2>Entre para conversar</h2>
+    <label>Apelido (só para criar conta)<input id="lNome" maxlength="30"></label>
+    <label>E-mail<input id="lEmail" type="email" required autocomplete="email"></label>
+    <label>Senha (mínimo 6 caracteres)<input id="lSenha" type="password" minlength="6" required></label>
+    <div class="row"><button>Entrar</button><button type="button" id="criar">Criar conta</button></div>
+    <p style="margin:12px 0 0"><button type="button" class="sec" id="esqueci">Esqueci a senha</button></p>
+  </form>
+  <div id="area" hidden>
+    <div class="abas" role="group" aria-label="Tipo de chat"><button type="button" id="abaG">Global</button><button type="button" id="abaP">Privado</button></div>
+    <div class="card" id="amigosBox" hidden>
+      <h2>Amigos</h2>
+      <p class="muted">Seu código (envie para o amigo):<br><strong id="codigo" style="user-select:all;overflow-wrap:anywhere"></strong></p>
+      <form class="row" id="fAmigo"><input id="amigo" placeholder="Código do amigo" aria-label="Código do amigo"><button>Adicionar</button></form>
+      <div id="amigos"></div>
+    </div>
+    <div class="card" id="conversa">
+      <div class="row topo" id="topo" hidden><button type="button" class="sec" id="voltar">Voltar</button><h2 id="com"></h2></div>
+      <div id="msgs" aria-live="polite"></div>
+      <form class="row" id="fChat"><input id="msg" maxlength="500" placeholder="Digite uma mensagem" aria-label="Mensagem"><button>Enviar</button></form>
+    </div>
+    <button type="button" class="sec" id="sair">Sair da conta</button>
+  </div>
+</section>
+
+<section id="perfil" hidden>
+  <h1>Perfil</h1>
+  <form class="card" id="fPerfil">
+    <div class="avatar" id="avatar">?</div>
+    <label>Nome<input id="nome" maxlength="40" placeholder="Seu nome"></label>
+    <label>E-mail<input id="email" type="email" placeholder="voce@exemplo.com"></label>
+    <label>Sobre você<textarea id="bio" rows="3"></textarea></label>
+    <button>Salvar perfil</button> <span class="muted" id="ok" role="status"></span>
+  </form>
+</section>
+
+<section id="configuracao" hidden>
+  <h1>Configuração</h1>
+  <div class="card">
+    <label>Tema<select id="tema"><option value="">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
+    <label>Tamanho do texto<select id="fonte"><option value="14px">Pequeno</option><option value="16px">Médio</option><option value="19px">Grande</option></select></label>
+  </div>
+  <div class="card"><h2>Dados</h2><p class="muted">Tarefas e preferências ficam neste navegador. As mensagens do chat ficam online.</p>
+    <button class="sec" id="apagar" type="button">Apagar meus dados</button></div>
+</section>
+</main>
+
+<nav aria-label="Principal">
+  <a href="#inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Início</a>
+  <a href="#app"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>App</a>
+  <a href="#chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat</a>
+  <a href="#perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>Perfil</a>
+  <a href="#configuracao"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Configuração</a>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id), root=document.documentElement;
+const vazio=()=>({tasks:[],msgs:[{t:"Bem-vindo ao chat global!"}],amigos:[],nome:"",email:"",bio:"",tema:"",fonte:"16px"});
+let s=vazio();
+try{Object.assign(s,JSON.parse(localStorage.getItem("meusite"))||{})}catch(e){}
+const salvar=()=>{try{localStorage.setItem("meusite",JSON.stringify(s))}catch(e){}};
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
+
+function tarefas(){
+  $("tasks").replaceChildren(...s.tasks.map((t,i)=>{
+    const li=el("li"),c=el("input"),x=el("button","Excluir","sec");
+    c.type="checkbox";c.checked=t.f;c.setAttribute("aria-label","Concluir "+t.t);
+    c.onchange=()=>{t.f=c.checked;salvar();tarefas()};
+    x.onclick=()=>{s.tasks.splice(i,1);salvar();tarefas()};
+    li.append(c,el("span",t.t,t.f?"done":""),x);return li}));
+  $("pend").textContent=s.tasks.filter(t=>!t.f).length;
+}
+function chat(){$("msgs").scrollTop=$("msgs").scrollHeight}
+function perfil(){
+  $("ola").textContent=s.nome?"Olá, "+s.nome+"!":"Olá!";
+  $("avatar").textContent=(s.nome[0]||"?").toUpperCase();
+}
+function config(){
+  s.tema?root.dataset.theme=s.tema:delete root.dataset.theme;
+  root.style.fontSize=s.fonte;
+}
+function tudo(){
+  ["nome","email","bio","tema","fonte"].forEach(k=>$(k).value=s[k]);
+  config();tarefas();chat();perfil();
+}
+$("fTask").onsubmit=e=>{e.preventDefault();const t=$("task").value.trim();if(!t)return;s.tasks.push({t,f:false});$("task").value="";salvar();tarefas()};
+$("fPerfil").onsubmit=e=>{e.preventDefault();["nome","email","bio"].forEach(k=>s[k]=$(k).value.trim());salvar();perfil();$("ok").textContent="Perfil salvo"};
+["tema","fonte"].forEach(k=>$(k).onchange=()=>{s[k]=$(k).value;salvar();config()});
+let confirmar=false;
+$("apagar").onclick=()=>{
+  if(!confirmar){confirmar=true;$("apagar").textContent="Toque de novo para confirmar";return}
+  confirmar=false;$("apagar").textContent="Apagar meus dados";s=vazio();salvar();tudo()};
+function rota(){
+  const ids=["inicio","app","chat","perfil","configuracao"];
+  const h=ids.includes(location.hash.slice(1))?location.hash.slice(1):"inicio";
+  ids.forEach(i=>$(i).hidden=i!==h);
+  document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  $("ok").textContent="";scrollTo(0,0);if(h==="chat")chat();
+}
+addEventListener("hashchange",rota);
+tudo();rota();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// Configuração do projeto Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyCravtXu1y2z5N1MQjIjYJBK20sgQ1aPIk",
+  authDomain: "jq-site-98eff.firebaseapp.com",
+  databaseURL: "https://jq-site-98eff-default-rtdb.firebaseio.com",
+  projectId: "jq-site-98eff",
+  storageBucket: "jq-site-98eff.firebasestorage.app",
+  messagingSenderId: "630882002193",
+  appId: "1:630882002193:web:9a7db39095753c371d18b0"
+};
+
+(function(){
+  const aviso=t=>{$("aviso").textContent=t;$("aviso").hidden=!t};
+  // Um arquivo aberto diretamente no celular (file://) não é uma origem
+  // adequada para testar serviços online. Publique este HTML em HTTPS.
+  if(location.protocol==="file:"){
+    aviso("O chat precisa de uma página publicada em HTTPS. Este arquivo está aberto diretamente no celular. Publique-o no Netlify ou GitHub Pages e abra o link do site.");
+    return;
+  }
+  if(!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.databaseURL){
+    aviso("Chat não configurado: confira os dados do projeto Firebase neste arquivo.");
+    return;
+  }
+  if(!window.firebase){
+    aviso("As bibliotecas do Firebase não carregaram. Verifique a internet, tente abrir o site em outro navegador ou confira se a rede bloqueia gstatic.com.");
+    return;
+  }
+  try{
+    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  }catch(err){
+    aviso("Não foi possível iniciar o Firebase: "+(err.message||"confira a configuração do projeto."));
+    return;
+  }
+  const auth=firebase.auth(),db=firebase.database(),agora=firebase.database.ServerValue.TIMESTAMP;
+  let eu=null,meuNome="",aba="global",aberto=null,conversas=[],parar=null,pararLista=null;
+
+  const falha=e=>{
+    const m={"auth/invalid-credential":"E-mail ou senha incorretos.","auth/email-already-in-use":"Esse e-mail já tem conta. Toque em Entrar.",
+      "auth/weak-password":"A senha precisa de pelo menos 6 caracteres.","auth/invalid-email":"E-mail inválido.",
+      "auth/operation-not-allowed":"Ative E-mail/senha em Authentication > Sign-in method no Firebase.",
+      "PERMISSION_DENIED":"O Firebase recusou o acesso. Confira as regras do Realtime Database.",
+      "database/permission-denied":"O Firebase recusou o acesso. Confira as regras do Realtime Database."};
+    aviso(m[e.code]||"Falha no chat ("+(e.code||"sem código")+"): "+(e.message||"verifique a configuração e a conexão."))};
+
+  const caminho=()=>db.ref(aba==="global"?"global":"privados/"+aberto.id);
+  const chatId=outro=>[eu.uid,outro].sort().join("_");
+  function ouvir(){
+    if(parar)parar();parar=null;$("msgs").replaceChildren();
+    if(aba==="privado"&&!aberto)return;
+    const q=caminho().limitToLast(100);
+    const f=q.on("value",snap=>{
+      const itens=[];snap.forEach(d=>{itens.push(d.val())});
+      $("msgs").replaceChildren(...itens.map(m=>{const meu=m.uid===eu.uid;
+        return el("div",(meu||aba==="privado"?"":m.nome+": ")+m.t,"msg"+(meu?" me":""))}));
+      chat()},falha);
+    parar=()=>q.off("value",f);
+  }
+  function tela(){
+    const priv=aba==="privado";
+    $("abaG").setAttribute("aria-pressed",!priv);$("abaP").setAttribute("aria-pressed",priv);
+    $("amigosBox").hidden=!priv||!!aberto;$("conversa").hidden=priv&&!aberto;$("topo").hidden=!aberto;
+    if(aberto)$("com").textContent=aberto.nome;
+    $("amigos").replaceChildren(...conversas.map(c=>{const b=el("button",c.nome);b.type="button";b.onclick=()=>{aberto=c;tela();ouvir()};return b}));
+  }
+  const ir=a=>{aba=a;aberto=null;aviso("");tela();ouvir()};
+  $("abaG").onclick=()=>ir("global");
+  $("abaP").onclick=()=>ir("privado");
+  $("voltar").onclick=()=>ir("privado");
+  $("sair").onclick=()=>auth.signOut();
+
+  const dados=()=>[$("lEmail").value.trim(),$("lSenha").value];
+  let apelidoNovo="";
+  $("fLogin").onsubmit=e=>{e.preventDefault();aviso("");auth.signInWithEmailAndPassword(...dados()).catch(falha)};
+  $("criar").onclick=()=>{
+    if(!$("fLogin").reportValidity())return;
+    apelidoNovo=$("lNome").value.trim();
+    if(!apelidoNovo){aviso("Escolha um apelido para criar a conta.");return}
+    aviso("");auth.createUserWithEmailAndPassword(...dados()).catch(falha)};
+  $("esqueci").onclick=()=>{const [m]=dados();if(!m){aviso("Digite seu e-mail primeiro.");return}
+    auth.sendPasswordResetEmail(m).then(()=>aviso("Se houver conta, você receberá um e-mail.")).catch(falha)};
+
+  auth.onAuthStateChanged(async u=>{
+    eu=u;aberto=null;conversas=[];
+    if(parar)parar();if(pararLista)pararLista();parar=pararLista=null;
+    $("msgs").replaceChildren();$("fLogin").hidden=!!u;$("area").hidden=true;aviso("");
+    if(!u)return;
+    try{
+      const ref=db.ref("users/"+u.uid),d=await ref.get();
+      meuNome=d.exists()?d.val().nome:(apelidoNovo||s.nome||"Visitante").slice(0,30);
+      if(!d.exists())await ref.set({nome:meuNome});
+      s.nome=meuNome;$("nome").value=meuNome;salvar();perfil();
+      $("codigo").textContent=u.uid;$("lSenha").value="";$("area").hidden=false;
+      const lista=db.ref("conversas/"+u.uid);
+      const f=lista.on("value",snap=>{
+        conversas=[];snap.forEach(c=>{conversas.push({id:chatId(c.key),nome:c.val().nome})});
+        tela()},falha);
+      pararLista=()=>lista.off("value",f);
+      ir("global");
+    }catch(e){falha(e)}
+  });
+
+  $("fAmigo").onsubmit=async e=>{e.preventDefault();const c=$("amigo").value.trim();
+    if(!c)return;
+    if(/[.#$\[\]\/_]/.test(c)){aviso("Código não encontrado.");return}
+    if(c===eu.uid){aviso("Esse é o seu próprio código.");return}
+    try{
+      const d=await db.ref("users/"+c).get();
+      if(!d.exists()){aviso("Código não encontrado.");return}
+      const nome=d.val().nome;
+      await db.ref().update({["conversas/"+eu.uid+"/"+c]:{nome},["conversas/"+c+"/"+eu.uid]:{nome:meuNome}});
+      $("amigo").value="";aviso("");aberto={id:chatId(c),nome};tela();ouvir();
+    }catch(err){falha(err)}};
+
+  $("fChat").onsubmit=e=>{e.preventDefault();const t=$("msg").value.trim();if(!t||!eu)return;
+    $("msg").value="";caminho().push({uid:eu.uid,nome:meuNome,t,em:agora}).catch(falha)};
+
+  $("fPerfil").addEventListener("submit",()=>{
+    if(eu&&s.nome){const n=s.nome.slice(0,30);db.ref("users/"+eu.uid).set({nome:n}).then(()=>meuNome=n).catch(falha)}});
+})();
+</script>
+</body>
+</html>
