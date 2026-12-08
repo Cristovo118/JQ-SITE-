@@ -231,6 +231,12 @@ nav a[aria-current]{background:var(--accent);color:var(--on)}
  nav a span{display:none}nav a{flex:none;padding:10px 0}nav svg{margin:0 auto}
  dialog{margin:auto;border-radius:24px}
 }
+.topo-tela{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:4px}
+.topo-tela h1{font-size:1.1rem}
+.abas{margin-left:max(8px,env(safe-area-inset-left,0px));margin-right:max(8px,env(safe-area-inset-right,0px));margin-bottom:6px}
+#conversa{padding:0 max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px))}
+#msgs{border-radius:16px}
+.barra-chat{margin-top:6px}
 </style>
 </head>
 <body>
@@ -827,7 +833,7 @@ const firebaseConfig = {
   /* ---------- enviar ---------- */
   const push=obj=>{
     if(!eu||(aba==="privado"&&!aberto))return Promise.resolve();
-    return caminho().push({uid:eu.uid,nome:meuNome,em:agora,...obj}).catch(falha)};
+    return caminho().push({uid:eu.uid,nome:meuNome,em:agora,...obj}).catch(e=>{falha(e);toast("Não enviou: "+(e.code==="PERMISSION_DENIED"?"as regras do Firebase bloquearam":(e.message||"erro")))})};
   const enviar=t=>{t=(t||"").trim();if(!t)return;push({tipo:"txt",t})};
 
   /* imagem */
@@ -870,7 +876,9 @@ const firebaseConfig = {
       const stream=await navigator.mediaDevices.getUserMedia({audio:true});
       const tipos=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"];
       const mime=tipos.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
-      const mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
+      let mr;
+      try{mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000})}
+      catch(x){try{mr=new MediaRecorder(stream)}catch(y){stream.getTracks().forEach(t=>t.stop());toast("Este navegador não consegue gravar áudio.");return}}
       const r={mr,stream,pedacos:[],t0:Date.now(),enviar:false,mime:mr.mimeType||mime||"audio/webm"};
       mr.ondataavailable=e=>{if(e.data&&e.data.size)r.pedacos.push(e.data)};
       mr.onstop=()=>{
@@ -878,12 +886,15 @@ const firebaseConfig = {
         if(!r.enviar)return;
         const dur=Math.max(1,Math.round((Date.now()-r.t0)/1000));
         const fr=new FileReader();
-        fr.onload=()=>push({tipo:"aud",aud:fr.result,dur,t:"🎤 Áudio"});
+        fr.onerror=()=>toast("Não consegui processar o áudio.");
+        fr.onload=()=>push({tipo:"aud",aud:fr.result,dur,t:"🎤 Áudio"}).then(()=>{});
         fr.readAsDataURL(new Blob(r.pedacos,{type:r.mime}))};
       rec=r;$("gravT").textContent="0:00";
       r.tm=setInterval(()=>{const n=Math.round((Date.now()-r.t0)/1000);$("gravT").textContent=fmt(n);if(n>=90)pararGrav(true)},250);
       mr.start();ui();
-    }catch(e){toast("Não consegui acessar o microfone. Permita o uso nesse site.")}}
+    }catch(e){
+      const n=e&&e.name;
+      toast(n==="NotAllowedError"||n==="SecurityError"?"Microfone bloqueado. Toque no cadeado do navegador e permita o microfone.":n==="NotFoundError"?"Nenhum microfone encontrado.":"Erro ao gravar: "+(n||"desconhecido")+". Abra o site direto no Chrome.")}}
   function pararGrav(enviar){if(!rec)return;rec.enviar=enviar;try{rec.mr.stop()}catch(e){}}
   $("btnMic").onclick=iniciarGrav;
   $("gravCancel").onclick=()=>pararGrav(false);
