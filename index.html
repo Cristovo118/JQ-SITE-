@@ -161,8 +161,6 @@ a[href="#chat"]{position:relative}
 #novoAmigo svg{width:26px;height:26px}
 #conversa .topo .av{width:38px;height:38px;font-size:1rem}
 .cod{display:flex;align-items:center;gap:8px;margin:8px 0 18px}
-#dVer{background:#000;padding:10px;text-align:center;max-width:100%}
-#dVer img{max-width:100%;max-height:80dvh;border-radius:12px}
 #dImgEnv img{display:block;width:100%;max-height:50dvh;object-fit:contain;border-radius:14px;margin-bottom:12px}
 #codigo{user-select:all;overflow-wrap:anywhere;flex:1;font-size:.85rem}
 
@@ -250,6 +248,21 @@ nav a[aria-current]{background:var(--accent);color:var(--on)}
 body.max-chat nav{display:none}
 body.max-chat #chat .topo-tela{padding-top:0}
 body.max-chat #conversa,body.max-chat #amigosBox{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+.topo-tela{padding-top:6px}
+.corpo.sem-topo{padding-top:10px}
+.perfil-fixo{padding-top:10px}
+.corpo,#msgs{touch-action:pan-y}
+#msgs{overflow-anchor:none;-webkit-overflow-scrolling:touch}
+#dVer.ver{position:fixed;inset:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border-radius:0;background:#000;color:#fff;box-shadow:none;overflow:hidden}
+#dVer.ver[open]{display:flex;flex-direction:column;animation:none}
+#dVer::backdrop{background:#000}
+.ver-barra{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 24px;background:linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,0));transition:opacity .2s}
+#dVer.sem-barra .ver-barra{opacity:0;pointer-events:none}
+.ver-tit{flex:1;min-width:0;font-weight:700;opacity:.85}
+.ver-b{background:rgba(255,255,255,.18)!important;color:#fff!important}
+.ver-palco{flex:1;min-height:0;display:flex;overflow:auto;touch-action:pan-x pan-y pinch-zoom}
+.ver-palco img{display:block;margin:auto;max-width:100%;max-height:100%;object-fit:contain}
+#dVer.zoom .ver-palco img{max-width:none;max-height:none;width:240%}
 </style>
 </head>
 <body>
@@ -274,6 +287,9 @@ body.max-chat #conversa,body.max-chat #amigosBox{padding-bottom:calc(6px + env(s
  <symbol id="i-adduser" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M2 21c1-5 13-5 14 0M19 8v6M16 11h6"/></symbol>
  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
  <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+ <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></symbol>
 </svg>
 
 <main>
@@ -474,7 +490,16 @@ body.max-chat #conversa,body.max-chat #amigosBox{padding-bottom:calc(6px + env(s
   </form>
 </dialog>
 
-<dialog id="dVer" aria-label="Imagem"><img id="verImg" alt="Imagem ampliada"></dialog>
+<dialog id="dVer" class="ver" aria-label="Imagem">
+  <div class="ver-barra">
+    <button type="button" class="ib ver-b" id="verFechar" aria-label="Fechar"><svg><use href="#i-close"/></svg></button>
+    <span class="ver-tit">Imagem</span>
+    <button type="button" class="ib ver-b" id="verZoom" aria-label="Ampliar ou reduzir"><svg><use href="#i-expand"/></svg></button>
+    <button type="button" class="ib ver-b" id="verShare" aria-label="Compartilhar" hidden><svg><use href="#i-share"/></svg></button>
+    <button type="button" class="ib ver-b" id="verBaixar" aria-label="Baixar imagem"><svg><use href="#i-download"/></svg></button>
+  </div>
+  <div class="ver-palco"><img id="verImg" alt="Imagem ampliada"></div>
+</dialog>
 
 <dialog id="dAudErro" aria-labelledby="tAudErro">
   <div class="folha">
@@ -790,7 +815,10 @@ const firebaseConfig = {
 
   /* ---------- mensagens ---------- */
   const msgs=$("msgs");
-  let dados={},linhas={},ultimoDia="",colado=true,offs=[],tocando=null;
+  let dados={},linhas={},ultimoDia="",colado=true,offs=[],tocando=null,toque=0,rafR=0;
+  ["touchstart","pointerdown","wheel"].forEach(ev=>msgs.addEventListener(ev,()=>{toque=Date.now()},{passive:true}));
+  const rolarSuave=()=>{if(rafR)return;rafR=requestAnimationFrame(()=>{rafR=0;msgs.scrollTop=msgs.scrollHeight})};
+  const segueImg=()=>{const t0=Date.now();return()=>{if(colado&&Date.now()-t0<2500&&Date.now()-toque>800)rolarSuave()}};
   msgs.addEventListener("scroll",()=>{colado=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<160});
   function player(src,dur){
     const w=el("div","","aud"),b=el("button","","pl");b.type="button";b.setAttribute("aria-label","Tocar áudio");ico(b,"i-play");
@@ -804,7 +832,19 @@ const firebaseConfig = {
       if(a.paused){if(tocando&&tocando!==w&&tocando._a)tocando._a.pause();tocando=w;a.play().catch(()=>toast("Não consegui tocar esse áudio."))}
       else a.pause()};
     return w}
-  function ver(src){$("verImg").src=src;$("dVer").showModal()}
+  let verSrc="";
+  function ver(src){verSrc=src;const d=$("dVer");d.classList.remove("zoom","sem-barra");$("verImg").src=src;
+    $("verShare").hidden=!(navigator.share&&navigator.canShare);d.showModal()}
+  const baixaLink=(href,nome)=>{const a=document.createElement("a");a.href=href;a.download=nome;document.body.append(a);a.click();a.remove()};
+  async function baixar(){
+    try{const b=await(await fetch(verSrc)).blob(),ext=(b.type.split("/")[1]||"jpg").replace("jpeg","jpg"),u=URL.createObjectURL(b);
+      baixaLink(u,"jq-"+Date.now()+"."+ext);setTimeout(()=>URL.revokeObjectURL(u),4000)}
+    catch(e){baixaLink(verSrc,"jq-"+Date.now()+".jpg")}
+    toast("Baixando imagem…")}
+  async function partilhar(){
+    try{const b=await(await fetch(verSrc)).blob(),f=new File([b],"jq-"+Date.now()+".jpg",{type:b.type||"image/jpeg"});
+      if(navigator.canShare({files:[f]}))await navigator.share({files:[f]});else toast("Compartilhar não está disponível aqui.")}
+    catch(e){if(!e||e.name!=="AbortError")toast("Não consegui compartilhar.")}}
   function montar(k,m){
     const meu=m.uid===eu.uid,tipo=m.tipo||"txt";
     const row=el("div","","lm"+(meu?" me":""));
@@ -813,10 +853,10 @@ const firebaseConfig = {
     if(!meu&&aba==="global"&&m.nome)b.append(el("span",m.nome,"quem"));
     if(tipo==="img"){
       const im=new Image();im.src=m.img;im.alt="Imagem enviada";im.className="mimg";
-      im.onload=()=>{if(colado)rolarChat()};im.onclick=()=>ver(m.img);b.append(im);
+      im.decoding="async";im.onload=segueImg();im.onclick=()=>ver(m.img);b.append(im);
       if(m.leg)b.append(el("span",m.leg,"txt"));
     }else if(tipo==="fig"){
-      if(m.img){const im=new Image();im.src=m.img;im.alt="Figurinha";im.className="mfig";im.onload=()=>{if(colado)rolarChat()};b.append(im)}
+      if(m.img){const im=new Image();im.src=m.img;im.alt="Figurinha";im.className="mfig";im.decoding="async";im.onload=segueImg();b.append(im)}
       else b.append(el("span",m.e||m.t,"emo-big"));
     }else if(tipo==="aud"){b.append(player(m.aud,m.dur))}
     else b.append(el("span",m.t,"txt"));
@@ -831,7 +871,7 @@ const firebaseConfig = {
     if(!eu)return;const perto=colado||m.uid===eu.uid,t=tempo(m),dia=new Date(t).toDateString();
     if(dia!==ultimoDia){ultimoDia=dia;const c=el("div",nomeDia(t),"dia");c.dataset.dia=dia;msgs.append(c)}
     dados[k]=m;const r=montar(k,m);linhas[k]=r;msgs.append(r);
-    if(perto){colado=true;rolarChat()}}
+    if(perto){colado=true;rolarSuave()}}
   function troca(k,m){const o=dados[k];if(!o||!linhas[k])return;
     if(o.t===m.t&&o.ed===m.ed&&o.leg===m.leg){dados[k]=m;return}
     dados[k]=m;const r=montar(k,m);linhas[k].replaceWith(r);linhas[k]=r}
@@ -871,7 +911,10 @@ const firebaseConfig = {
     caminho().child(sel).update({t,ed:true}).then(()=>toast("Mensagem editada")).catch(falha)};
   $("mExcluir").onclick=()=>{$("dMsg").close();if(!dados[sel])return;
     caminho().child(sel).remove().then(()=>toast("Mensagem excluída")).catch(falha)};
-  $("dVer").addEventListener("click",()=>$("dVer").close());
+  $("verFechar").onclick=()=>$("dVer").close();
+  $("verBaixar").onclick=baixar;$("verShare").onclick=partilhar;
+  $("verZoom").onclick=()=>$("dVer").classList.toggle("zoom");
+  $("verImg").onclick=()=>$("dVer").classList.toggle("sem-barra");
 
   /* ---------- enviar ---------- */
   const push=obj=>{
