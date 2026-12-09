@@ -555,6 +555,52 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
 .post .foto{max-height:52vh!important;margin-top:8px!important}
 .post .acoes{padding:8px 12px 10px!important;margin-top:8px!important}
 
+/* ===== Posts em grade (estilo Instagram) + tela do post ===== */
+#posts,#feed{padding:2px 2px 18px!important}
+#feed>p{padding:14px 16px}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+button.tile{position:relative;display:block;width:100%;aspect-ratio:1/1;padding:0;margin:0;border:0;border-radius:6px;overflow:hidden;background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line);-webkit-tap-highlight-color:transparent;transition:transform .12s,filter .12s}
+button.tile:active{transform:scale(.96);filter:brightness(.85)}
+.tile img{display:block;width:100%;height:100%;object-fit:cover}
+.tile .tt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;font-size:.78rem;font-weight:800;line-height:1.25;overflow:hidden;overflow-wrap:anywhere}
+.tile .tt span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.tile.cor{color:#fff;box-shadow:none}
+.tile .tn{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;font-size:.66rem;font-weight:700;text-align:left;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+#posts:empty::after{grid-column:1/-1}
+
+#dPostVer{position:fixed;inset:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border-radius:0;background:var(--bg);box-shadow:none;overflow:hidden}
+#dPostVer[open]{display:flex;flex-direction:column}
+.pv-barra{flex:none;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;border-bottom:1px solid var(--line);background:var(--card)}
+.pv-barra strong{flex:1;text-align:center}
+.pv-barra .ib{color:var(--fg);background:var(--soft)}
+.pv-barra .ib.perigo{color:var(--danger)}
+.pv-barra .ib.conf{background:var(--danger);color:#fff;width:auto;padding:0 12px;border-radius:20px;font-size:.8rem}
+.pv-barra .esp{width:40px;flex:none}
+.pv-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+.pv-scroll .autor{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.pv-scroll .autor .av{width:40px;height:40px}
+.pv-scroll .autor div{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.pv-scroll .autor small{color:var(--muted);font-size:.75rem}
+.pv-scroll .foto{display:block;width:100%;height:auto;max-height:72dvh;object-fit:contain;background:#000;cursor:zoom-in}
+.pv-scroll p.cor{margin:0;padding:64px 24px;text-align:center;font-size:1.4rem;font-weight:800;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere;min-height:240px;display:flex;align-items:center;justify-content:center}
+.pv-legenda{margin:0;padding:6px 14px 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pv-legenda.grande{font-size:1.15rem;padding-top:4px}
+.pv-legenda b{margin-right:6px}
+.pv-ac{display:flex;align-items:center;gap:6px;padding:8px 10px 2px}
+.pv-ac:empty{display:none}
+button.pv-b{background:transparent;color:var(--fg);padding:6px 10px;border-radius:20px;font-size:1.05rem;display:flex;align-items:center;gap:6px}
+button.pv-b.on{color:#ff3b5c}
+.pv-b svg{width:22px;height:22px}
+.pv-ac .muted{margin:0;padding:4px 8px}
+.pv-com{padding:6px 14px 0}
+.pv-com .com{margin-bottom:10px}
+.pv-com .com small,.pv-com .com .muted{font-size:.72rem}
+.pv-com h3{margin:10px 0 8px;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.pv-env{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
+.pv-env[hidden]{display:none}
+.pv-env input{flex:1;min-width:0;margin:0;border-radius:22px}
+.pv-env .redondo{background:linear-gradient(135deg,#1f5eff,#4b3fd6);color:#fff}
+
 </style>
 </head>
 <body>
@@ -744,6 +790,17 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
   </div>
 </dialog>
 
+<dialog id="dPostVer" aria-label="Publicação">
+  <div class="pv-barra">
+    <button type="button" class="ib" id="pvVoltar" aria-label="Voltar"><svg><use href="#i-back"/></svg></button>
+    <strong>Publicação</strong>
+    <button type="button" class="ib perigo" id="pvDel" aria-label="Excluir publicação" hidden><svg><use href="#i-trash"/></svg></button>
+    <span class="esp" id="pvEsp"></span>
+  </div>
+  <div class="pv-scroll" id="pvCorpo"></div>
+  <form class="pv-env" id="pvForm" hidden><input id="pvTxt" maxlength="300" placeholder="Adicione um comentário…" aria-label="Comentário" autocomplete="off"><button class="redondo" aria-label="Enviar"><svg><use href="#i-send"/></svg></button></form>
+</dialog>
+
 <dialog id="dCom" aria-labelledby="tCom">
   <div class="folha">
     <h2 id="tCom">Comentários</h2>
@@ -926,15 +983,43 @@ const comX=(n,rotulo,fn)=>{const w=el("span","","fig-w"),x=el("button","×","x")
 function home(){
   $("ola").textContent=s.nome?"Olá, "+s.nome+"!":"Olá!";
   $("homeAv").replaceChildren(avatar(s.nome,s.foto,true))}
+const grade=ts=>{const g=el("div","","grade");g.append(...ts);return g};
+function tile(p,o){
+  const b=el("button","","tile");b.type="button";b.setAttribute("aria-label","Abrir publicação"+(o.nome?" de "+o.nome:""));
+  if(p.img){const im=new Image();im.src=p.img;im.alt="";b.append(im)}
+  else{const t=el("span","","tt");t.append(el("span",p.t||""));if(p.cor){b.style.background=p.cor;b.classList.add("cor")}b.append(t)}
+  if(o.nome&&!o.local)b.append(el("span",o.nome,"tn"));
+  b.onclick=()=>abrirPost(p,o);return b}
 function renderPosts(){
-  $("posts").replaceChildren(...s.posts.map((p,i)=>{
-    const d=el("article","","post"),cab=el("div","","autor"),inf=el("div");
-    inf.append(el("strong",s.nome||"Você"),el("small",new Date(p.d).toLocaleString("pt-BR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})));
-    cab.append(avatar(s.nome,s.foto,true),inf);d.append(cab);
-    if(p.t){const q=el("p",p.t);if(p.cor&&!p.img){q.className="cor";q.style.background=p.cor}d.append(q)}
-    if(p.img){const im=new Image();im.src=p.img;im.alt="Foto da postagem";im.className="foto";d.append(im)}
-    const x=el("button","🗑","sec del");x.type="button";x.setAttribute("aria-label","Excluir postagem");
-    x.onclick=()=>{if(x.dataset.ok!=="1"){x.dataset.ok="1";x.textContent="Apagar?";setTimeout(()=>{x.dataset.ok="";x.textContent="🗑"},3000);return}const d=s.posts[i].d;s.posts.splice(i,1);salvar();renderPerfil();dispatchEvent(new CustomEvent("post-apagar",{detail:d}))};d.append(x);dispatchEvent(new CustomEvent("post-desenhado",{detail:{el:d,id:p.d}}));return d}))}
+  const l=s.posts.map(p=>tile(p,{local:true}));
+  $("posts").replaceChildren(...(l.length?[grade(l)]:[]))}
+/* tela do post (uma publicação por vez) */
+let pvAtual=null;
+function abrirPost(p,o){
+  pvAtual={p,o};const c=$("pvCorpo"),cab=el("div","","autor"),inf=el("div");
+  const nome=o.local?(s.nome||"Você"):o.nome;
+  inf.append(el("strong",nome),el("small",new Date(p.d).toLocaleString("pt-BR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})));
+  cab.append(o.local?avatar(s.nome,s.foto,true):(window.avUid&&o.dono?avUid(o.dono,nome):avatar(nome,"",false)),inf);
+  c.replaceChildren(cab);
+  const semCor=!p.cor||p.img;
+  if(p.img){const im=new Image();im.src=p.img;im.alt="Foto da postagem";im.className="foto";c.append(im)}
+  else if(p.t&&p.cor){const q=el("p",p.t,"cor");q.style.background=p.cor;c.append(q)}
+  const ac=el("div","","pv-ac"),com=el("div","","pv-com");
+  c.append(ac);
+  if(p.t&&(p.img||semCor)){const q=el("p","","pv-legenda"+(p.img?"":" grande"));if(p.img)q.append(el("b",nome));q.append(document.createTextNode(p.t));c.append(q)}
+  c.append(com);c.scrollTop=0;
+  ac.append(el("p","Entre no chat para curtir e comentar.","muted"));
+  const del=$("pvDel");del.hidden=!o.local;$("pvEsp").hidden=!!o.local;del.classList.remove("conf");del.textContent="";del.innerHTML='<svg><use href="#i-trash"/></svg>';
+  $("pvForm").hidden=true;$("pvTxt").value="";
+  $("dPostVer").showModal();
+  dispatchEvent(new CustomEvent("post-ver-abrir",{detail:{ac,com,dono:o.dono||"",id:String(o.id||p.d),local:!!o.local}}))}
+$("pvVoltar").onclick=()=>$("dPostVer").close();
+$("dPostVer").addEventListener("close",()=>{pvAtual=null;$("pvForm").hidden=true;dispatchEvent(new CustomEvent("post-ver-fechou"))});
+$("pvDel").onclick=()=>{const b=$("pvDel");
+  if(b.dataset.ok!=="1"){b.dataset.ok="1";b.classList.add("conf");b.textContent="Apagar?";setTimeout(()=>{b.dataset.ok="";b.classList.remove("conf");b.innerHTML='<svg><use href="#i-trash"/></svg>'},3000);return}
+  b.dataset.ok="";if(!pvAtual||!pvAtual.o.local)return;
+  const d=pvAtual.p.d,i=s.posts.findIndex(x=>x.d===d);if(i<0)return;
+  s.posts.splice(i,1);salvar();$("dPostVer").close();renderPerfil();dispatchEvent(new CustomEvent("post-apagar",{detail:d}));toast("Publicação apagada")};
 function renderPerfil(){
   $("pNome").textContent=s.nome||"Seu nome";
   $("pBio").textContent=s.bio||"Toque na engrenagem para editar seu perfil.";
@@ -1206,6 +1291,7 @@ const firebaseConfig = {
     db.ref("users/"+uid+"/foto").get().then(sn=>{fotos[uid]=sn.val()||"";refAv(uid)}).catch(()=>{fotos[uid]=""})}
   function refAv(uid){document.querySelectorAll('.av[data-uid="'+CSS.escape(uid)+'"]').forEach(pintar)}
   function avUid(uid,nome){const d=el("span","","av");d.dataset.uid=uid;d.dataset.n=nome||"";pintar(d);return d}
+  window.avUid=avUid;
   async function sincFoto(){
     if(!eu||!meuNome)return;const f=s.foto||"";refAv(eu.uid);if(f===fotoSync)return;fotoSync=f;
     let mini="";try{mini=f?await miniFoto(f,160):""}catch(e){}
@@ -1221,13 +1307,7 @@ const firebaseConfig = {
   function feed(){
     pararFeed.forEach(f=>f());pararFeed=[];const todos={};
     const desenhar=()=>{const l=Object.values(todos).flat().sort((a,b)=>b.d-a.d).slice(0,30);
-      $("feed").replaceChildren(...(l.length?l.map(p=>{
-        const a=el("article","","post"),cab=el("div","","autor");
-        const inf=el("div");inf.append(el("strong",p.nome),el("small",new Date(p.d).toLocaleString("pt-BR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})));
-        cab.append(avUid(p.dono,p.nome),inf);a.append(cab);
-        if(p.t){const q=el("p",p.t);if(p.cor&&!p.img){q.className="cor";q.style.background=p.cor}a.append(q)}
-        if(p.img){const im=new Image();im.src=p.img;im.alt="Foto da postagem";im.className="foto";a.append(im)}
-        a.append(acoes(p.dono,p.id,p));return a}):[el("p",conversas.length?"Seus amigos ainda não postaram.":"Adicione amigos no chat para ver os posts deles.","muted")]))};
+      $("feed").replaceChildren(...(l.length?[grade(l.map(p=>tile(p,{dono:p.dono,id:p.id,nome:p.nome})))]:[el("p",conversas.length?"Seus amigos ainda não postaram.":"Adicione amigos no chat para ver os posts deles.","muted")]))};
     conversas.forEach(c=>{const q=db.ref("posts/"+c.uid).limitToLast(10);
       const f=q.on("value",snap=>{todos[c.uid]=[];snap.forEach(d=>{if(d.val().d)todos[c.uid].push({...d.val(),id:d.key,dono:c.uid})});desenhar()},()=>{});
       pararFeed.push(()=>q.off("value",f))});
@@ -1258,7 +1338,33 @@ const firebaseConfig = {
   $("fCom").onsubmit=e=>{e.preventDefault();const t=$("comTxt").value.trim();if(!t||!eu||!comRef)return;$("comTxt").value="";
     comRef.push({uid:eu.uid,nome:meuNome,t,em:agora}).catch(x=>{$("comTxt").value=t;falhaPost(x)})};
   let meus={},pararMeus=()=>{};
-  addEventListener("post-desenhado",e=>{const {el:d,id}=e.detail;if(eu&&meus[id])d.append(acoes(eu.uid,String(id),meus[id]))});
+  /* tela do post: curtidas e comentários ao vivo */
+  let pararVer=()=>{},verRef=null;
+  addEventListener("post-ver-abrir",e=>{
+    const {ac,com,local}=e.detail;pararVer();if(!eu)return;
+    const dono=local?eu.uid:e.detail.dono,id=e.detail.id;
+    const ref=db.ref("posts/"+dono+"/"+id);verRef=ref;$("pvForm").hidden=false;
+    const lista=el("div"),tit=el("h3");com.replaceChildren(tit,lista);
+    ac.replaceChildren(el("p","Carregando…","muted"));
+    const f=ref.on("value",snap=>{const p=snap.val();
+      if(!p||!p.d){ac.replaceChildren(el("p","Essa publicação ainda não está online.","muted"));com.replaceChildren();$("pvForm").hidden=true;return}
+      const c=p.curtidas||{},n=Object.keys(c).length,meu=!!c[eu.uid],cs=visiveis(p.coments).sort((a,b)=>(a[1].em||0)-(b[1].em||0));
+      const b=el("button",(meu?"♥":"♡")+" "+n,"pv-b"+(meu?" on":""));b.type="button";b.setAttribute("aria-pressed",String(meu));b.setAttribute("aria-label","Curtir ("+n+")");
+      b.onclick=()=>ref.child("curtidas/"+eu.uid).set(meu?null:true).catch(falhaPost);
+      const m=el("button","💬 "+cs.length,"pv-b");m.type="button";m.setAttribute("aria-label","Comentários ("+cs.length+")");m.onclick=()=>$("pvTxt").focus();
+      ac.replaceChildren(b,m);
+      tit.textContent=cs.length?"Comentários":"";
+      lista.replaceChildren(...(cs.length?cs.map(([k,x])=>{
+        const r=el("div","","com"),t=el("div");t.append(el("strong",x.nome),el("p",x.t),el("span",nomeDia(tempo(x))+" "+hhmm(tempo(x)),"muted"));
+        r.append(avUid(x.uid,x.nome),t);
+        if(x.uid===eu.uid||dono===eu.uid){const d=el("button","Excluir","sec perigo");d.type="button";d.onclick=()=>ref.child("coments/"+k).remove().catch(falhaPost);r.append(d)}
+        return r}):[el("p","Seja o primeiro a comentar.","muted")]))},
+      ()=>ac.replaceChildren(el("p","Não consegui carregar.","muted")));
+    pararVer=()=>{ref.off("value",f);verRef=null;pararVer=()=>{}}});
+  addEventListener("post-ver-fechou",()=>pararVer());
+  $("pvForm").onsubmit=e=>{e.preventDefault();const t=$("pvTxt").value.trim();if(!t||!eu||!verRef)return;$("pvTxt").value="";
+    verRef.child("coments").push({uid:eu.uid,nome:meuNome,t,em:agora}).catch(x=>{$("pvTxt").value=t;falhaPost(x)})};
+  $("pvCorpo").addEventListener("click",e=>{const i=e.target.closest("img.foto");if(i)ver(i.src)});
   function ouvirMeus(){
     pararMeus();const q=db.ref("posts/"+eu.uid).limitToLast(50);
     const f=q.on("value",snap=>{meus=snap.val()||{};renderPosts()},()=>{});
@@ -1338,7 +1444,7 @@ const firebaseConfig = {
       b.onclick=()=>{b.disabled=true;db.ref("conversas/"+uid+"/"+eu.uid).set({nome:meuNome,pedido:true})
         .then(()=>{b.textContent="Pedido enviado ✓"}).catch(e=>{b.disabled=false;falhaPost(e)})}}
     $("dPessoa").showModal()}
-  ["msgs","rankLista","comLista","feed"].forEach(id=>$(id).addEventListener("click",e=>{
+  ["msgs","rankLista","comLista","feed","pvCorpo"].forEach(id=>$(id).addEventListener("click",e=>{
     const a=e.target.closest(".av[data-uid],.quem[data-uid]");if(a){e.stopPropagation();abrirPessoa(a.dataset.uid,a.dataset.n)}},true));
 
   /* ---------- ligação de voz (WebRTC; o Firebase só combina a conexão) ---------- */
