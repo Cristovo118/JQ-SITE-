@@ -483,6 +483,21 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
 .grav .pt{width:14px;height:14px;border-radius:50%;background:var(--danger);display:inline-block;animation:pisca 1s infinite}
 @keyframes pisca{50%{opacity:.2}}
 
+/* ===== Gravação estilo WhatsApp ===== */
+#btnMic,#gravOk{background:linear-gradient(135deg,#1f5eff,#4b3fd6);color:#fff;border:0;box-shadow:0 4px 14px rgba(31,94,255,.4)}
+#gravOk{background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 4px 14px rgba(34,197,94,.4)}
+.grav-bar{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:48px;padding:0 12px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:24px;animation:entra .2s ease-out}
+.grav-bar .ib{color:var(--danger)}
+.grav-bar .pt{flex:none;width:10px;height:10px;border-radius:50%;background:var(--danger);animation:pisca 1s infinite}
+.grav-bar b{font-variant-numeric:tabular-nums;font-size:1rem;min-width:40px}
+.grav-bar small{color:var(--muted);font-size:.7rem}
+.onda{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;height:28px;overflow:hidden}
+.onda i{width:3px;height:100%;border-radius:3px;background:var(--accent);animation:onda 1s ease-in-out infinite;transform-origin:center}
+.onda i:nth-child(3n){animation-delay:-.3s}.onda i:nth-child(3n+1){animation-delay:-.6s}.onda i:nth-child(4n){animation-duration:.8s}.onda i:nth-child(5n){animation-duration:1.3s}
+@keyframes onda{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}
+@keyframes entra{from{opacity:0;transform:translateX(20px)}}
+@keyframes pisca{50%{opacity:.2}}
+
 </style>
 </head>
 <body>
@@ -584,7 +599,10 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
           <input id="msg" maxlength="500" placeholder="Digite uma mensagem" aria-label="Mensagem" autocomplete="off">
           <button type="button" class="ib" id="btnImg" aria-label="Anexar imagem ou áudio"><svg><use href="#i-plus"/></svg></button>
         </div>
-        <button type="submit" class="redondo" id="btnEnv" aria-label="Enviar"><svg><use href="#i-send"/></svg></button>
+        <div class="grav-bar" id="gravBar" hidden><button type="button" class="ib" id="gravX" aria-label="Apagar gravação"><svg><use href="#i-trash"/></svg></button><span class="pt"></span><b id="gravT">0:00</b><span class="onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><small>10:00</small></div>
+        <button type="button" class="redondo" id="gravOk" hidden aria-label="Enviar áudio"><svg><use href="#i-send"/></svg></button>
+        <button type="button" class="redondo" id="btnMic" aria-label="Gravar áudio"><svg><use href="#i-mic"/></svg></button>
+        <button type="submit" class="redondo" id="btnEnv" aria-label="Enviar" hidden><svg><use href="#i-send"/></svg></button>
       </form>
     </div>
   </div>
@@ -773,14 +791,12 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
   <div class="folha">
     <button type="button" class="linha-btn" id="aImg">🖼️ Imagem da galeria</button>
     <button type="button" class="linha-btn" id="aCam">📷 Tirar foto</button>
-    <button type="button" class="linha-btn" id="aGrav">🎤 Gravar áudio (até 10 min)</button>
     <button type="button" class="linha-btn" id="aArq">Escolher áudio salvo</button>
     <button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button>
   </div>
 </dialog>
 <input type="file" id="audArq" accept="audio/*" hidden>
-<dialog id="dGrav" aria-label="Gravando áudio"><div class="folha grav"><p><span class="pt"></span> Gravando… (máx. 10 min)</p><b id="gravT">0:00</b>
-<div class="row"><button type="button" id="gravOk">Parar e enviar</button><button type="button" class="sec" id="gravX">Cancelar</button></div></div></dialog>
+
 <input type="file" id="chatIn" accept="image/*" hidden>
 <input type="file" id="figIn" accept="image/*" hidden>
 <input type="file" id="fotoIn" accept="image/*" hidden>
@@ -872,8 +888,8 @@ $("avatarBtn").onclick=()=>$("dFoto").showModal();$("fGal").onclick=()=>{$("dFot
 $("fotoRem").onclick=()=>{s.foto="";salvar();atualizar();fotoPrev()};
 $("fotoIn").onchange=async()=>{const f=$("fotoIn").files[0];$("fotoIn").value="";if(!f)return;
   const ant=s.foto;
-  try{s.foto=await lerImagem(f,320,true,"image/jpeg");if(!salvar()){s.foto=ant;toast("Sem espaço no navegador.");return}
-    atualizar();if($("dEditar").open)fotoPrev();toast("Foto atualizada")}
+  try{s.foto=await lerImagem(f,320,true,"image/jpeg");const ok=salvar();
+    atualizar();if($("dEditar").open)fotoPrev();toast(ok?"Foto atualizada":"Foto salva na sua conta (navegador sem espaço)")}
   catch(e){s.foto=ant;toast("Não consegui ler essa imagem.")}};
 
 /* postar */
@@ -1108,8 +1124,8 @@ const firebaseConfig = {
   function refAv(uid){document.querySelectorAll('.av[data-uid="'+CSS.escape(uid)+'"]').forEach(pintar)}
   function avUid(uid,nome){const d=el("span","","av");d.dataset.uid=uid;d.dataset.n=nome||"";pintar(d);return d}
   async function sincFoto(){
-    if(!eu)return;const f=s.foto||"";refAv(eu.uid);if(f===fotoSync)return;fotoSync=f;
-    let mini="";try{mini=f?await miniFoto(f,96):""}catch(e){}
+    if(!eu||!meuNome)return;const f=s.foto||"";refAv(eu.uid);if(f===fotoSync)return;fotoSync=f;
+    let mini="";try{mini=f?await miniFoto(f,160):""}catch(e){}
     fotos[eu.uid]=mini;
     db.ref("users/"+eu.uid+"/foto").set(mini||null).catch(()=>{})}
   addEventListener("perfil-mudou",sincFoto);
@@ -1487,7 +1503,7 @@ const firebaseConfig = {
   let imgPend="";
   $("btnImg").onclick=()=>$("dAnexo").showModal();
   $("aImg").onclick=()=>{$("dAnexo").close();pegar("chatIn")};$("aCam").onclick=()=>{$("dAnexo").close();pegar("chatIn",1)};
-  $("aGrav").onclick=()=>{$("dAnexo").close();gravar()};
+
   $("aArq").onclick=()=>{$("dAnexo").close();$("audArq").click()};
   $("chatIn").onchange=async()=>{const f=$("chatIn").files[0];$("chatIn").value="";if(!f)return;
     try{imgPend=await lerImagem(f,700,false,"image/jpeg");$("envPrev").src=imgPend;$("envLeg").value="";$("dImgEnv").showModal()}
@@ -1516,7 +1532,9 @@ const firebaseConfig = {
     catch(e){toast("Não consegui ler essa imagem.")}};
 
   /* áudio */
-  const ui=()=>{$("btnEnv").disabled=!$("msg").value.trim()};
+  let rec=null;
+  const ui=()=>{const v=!!$("msg").value.trim();$("btnEnv").disabled=!v;if(rec)return;$("btnEnv").hidden=!v;$("btnMic").hidden=v};
+  const gravUI=on=>{$("campo").hidden=on;$("gravBar").hidden=!on;$("gravOk").hidden=!on;if(on){$("btnEnv").hidden=$("btnMic").hidden=true}else ui()};
   const lerAud=inp=>{
     const f=inp.files[0];inp.value="";if(!f)return;
     if(f.size>7000000){toast("Áudio muito grande (máx. ~7 MB / 10 min).");return}
@@ -1527,7 +1545,7 @@ const firebaseConfig = {
     fr.readAsDataURL(f)};
   $("audIn").onchange=()=>lerAud($("audIn"));
   /* gravador próprio: até 10 min, compactado */
-  let rec=null;
+
   async function gravar(){
     if(!window.MediaRecorder||!navigator.mediaDevices){$("audIn").click();return}
     let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast("Sem acesso ao microfone.");return}
@@ -1535,14 +1553,14 @@ const firebaseConfig = {
     const r=new MediaRecorder(st,{mimeType:tipo||undefined,audioBitsPerSecond:32000}),pd=[],t0=Date.now();rec=r;r.enviar=false;
     r.ondataavailable=e=>e.data.size&&pd.push(e.data);
     const tk=setInterval(()=>{const sg=(Date.now()-t0)/1000;$("gravT").textContent=Math.floor(sg/60)+":"+String(Math.floor(sg%60)).padStart(2,"0");if(sg>=600){r.enviar=true;r.stop()}},250);
-    r.onstop=()=>{clearInterval(tk);st.getTracks().forEach(x=>x.stop());$("dGrav").close();rec=null;
+    r.onstop=()=>{clearInterval(tk);st.getTracks().forEach(x=>x.stop());rec=null;gravUI(false);
       if(!r.enviar||!pd.length)return;const dur=Math.round((Date.now()-t0)/1000),fr=new FileReader();
       fr.onload=()=>{toast("Enviando áudio…");push({tipo:"aud",aud:fr.result,dur:Math.min(dur,600),t:"🎤 Áudio"})};
       fr.readAsDataURL(new Blob(pd,{type:r.mimeType||"audio/webm"}))};
-    $("gravT").textContent="0:00";$("dGrav").showModal();r.start(1000)}
+    $("gravT").textContent="0:00";gravUI(true);if(navigator.vibrate)navigator.vibrate(40);r.start(1000)}
   $("gravOk").onclick=()=>{if(rec){rec.enviar=true;rec.stop()}};
-  $("gravX").onclick=()=>{if(rec)rec.stop();else $("dGrav").close()};
-  $("dGrav").oncancel=e=>{e.preventDefault();if(rec)rec.stop()};
+  $("gravX").onclick=()=>{if(rec)rec.stop();else gravUI(false)};
+  $("btnMic").onclick=gravar;
   $("audArq").onchange=()=>lerAud($("audArq"));
   $("msg").oninput=ui;
   $("fChat").onsubmit=e=>{e.preventDefault();
@@ -1591,6 +1609,8 @@ const firebaseConfig = {
       const ref=db.ref("users/"+u.uid),d=await ref.get();
       meuNome=d.exists()?d.val().nome:(apelidoNovo||s.nome||"Visitante").slice(0,30);
       if(!d.exists())await ref.set({nome:meuNome});
+      const fNuvem=d.exists()&&d.val().foto;
+      if(fNuvem&&!s.foto){s.foto=fNuvem;fotoSync=fNuvem}
       s.nome=meuNome;salvar();atualizar();
       $("codigo").textContent=u.uid;$("lSenha").value="";$("area").hidden=false;ui();
       const l=db.ref("conversas/"+u.uid);
