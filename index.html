@@ -613,6 +613,21 @@ button.fav{flex:none;padding:0 14px;font-size:1.2rem}button.fav.on{color:#ff3b5c
 .busca{display:flex;align-items:center;gap:8px;padding:6px 10px}.busca[hidden]{display:none}.busca input{margin:0;flex:1;min-width:0;border-radius:20px}.busca span{font-size:.75rem;white-space:nowrap}
 #novGrade .grade{grid-template-columns:repeat(3,1fr)}
 .conv .cic{margin-left:6px;font-size:.75rem}
+.pst{margin-left:6px;font-size:.7rem;font-weight:600;color:var(--muted);white-space:nowrap}.pst.on{color:#22c55e}
+#com .pst{display:block;margin:0;line-height:1.1}
+/* topo da conversa mais folgado */
+#topo{padding:10px 12px!important;margin:8px 0 10px!important;gap:12px!important;min-height:66px}
+#topo #buscaBtn,#topo .js-max{display:none!important}
+#topo .av{width:44px;height:44px;flex:none;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--line)}
+#topo.on .av{box-shadow:0 0 0 2px var(--card),0 0 0 4px #22c55e}
+#topo .ib,#topo .redondo{width:44px;height:44px}
+#topo h2{line-height:1.15}
+#menuChat{font-size:1.5rem;font-weight:800;line-height:1;padding-bottom:6px}
+/* links e convites */
+.msg a.lk{color:inherit;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;word-break:break-all}
+a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break:break-all}
+.convite{display:flex;flex-direction:column;gap:6px;min-width:200px}
+.convite strong{font-size:.8rem;opacity:.85}.convite .cj-nome{font-size:1.25rem;font-weight:800}
 .pv-quem{padding:0 0 8px;font-size:.85rem;color:var(--muted)}.pv-quem:empty{display:none}
 
 </style>
@@ -708,7 +723,7 @@ button.fav{flex:none;padding:0 14px;font-size:1.2rem}button.fav.on{color:#ff3b5c
     </div>
     <button type="button" id="novoAmigo" aria-label="Adicionar amigo" hidden><svg><use href="#i-adduser"/></svg></button>
     <div id="conversa">
-      <div class="topo" id="topo" hidden><button type="button" class="sec redondo" id="voltar" aria-label="Voltar"><svg><use href="#i-back"/></svg></button><span id="topoAv"></span><h2 id="com"></h2><button type="button" class="ib" id="buscaBtn" aria-label="Buscar na conversa">🔍</button><button type="button" class="ib" id="ligar" aria-label="Ligar por voz"><svg><use href="#i-phone"/></svg></button><button type="button" class="ib js-max" aria-label="Maximizar chat"><svg><use href="#i-expand"/></svg></button></div>
+      <div class="topo" id="topo" hidden><button type="button" class="sec redondo" id="voltar" aria-label="Voltar"><svg><use href="#i-back"/></svg></button><span id="topoAv"></span><h2 id="com"></h2><button type="button" class="ib" id="buscaBtn" aria-label="Buscar na conversa">🔍</button><button type="button" class="ib" id="ligar" aria-label="Ligar por voz"><svg><use href="#i-phone"/></svg></button><button type="button" class="ib" id="menuChat" aria-label="Mais opções da conversa">⋯</button><button type="button" class="ib js-max" aria-label="Maximizar chat"><svg><use href="#i-expand"/></svg></button></div>
       <div class="busca" id="buscaBar" hidden><input id="buscaTxt" type="search" placeholder="Buscar na conversa" aria-label="Buscar na conversa" autocomplete="off"><span class="muted" id="buscaN"></span></div>
       <div id="msgs" aria-live="polite"></div>
       <div class="figs" id="figPainel" hidden><div class="figs-cab"><strong>Figurinhas</strong><button type="button" class="sec" id="figApagar">Remover</button></div><div class="figs-grade" id="figGrade"></div></div>
@@ -825,6 +840,14 @@ button.fav{flex:none;padding:0 14px;font-size:1.2rem}button.fav.on{color:#ff3b5c
 
 <dialog id="dConvJ" aria-labelledby="cjTit"><div class="folha"><h2 id="cjTit">Convidar para jogar</h2><p class="muted" id="cjJogo"></p>
   <div id="cjLista"></div><button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
+
+<dialog id="dChatMenu" aria-label="Opções da conversa"><div class="folha">
+  <button type="button" class="linha-btn" id="cmBusca">🔍 Buscar na conversa</button>
+  <button type="button" class="linha-btn" id="cmLinks">🔗 Links da conversa</button>
+  <button type="button" class="linha-btn" id="cmMax">⛶ Maximizar chat</button>
+  <button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
+<dialog id="dLinks" aria-labelledby="lkTit"><div class="folha"><h2 id="lkTit">Links da conversa</h2><div id="lkLista"></div>
+  <button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
 
 <dialog id="dCom" aria-labelledby="tCom">
   <div class="folha">
@@ -1161,6 +1184,15 @@ $("silIni").onchange=()=>{s.silIni=$("silIni").value;salvar()};$("silFim").oncha
 addEventListener("feed-novo",()=>{const l=window.ultimosPosts||[];$("novCard").hidden=!l.length;
   const L=l.map(p=>({p,o:{dono:p.dono,id:p.id,nome:p.nome}}));
   $("novGrade").replaceChildren(...(l.length?[grade(L.map((x,i)=>tile(x.p,x.o,L,i)))]:[]))});
+
+/* menu da conversa e links compartilhados */
+$("menuChat").onclick=()=>$("dChatMenu").showModal();
+$("cmBusca").onclick=()=>{$("dChatMenu").close();$("buscaBtn").click()};
+$("cmMax").onclick=()=>{$("dChatMenu").close();document.querySelector("#topo .js-max").click()};
+$("cmLinks").onclick=()=>{$("dChatMenu").close();const seen=new Set(),L=[];
+  [...$("msgs").querySelectorAll("a.lk")].reverse().forEach(a=>{if(seen.has(a.href))return;seen.add(a.href);
+    const r=el("a","","linha-btn");r.href=a.href;r.target="_blank";r.rel="noopener noreferrer";r.textContent=a.textContent;L.push(r)});
+  $("lkLista").replaceChildren(...(L.length?L:[el("p","Nenhum link nesta conversa ainda.","muted")]));$("dLinks").showModal()};
 /* abas do perfil: uma seção por vez */
 document.querySelectorAll(".abas-perfil button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".abas-perfil button").forEach(o=>{const on=o===b;o.setAttribute("aria-pressed",String(on));$(o.dataset.aba).hidden=!on});
@@ -1481,7 +1513,32 @@ const firebaseConfig = {
 
   /* ---------- lista de conversas (estilo WhatsApp) ---------- */
   const prevTxt=m=>{const t=m.tipo||"txt",p=m.uid===eu.uid?"Você: ":"";
-    return p+(t==="img"?"📷 "+(m.leg||"Foto"):t==="aud"?"🎤 Áudio":t==="fig"?"Figurinha":m.t)};
+    return p+(t==="img"?"📷 "+(m.leg||"Foto"):t==="aud"?"🎤 Áudio":t==="fig"?"Figurinha":(m.t||"").startsWith("🎮 Bora jogar")?"🎮 Convite para jogar":m.t)};
+  /* presença: online / offline */
+  const pres={},offPres={};let minhaRef=null,pararMinha=()=>{};
+  const stTxt=u=>{const p=pres[u];return !p?"offline":p.on?"online":"offline · visto "+nomeDia(p.t)+" "+hhmm(p.t)};
+  function stTopo(){if(!aberto)return;let x=$("com").querySelector("small");if(!x){x=el("small","","pst");$("com").append(x)}
+    x.textContent=stTxt(aberto.uid);x.classList.toggle("on",!!(pres[aberto.uid]&&pres[aberto.uid].on));$("topo").classList.toggle("on",!!(pres[aberto.uid]&&pres[aberto.uid].on))}
+  function ouvirPres(){conversas.forEach(c=>{if(offPres[c.uid])return;const r=db.ref("presenca/"+c.uid);
+    const f=r.on("value",sn=>{pres[c.uid]=sn.val();lista();stTopo()},()=>{});offPres[c.uid]=()=>r.off("value",f)})}
+  auth.onAuthStateChanged(u=>{pararMinha();minhaRef=null;
+    Object.keys(offPres).forEach(k=>{offPres[k]();delete offPres[k];delete pres[k]});
+    if(!u)return;const r=db.ref("presenca/"+u.uid),c=db.ref(".info/connected");minhaRef=r;
+    const f=c.on("value",sn=>{if(sn.val()===true)r.onDisconnect().set({on:false,t:agora}).then(()=>r.set({on:document.visibilityState==="visible",t:agora})).catch(()=>{})});
+    pararMinha=()=>c.off("value",f)});
+  document.addEventListener("visibilitychange",()=>{if(minhaRef)minhaRef.set({on:document.visibilityState==="visible",t:agora}).catch(()=>{})});
+  const URLRE=/(https?:\/\/[^\s<>"']+)/g;
+  function txtLinks(t){
+    t=t||"";const mj=/^🎮 Bora jogar (.+)\? (https?:\/\/\S+)$/u.exec(t);
+    if(mj){const jb=[...document.querySelectorAll("[data-jogo]")].find(x=>x.dataset.url===mj[2]||x.dataset.jogo===mj[1]);
+      const w=el("div","","convite");w.append(el("strong","🎮 Convite para jogar"),el("span",mj[1],"cj-nome"));
+      const x=el("button",jb?"Jogar agora":"Abrir jogo","lig-msg");x.type="button";
+      x.onclick=()=>{if(jb){location.hash="#jogos";setTimeout(()=>jb.click(),200)}else window.open(mj[2],"_blank","noopener")};
+      w.append(x);return w}
+    const s=el("span","","txt");
+    t.split(URLRE).forEach((p,i)=>{if(i%2){const q=/^(.*?)([.,;:!?)\]]*)$/.exec(p),a=el("a",q[1],"lk");a.href=q[1];a.target="_blank";a.rel="noopener noreferrer";s.append(a);if(q[2])s.append(document.createTextNode(q[2]))}
+      else if(p)s.append(document.createTextNode(p))});
+    return s}
   let cvAtual=null;
   function abrirConv(c){cvAtual=c;$("dcNome").textContent=c.nome;const f=(s.fixas||{})[c.id],m=(s.mudas||{})[c.id];
     $("dcFix").textContent=f?"📌 Desafixar conversa":"📌 Fixar no topo";$("dcMud").textContent=m?"🔔 Reativar notificações":"🔕 Silenciar conversa";$("dConv").showModal()}
@@ -1489,12 +1546,13 @@ const firebaseConfig = {
   $("dcFix").onclick=()=>alt("fixas");$("dcMud").onclick=()=>alt("mudas");
   function lista(){
     if(!eu)return;
+    ouvirPres();
     const fx=c=>(s.fixas||{})[c.id]?1:0;
     const L=conversas.slice().sort((a,b)=>(fx(b)-fx(a))||((previas[b.id]&&tempo(previas[b.id]))||0)-((previas[a.id]&&tempo(previas[a.id]))||0));
     $("amigos").replaceChildren(...(L.length?L.map(c=>{
       const m=previas[c.id],b=el("button","","conv");b.type="button";
       const info=el("div","","cinfo"),l1=el("div","","l1"),l2=el("div","","l2");
-      l1.append(el("strong",c.nome,"cn"));
+      l1.append(el("strong",c.nome,"cn"));{const on=!!(pres[c.uid]&&pres[c.uid].on);l1.append(el("span",on?"● online":"offline","pst"+(on?" on":"")))}
       if(m)l1.append(el("span",nomeDia(tempo(m))==="Hoje"?hhmm(tempo(m)):nomeDia(tempo(m)),"hora"+(novas[c.id]?" nova":"")));
       l2.append(el("span",m?prevTxt(m):"Toque para conversar","prev"+(novas[c.id]?" nova":"")));
       if(novas[c.id])l2.append(el("span",mais9(novas[c.id]),"conta"));
@@ -1558,7 +1616,7 @@ const firebaseConfig = {
     if(!eu||!uid||uid===eu.uid)return;
     const amigo=conversas.find(c=>c.uid===uid),ped=solic.find(c=>c.uid===uid),b=$("pesBtn");
     $("pesAv").replaceChildren(avUid(uid,nome));$("pesNome").textContent=nome||"Pessoa";b.disabled=false;
-    if(amigo){$("pesTxt").textContent="Vocês já são amigos.";b.textContent="Conversar";b.onclick=()=>{$("dPessoa").close();dispatchEvent(new CustomEvent("abrir-amigo",{detail:amigo.id}))}}
+    if(amigo){$("pesTxt").textContent="Vocês já são amigos. "+stTxt(uid);b.textContent="Conversar";b.onclick=()=>{$("dPessoa").close();dispatchEvent(new CustomEvent("abrir-amigo",{detail:amigo.id}))}}
     else if(ped){$("pesTxt").textContent="Essa pessoa quer ser sua amiga.";b.textContent="Aceitar pedido";b.onclick=()=>{$("dPessoa").close();aceitar(ped)}}
     else{$("pesTxt").textContent="Envie um pedido. A pessoa precisa aceitar.";b.textContent="Adicionar amigo";
       b.onclick=()=>{b.disabled=true;db.ref("conversas/"+uid+"/"+eu.uid).set({nome:meuNome,pedido:true})
@@ -1717,7 +1775,7 @@ const firebaseConfig = {
       b.append(el("span","📞 Ligação de voz · "+(m.dur?fmt(m.dur):m.answer&&!m.fim?"em andamento":toca?"chamando…":meu?"não atendida":"perdida"),"txt"));
       if(toca&&!meu){const x=el("button","Entrar na chamada","lig-msg entrar");x.type="button";x.onclick=()=>entrar(k);b.append(x)}
       else if(aba==="privado"&&(m.fim||(!m.answer&&!toca))){const x=el("button",meu?"Ligar de novo":"Ligar de volta","lig-msg");x.type="button";x.onclick=()=>$("ligar").click();b.append(x)}}
-    else b.append(el("span",m.t,"txt"));
+    else b.append(txtLinks(m.t));
     if(m.rn){const c=el("button","","cita");c.type="button";c.append(el("b",m.rn),el("span",m.rt||""));
       c.onclick=()=>{const r=linhas[m.rk];if(r){r.scrollIntoView({block:"center"});r.classList.add("piscar");setTimeout(()=>r.classList.remove("piscar"),1000)}};
       b.insertBefore(c,b.firstChild)}
@@ -1899,7 +1957,7 @@ const firebaseConfig = {
     $("abaG").setAttribute("aria-pressed",String(!priv));$("abaP").setAttribute("aria-pressed",String(priv));
     $("amigosBox").hidden=!priv||!!aberto;$("novoAmigo").hidden=!priv||!!aberto;
     $("conversa").hidden=priv&&!aberto;$("topo").hidden=!aberto;$("chat").classList.toggle("em-conversa",!!aberto);$("abas").hidden=!!aberto;
-    if(aberto){$("com").textContent=aberto.nome;$("topoAv").replaceChildren(avUid(aberto.uid,aberto.nome))}
+    if(aberto){$("com").textContent=aberto.nome;$("topoAv").replaceChildren(avUid(aberto.uid,aberto.nome));stTopo()}
     lista()}
   const ir=a=>{fechaFig();aba=a;aberto=null;aviso("");tela();ouvir()};
   $("abaG").onclick=()=>ir("global");
