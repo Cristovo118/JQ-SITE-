@@ -418,7 +418,7 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
 .msg.me .lig-msg{background:rgba(255,255,255,.2);color:#fff}
 .msg .lig-msg.entrar{background:#17a34a;color:#fff}
 .msg.chamada .mais{position:static!important;width:auto!important;height:auto!important;opacity:1!important}
-#ligEstado{max-width:320px}
+#ligEstado{max-width:320px}#ligLink{color:#fff;border-color:rgba(255,255,255,.4)}
 </style>
 </head>
 <body>
@@ -652,7 +652,7 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
 </dialog>
 
 <dialog id="dLig" aria-labelledby="ligNome">
-  <div class="lig"><span id="ligAv"></span><h2 id="ligNome"></h2><p id="ligEstado" role="status"></p>
+  <div class="lig"><span id="ligAv"></span><h2 id="ligNome"></h2><p id="ligEstado" role="status"></p><button type="button" id="ligLink" class="sec" hidden>Copiar link do site</button>
     <div class="lig-botoes">
       <button type="button" id="ligMudo" class="redonda cinza" aria-pressed="false">🎙️<small>Mudo</small></button>
       <button type="button" id="ligAtender" class="redonda verde">📞<small>Atender</small></button>
@@ -1169,11 +1169,14 @@ const firebaseConfig = {
   function telaLig(l){
     $("ligAv").replaceChildren(avUid(l.c.uid,l.c.nome));$("ligNome").textContent=l.c.nome;
     $("ligAtender").hidden=!l.chegando;$("ligMudo").hidden=l.chegando;$("ligDesTxt").textContent=l.chegando?"Recusar":"Desligar";
-    $("ligMudo").setAttribute("aria-pressed","false");
+    $("ligMudo").setAttribute("aria-pressed","false");$("ligLink").hidden=true;
     if(!$("dLig").open)$("dLig").showModal()}
   async function microfone(){
     if(!window.RTCPeerConnection||!navigator.mediaDevices)throw new Error("sem suporte");
-    return navigator.mediaDevices.getUserMedia({audio:true})}
+    /* alguns apps Android não respondem ao pedido do microfone: desiste depois de 12 s */
+    let desistiu=false,t;
+    const pedido=navigator.mediaDevices.getUserMedia({audio:true}).then(m=>{if(desistiu)m.getTracks().forEach(x=>x.stop());return m});
+    return Promise.race([pedido,new Promise((_,erro)=>{t=setTimeout(()=>{desistiu=true;erro(new Error("sem resposta"))},12000)})]).finally(()=>clearTimeout(t))}
   const semMic=e=>toast(e&&e.message==="sem suporte"?"Este navegador não faz ligações.":"Sem acesso ao microfone. Permita o microfone ou abra o site no Chrome.");
   function conexao(l){
     const pc=l.pc=new RTCPeerConnection(ICE);
@@ -1230,18 +1233,22 @@ const firebaseConfig = {
     l.limite=setTimeout(()=>{if(lig===l)encerrar(false)},resta);
     if(document.visibilityState!=="visible"&&s.notifSis==="1")sistema({titulo:c.nome,corpo:"📞 Está ligando para você",id:c.id,tag:"lig"+c.id})}
   $("ligAtender").onclick=async()=>{
-    const l=lig;if(!l||!l.chegando||l.mic||l.atendendo)return;l.atendendo=true;clearInterval(l.toque);estadoLig("Conectando…");$("ligAtender").hidden=true;
+    const l=lig;if(!l||!l.chegando||l.mic||l.atendendo)return;l.atendendo=true;clearInterval(l.toque);estadoLig("Aguardando o microfone…");$("ligAtender").hidden=true;$("ligLink").hidden=true;
     try{l.mic=await microfone()}catch(e){if(lig===l){l.atendendo=false;$("ligAtender").hidden=false;
-      estadoLig("O microfone está bloqueado. Libere o microfone para este app (ou abra o site no Chrome) e toque em Atender.")}return}
+      estadoLig("Este app não liberou o microfone. Copie o link, abra no Chrome e ligue por lá.");$("ligLink").hidden=false}return}
     if(lig!==l){l.mic.getTracks().forEach(t=>t.stop());return}
     try{
-      clearTimeout(l.limite);l.chegando=false;$("ligMudo").hidden=false;$("ligDesTxt").textContent="Desligar";
+      estadoLig("Conectando…");clearTimeout(l.limite);l.chegando=false;$("ligMudo").hidden=false;$("ligDesTxt").textContent="Desligar";
       const pc=conexao(l);await pc.setRemoteDescription(l.offer);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
       await l.ref.update({answer:{type:answer.type,sdp:answer.sdp}});l.ref.child("fim").onDisconnect().set(true);
       l.ref.off("value",l.fn);acompanhar(l);
       l.limite=setTimeout(()=>{if(lig===l&&!l.t0){toast("Não deu para conectar nesta rede.");encerrar(true)}},30000);
     }catch(e){toast("Falha ao atender.");encerrar(true)}};
   $("ligDesligar").onclick=()=>encerrar(true);
+  $("ligLink").onclick=()=>copiarLink(location.origin+location.pathname);
+  function copiarLink(t){
+    const ok=()=>toast("Link copiado. Cole no Chrome."),nao=()=>estadoLig("Abra no Chrome: "+t);
+    try{navigator.clipboard.writeText(t).then(ok,nao)}catch(e){nao()}}
   $("ligMudo").onclick=()=>{if(!lig||!lig.mic)return;const t=lig.mic.getAudioTracks()[0];t.enabled=!t.enabled;$("ligMudo").setAttribute("aria-pressed",String(!t.enabled))};
   $("dLig").addEventListener("cancel",e=>e.preventDefault());
   $("dLig").addEventListener("close",()=>{if(lig&&!$("dLig").open)$("dLig").showModal()});
