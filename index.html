@@ -414,6 +414,11 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
 .redonda small{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;font-size:.78rem;white-space:nowrap}
 .redonda.verde{background:#17a34a}.redonda.vermelha{background:#d92d3a}.redonda.cinza{background:rgba(255,255,255,.18)}.redonda[aria-pressed="true"]{background:#fff;color:#000}
 @media (max-height:640px){#inicio .numeros{display:none}#inicio .corpo{gap:8px}.jogo-card .info p,.jogo-card .tags{display:none}.item small{display:none}}
+.msg .lig-msg{display:block;width:100%;margin:8px 0 2px;padding:9px 14px;font-size:.9rem;background:var(--soft);color:var(--accent)}
+.msg.me .lig-msg{background:rgba(255,255,255,.2);color:#fff}
+.msg .lig-msg.entrar{background:#17a34a;color:#fff}
+.msg.chamada .mais{position:static!important;width:auto!important;height:auto!important;opacity:1!important}
+#ligEstado{max-width:320px}
 </style>
 </head>
 <body>
@@ -1207,11 +1212,18 @@ const firebaseConfig = {
       if(lig!==l){l.ref.update({fim:true,offer:null}).catch(()=>{});return}
       l.ref.child("fim").onDisconnect().set(true);
       await pc.setLocalDescription(offer);acompanhar(l);
-      l.limite=setTimeout(()=>{if(lig===l&&!l.t0){toast("Não atendeu.");encerrar(true)}},40000);
+      l.limite=setTimeout(()=>{if(lig===l&&!l.t0){toast("Não atendeu.");encerrar(true)}},60000);
     }catch(e){falhaPost(e);if(lig===l)encerrar(false)}};
+  const TOQUE=65000;
+  const chamando=m=>!m.fim&&!m.answer&&!!m.offer&&Date.now()+desvio-tempo(m)<TOQUE;
+  function entrar(k){
+    const m=dados[k];if(!m||!aberto)return;
+    if(!chamando(m)){toast("Essa chamada já terminou.");const r=montar(k,m);linhas[k].replaceWith(r);linhas[k]=r;agrupar();return}
+    if(!lig){jaTocou.delete(k);tocar(aberto,{...m,k})}else telaLig(lig);
+    if(lig&&lig.chegando)$("ligAtender").click()}
   function tocar(c,m){
     if(m.uid===eu.uid||m.fim||m.answer||!m.offer||jaTocou.has(m.k)||lig||(s.bloq||[]).includes(m.uid))return;
-    const resta=45000-(Date.now()+desvio-tempo(m));if(resta<=0)return;
+    const resta=TOQUE-(Date.now()+desvio-tempo(m));if(resta<=0)return;
     jaTocou.add(m.k);
     const l=lig={c,chegando:true,recebida:true,offer:m.offer,ref:db.ref("privados/"+c.id+"/"+m.k)};
     telaLig(l);estadoLig("Ligação de voz recebida");acompanhar(l);bip();l.toque=setInterval(bip,2000);
@@ -1219,7 +1231,8 @@ const firebaseConfig = {
     if(document.visibilityState!=="visible"&&s.notifSis==="1")sistema({titulo:c.nome,corpo:"📞 Está ligando para você",id:c.id,tag:"lig"+c.id})}
   $("ligAtender").onclick=async()=>{
     const l=lig;if(!l||!l.chegando||l.mic||l.atendendo)return;l.atendendo=true;clearInterval(l.toque);estadoLig("Conectando…");$("ligAtender").hidden=true;
-    try{l.mic=await microfone()}catch(e){semMic(e);if(lig===l)encerrar(true);return}
+    try{l.mic=await microfone()}catch(e){if(lig===l){l.atendendo=false;$("ligAtender").hidden=false;
+      estadoLig("O microfone está bloqueado. Libere o microfone para este app (ou abra o site no Chrome) e toque em Atender.")}return}
     if(lig!==l){l.mic.getTracks().forEach(t=>t.stop());return}
     try{
       clearTimeout(l.limite);l.chegando=false;$("ligMudo").hidden=false;$("ligDesTxt").textContent="Desligar";
@@ -1279,7 +1292,10 @@ const firebaseConfig = {
       if(m.img){const im=new Image();im.src=m.img;im.alt="Figurinha";im.className="mfig";im.decoding="async";im.onload=segueImg();b.append(im)}
       else b.append(el("span",m.e||m.t,"emo-big"));
     }else if(tipo==="aud"){b.append(player(m.aud,m.dur))}
-    else if(tipo==="call"){b.append(el("span","📞 Ligação de voz · "+(m.dur?fmt(m.dur):m.fim?(meu?"não atendida":"perdida"):m.answer?"em andamento":"chamando"),"txt"))}
+    else if(tipo==="call"){const toca=chamando(m);b.classList.add("chamada");
+      b.append(el("span","📞 Ligação de voz · "+(m.dur?fmt(m.dur):m.answer&&!m.fim?"em andamento":toca?"chamando…":meu?"não atendida":"perdida"),"txt"));
+      if(toca&&!meu){const x=el("button","Entrar na chamada","lig-msg entrar");x.type="button";x.onclick=()=>entrar(k);b.append(x)}
+      else if(aba==="privado"&&(m.fim||(!m.answer&&!toca))){const x=el("button",meu?"Ligar de novo":"Ligar de volta","lig-msg");x.type="button";x.onclick=()=>$("ligar").click();b.append(x)}}
     else b.append(el("span",m.t,"txt"));
     if(m.rn){const c=el("button","","cita");c.type="button";c.append(el("b",m.rn),el("span",m.rt||""));
       c.onclick=()=>{const r=linhas[m.rk];if(r){r.scrollIntoView({block:"center"});r.classList.add("piscar");setTimeout(()=>r.classList.remove("piscar"),1000)}};
@@ -1294,7 +1310,7 @@ const firebaseConfig = {
     if(meu&&aba==="privado"){const v=el("span",m.visto?"✓✓":"✓","visto"+(m.visto?" sim":""));v.title=m.visto?"Lida":"Enviada";v.setAttribute("aria-label",v.title);meta.append(v)}
     const mais=el("button","⋮","mais");mais.type="button";mais.setAttribute("aria-label","Opções da mensagem");mais.onclick=()=>menu(k);
     meta.append(mais);b.append(meta);
-    b.onclick=e=>{if(e.target.closest("button,img,.aud"))return;menu(k)};
+    b.onclick=e=>{if(tipo==="call"||e.target.closest("button,img,.aud"))return;menu(k)};
     row.append(b);return row}
   function add(k,m){
     if(!eu||(m.uid!==eu.uid&&(s.bloq||[]).includes(m.uid)))return;const perto=colado||m.uid===eu.uid,t=tempo(m),dia=new Date(t).toDateString();
