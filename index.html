@@ -419,6 +419,70 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
 .msg .lig-msg.entrar{background:#17a34a;color:#fff}
 .msg.chamada .mais{position:static!important;width:auto!important;height:auto!important;opacity:1!important}
 #ligEstado{max-width:320px}#ligLink{color:#fff;border-color:rgba(255,255,255,.4)}
+/* ===== Perfil v2 ===== */
+.perfil-card{padding:0;border-radius:26px;background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.perfil-card::before{content:"";display:block;height:84px;background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.25),transparent 45%),linear-gradient(135deg,var(--hero),var(--hero2))}
+.perfil-card::after{display:none}
+.perfil-topo{flex-direction:column;align-items:flex-start;gap:10px;margin-top:-52px;padding:0 16px}
+.avatar-btn{width:100px;height:100px;border:0;padding:4px;background:conic-gradient(from 200deg,#ffd36b,#ff6b8b,#6b8bff,#ffd36b);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.avatar-btn #avBig{border-radius:50%;overflow:hidden;border:3px solid var(--card)}
+.cam{border-color:var(--card);right:0;bottom:2px}
+.stats{width:100%;display:flex;gap:10px}
+.stats>div{flex:1;background:var(--soft)!important;border:1px solid var(--line);border-radius:16px!important;padding:10px 6px!important}
+.stats b{font-size:1.35rem!important;color:var(--fg)}.stats small{color:var(--muted);opacity:1;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.perfil-topo .stats{position:absolute;right:16px;top:60px;width:auto;left:132px}
+.perfil-baixo{margin:0;padding:12px 16px 16px;align-items:center}
+.perfil-baixo h1{font-size:1.45rem!important;font-weight:800}
+.perfil-baixo p{color:var(--muted);opacity:1!important;font-size:.85rem!important}
+.perfil-baixo .bolinha{background:var(--soft);color:var(--fg);border:1px solid var(--line)}
+.abas-perfil{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px}
+.abas-perfil button{border-radius:12px;font-weight:700;color:var(--muted);background:transparent}
+.abas-perfil button[aria-pressed="true"]{background:linear-gradient(135deg,#1f5eff,#4b3fd6);color:#fff;box-shadow:0 4px 12px rgba(31,94,255,.35)}
+/* ===== Chat privado v2 ===== */
+#topo{gap:10px;padding:8px 10px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:20px}
+#topo h2{flex:1;min-width:0;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topo .av{box-shadow:0 0 0 2px var(--card),0 0 0 4px #22c55e}
+#topo .ib,#topo .redondo{width:40px;height:40px;border-radius:12px;background:var(--soft);border:0}
+#msgs{gap:3px;background:linear-gradient(180deg,rgba(31,94,255,.06),transparent 40%),radial-gradient(var(--line) 1px,transparent 1.5px) 0 0/22px 22px,var(--bg)}
+.msg{border-radius:20px 20px 20px 6px;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.msg.me{border-radius:20px 20px 6px 20px;box-shadow:0 4px 14px rgba(31,94,255,.3)}
+.msg .meta{opacity:.75}
+.msg.chamada{max-width:min(78%,300px)}
+.msg .lig-msg{border-radius:12px;font-weight:700;padding:8px 12px}
+#msgs .dia{position:sticky;top:4px;z-index:2;backdrop-filter:blur(8px)}
+.barra-chat .campo{background:var(--card);border:1px solid var(--line);border-radius:24px}
+#btnEnv{background:linear-gradient(135deg,#1f5eff,#4b3fd6);color:#fff;box-shadow:0 4px 14px rgba(31,94,255,.4)}
+
+/* ===== Perfil: corrige sobreposição ===== */
+.perfil-topo{flex-direction:row!important;align-items:flex-end!important}
+.perfil-topo .stats{position:static!important;flex:1;width:auto}
+/* ===== Postar v2 ===== */
+#dPost .folha{display:flex;flex-direction:column;gap:12px}
+.np-cab{display:flex;align-items:center;gap:10px}.np-cab .av{width:44px;height:44px}
+.np-cab small{display:block;color:var(--muted);font-size:.75rem}
+#postTxt{min-height:110px;font-size:1.05rem;border-radius:16px;resize:vertical;transition:.2s}
+#postTxt.cor{min-height:170px;text-align:center;font-size:1.35rem;font-weight:800;color:#fff;border:0;display:flex;padding-top:56px}
+.np-cores{display:flex;gap:8px;overflow-x:auto;padding:2px}
+.np-cores button{flex:none;width:34px;height:34px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.np-cores button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
+.np-rodape{display:flex;align-items:center;gap:8px}.np-rodape .cont{margin-left:auto;font-size:.75rem;color:var(--muted)}
+.np-rodape .sec{padding:8px 12px}
+/* ===== Posts v2 ===== */
+.post{padding:0;overflow:hidden;border-radius:22px}
+.post .autor{display:flex;align-items:center;gap:10px;padding:12px 14px 0}.post .autor .av{width:38px;height:38px}
+.post .autor div{flex:1;min-width:0;line-height:1.2}.post .autor small{color:var(--muted);font-size:.75rem}
+.post>.data{padding:0 14px}
+.post p{padding:8px 14px 0!important;margin:0;font-size:.98rem}
+.post p.cor{margin:10px 0 0;padding:44px 20px!important;text-align:center;font-size:1.3rem;font-weight:800;color:#fff}
+.post .foto{border-radius:0;margin-top:10px;max-height:420px;cursor:zoom-in}
+.post .acoes{display:flex;gap:6px;padding:10px 14px 12px;border-top:1px solid var(--line);margin-top:10px}
+.post .acoes .sec{flex:1;padding:7px}
+.post .del{top:12px;right:10px;padding:6px 10px;font-size:.8rem;background:transparent;color:var(--muted)}
+/* gravador */
+.grav{text-align:center}.grav b{display:block;font-size:2.4rem;font-variant-numeric:tabular-nums}
+.grav .pt{width:14px;height:14px;border-radius:50%;background:var(--danger);display:inline-block;animation:pisca 1s infinite}
+@keyframes pisca{50%{opacity:.2}}
+
 </style>
 </head>
 <body>
@@ -583,12 +647,14 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
 <dialog id="dPost" aria-labelledby="tPost">
   <form class="folha" id="fPost">
     <h2 id="tPost">Nova postagem</h2>
-    <label>O que você quer postar?<textarea id="postTxt" rows="3" maxlength="500" placeholder="Escreva algo…"></textarea></label>
+    <div class="np-cab"><span id="npAv"></span><div><strong id="npNome"></strong><small>Visível para seus amigos</small></div></div>
+    <textarea id="postTxt" rows="3" maxlength="500" placeholder="No que você está pensando?" aria-label="Texto da postagem"></textarea>
+    <div class="np-cores" id="npCores" role="group" aria-label="Cor de fundo"></div>
     <div class="prev" id="postPrev"></div>
-    <div class="anexos">
-      <button type="button" class="sec" id="postFoto"><svg><use href="#i-image"/></svg>Adicionar foto</button>
+    <div class="np-rodape">
+      <button type="button" class="sec" id="postFoto">🖼️ Galeria</button><button type="button" class="sec" id="postCam">📷 Câmera</button><span class="cont" id="npCont">0/500</span>
     </div>
-    <div class="row"><button>Publicar</button><button type="button" class="sec" data-fechar>Cancelar</button></div>
+    <div class="row"><button id="npPub" disabled>Publicar</button><button type="button" class="sec" data-fechar>Cancelar</button></div>
   </form>
 </dialog>
 
@@ -705,16 +771,20 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
 <input type="file" id="audIn" accept="audio/*" capture hidden>
 <dialog id="dAnexo" aria-label="Anexar">
   <div class="folha">
-    <button type="button" class="linha-btn" id="aImg">Imagem da galeria</button>
-    <button type="button" class="linha-btn" id="aGrav">Gravar áudio pelo celular</button>
+    <button type="button" class="linha-btn" id="aImg">🖼️ Imagem da galeria</button>
+    <button type="button" class="linha-btn" id="aCam">📷 Tirar foto</button>
+    <button type="button" class="linha-btn" id="aGrav">🎤 Gravar áudio (até 10 min)</button>
     <button type="button" class="linha-btn" id="aArq">Escolher áudio salvo</button>
     <button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button>
   </div>
 </dialog>
 <input type="file" id="audArq" accept="audio/*" hidden>
+<dialog id="dGrav" aria-label="Gravando áudio"><div class="folha grav"><p><span class="pt"></span> Gravando… (máx. 10 min)</p><b id="gravT">0:00</b>
+<div class="row"><button type="button" id="gravOk">Parar e enviar</button><button type="button" class="sec" id="gravX">Cancelar</button></div></div></dialog>
 <input type="file" id="chatIn" accept="image/*" hidden>
 <input type="file" id="figIn" accept="image/*" hidden>
 <input type="file" id="fotoIn" accept="image/*" hidden>
+<dialog id="dFoto" aria-label="Foto do perfil"><div class="folha"><button type="button" class="linha-btn" id="fGal">🖼️ Escolher da galeria</button><button type="button" class="linha-btn" id="fCam">📷 Tirar foto</button><button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button></div></dialog>
 <input type="file" id="postIn" accept="image/*" hidden>
 <div id="banner" class="banner" role="status" aria-live="polite"></div>
 <div id="toast" role="status" popover="manual" hidden></div>
@@ -773,12 +843,13 @@ function home(){
   $("homeAv").replaceChildren(avatar(s.nome,s.foto,true))}
 function renderPosts(){
   $("posts").replaceChildren(...s.posts.map((p,i)=>{
-    const d=el("article","","post");
-    d.append(el("div",new Date(p.d).toLocaleString("pt-BR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}),"data"));
-    if(p.t)d.append(el("p",p.t));
+    const d=el("article","","post"),cab=el("div","","autor"),inf=el("div");
+    inf.append(el("strong",s.nome||"Você"),el("small",new Date(p.d).toLocaleString("pt-BR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})));
+    cab.append(avatar(s.nome,s.foto,true),inf);d.append(cab);
+    if(p.t){const q=el("p",p.t);if(p.cor&&!p.img){q.className="cor";q.style.background=p.cor}d.append(q)}
     if(p.img){const im=new Image();im.src=p.img;im.alt="Foto da postagem";im.className="foto";d.append(im)}
-    const x=el("button","Excluir","sec del");x.type="button";x.setAttribute("aria-label","Excluir postagem");
-    x.onclick=()=>{const d=s.posts[i].d;s.posts.splice(i,1);salvar();renderPerfil();dispatchEvent(new CustomEvent("post-apagar",{detail:d}))};d.append(x);dispatchEvent(new CustomEvent("post-desenhado",{detail:{el:d,id:p.d}}));return d}))}
+    const x=el("button","🗑","sec del");x.type="button";x.setAttribute("aria-label","Excluir postagem");
+    x.onclick=()=>{if(x.dataset.ok!=="1"){x.dataset.ok="1";x.textContent="Apagar?";setTimeout(()=>{x.dataset.ok="";x.textContent="🗑"},3000);return}const d=s.posts[i].d;s.posts.splice(i,1);salvar();renderPerfil();dispatchEvent(new CustomEvent("post-apagar",{detail:d}))};d.append(x);dispatchEvent(new CustomEvent("post-desenhado",{detail:{el:d,id:p.d}}));return d}))}
 function renderPerfil(){
   $("pNome").textContent=s.nome||"Seu nome";
   $("pBio").textContent=s.bio||"Toque na engrenagem para editar seu perfil.";
@@ -796,7 +867,8 @@ function fotoPrev(){$("fotoPrev").replaceChildren(avatar($("nome").value||s.nome
 function abrirEditar(){["nome","email","bio"].forEach(k=>$(k).value=s[k]);fotoPrev();$("dEditar").showModal()}
 $("abrirEditar").onclick=abrirEditar;$("abrirEditar2").onclick=abrirEditar;
 $("fPerfil").onsubmit=e=>{e.preventDefault();["nome","email","bio"].forEach(k=>s[k]=$(k).value.trim());salvar();atualizar();$("dEditar").close();toast("Perfil salvo")};
-$("avatarBtn").onclick=()=>$("fotoIn").click();$("fotoBtn").onclick=()=>$("fotoIn").click();
+const pegar=(id,cam)=>{const i=$(id);cam?i.setAttribute("capture","environment"):i.removeAttribute("capture");i.click()};
+$("avatarBtn").onclick=()=>$("dFoto").showModal();$("fGal").onclick=()=>{$("dFoto").close();pegar("fotoIn")};$("fCam").onclick=()=>{$("dFoto").close();pegar("fotoIn",1)};$("dFoto").querySelector("[data-fechar]").onclick=()=>$("dFoto").close();$("fotoBtn").onclick=()=>$("fotoIn").click();
 $("fotoRem").onclick=()=>{s.foto="";salvar();atualizar();fotoPrev()};
 $("fotoIn").onchange=async()=>{const f=$("fotoIn").files[0];$("fotoIn").value="";if(!f)return;
   const ant=s.foto;
@@ -809,14 +881,22 @@ let postImg="";
 function prevPost(){
   const n=[];
   if(postImg){const im=new Image();im.src=postImg;im.alt="Foto anexada";im.className="foto";n.push(comX(im,"Remover foto",()=>{postImg="";prevPost()}))}
-  $("postPrev").replaceChildren(...n);$("postPrev").hidden=!n.length}
-$("novoPost").onclick=()=>{$("postTxt").value="";postImg="";prevPost();$("dPost").showModal()};
-$("postFoto").onclick=()=>$("postIn").click();
+  $("postPrev").replaceChildren(...n);$("postPrev").hidden=!n.length;npUi()}
+const CORES=["","linear-gradient(135deg,#1f5eff,#4b3fd6)","linear-gradient(135deg,#ff5f6d,#ffc371)","linear-gradient(135deg,#11998e,#38ef7d)","linear-gradient(135deg,#8e2de2,#f000ff)","linear-gradient(135deg,#232526,#596164)"];
+let postCor="";
+function npUi(){const t=$("postTxt"),v=t.value.trim(),c=postCor&&!postImg;
+  $("npCont").textContent=t.value.length+"/500";$("npPub").disabled=!v&&!postImg;
+  t.classList.toggle("cor",!!c);t.style.background=c?postCor:"";$("npCores").hidden=!!postImg;
+  $("npCores").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===postCor)))}
+$("npCores").replaceChildren(...CORES.map(c=>{const b=el("button");b.type="button";b.dataset.c=c;b.style.background=c||"var(--card)";b.setAttribute("aria-label",c?"Fundo colorido":"Sem cor");b.onclick=()=>{postCor=c;npUi()};return b}));
+$("postTxt").oninput=npUi;
+$("novoPost").onclick=()=>{$("postTxt").value="";postImg="";postCor="";$("npAv").replaceChildren(avatar(s.nome,s.foto,true));$("npNome").textContent=s.nome||"Você";prevPost();$("dPost").showModal();setTimeout(()=>$("postTxt").focus(),50)};
+$("postFoto").onclick=()=>pegar("postIn");$("postCam").onclick=()=>pegar("postIn",1);
 $("postIn").onchange=async()=>{const f=$("postIn").files[0];$("postIn").value="";if(!f)return;
   try{postImg=await lerImagem(f,900,false,"image/jpeg");prevPost()}catch(e){toast("Não consegui ler essa imagem.")}};
 $("fPost").onsubmit=e=>{e.preventDefault();const t=$("postTxt").value.trim();
   if(!t&&!postImg){toast("Escreva algo ou anexe uma foto.");return}
-  s.posts.unshift({t,img:postImg,d:Date.now()});
+  s.posts.unshift({t,img:postImg,cor:postImg?"":postCor,d:Date.now()});
   if(!salvar()){s.posts.shift();toast("Sem espaço no navegador. Apague posts antigos.");return}
   $("dPost").close();renderPerfil();dispatchEvent(new CustomEvent("post-novo",{detail:s.posts[0]}));toast("Publicado!")};
 
@@ -1037,15 +1117,16 @@ const firebaseConfig = {
   /* ---------- posts, mural, curtidas ---------- */
   let solic=[],pedVistos=null,pararFeed=[],pararAvisos=[],lerConversa=()=>{},novas={},previas={},base={},pararGlob=null,baseG;
   const lido=()=>s.lido||(s.lido={});
-  addEventListener("post-novo",e=>{const p=e.detail;if(eu)db.ref("posts/"+eu.uid+"/"+p.d).set({t:p.t,img:p.img||"",d:p.d,nome:meuNome}).catch(falha)});
+  addEventListener("post-novo",e=>{const p=e.detail;if(eu)db.ref("posts/"+eu.uid+"/"+p.d).set({t:p.t,img:p.img||"",cor:p.cor||"",d:p.d,nome:meuNome}).catch(falha)});
   addEventListener("post-apagar",e=>{if(eu)db.ref("posts/"+eu.uid+"/"+e.detail).remove().catch(()=>{})});
   function feed(){
     pararFeed.forEach(f=>f());pararFeed=[];const todos={};
     const desenhar=()=>{const l=Object.values(todos).flat().sort((a,b)=>b.d-a.d).slice(0,30);
       $("feed").replaceChildren(...(l.length?l.map(p=>{
         const a=el("article","","post"),cab=el("div","","autor");
-        cab.append(avUid(p.dono,p.nome),el("strong",p.nome));a.append(cab,el("div",new Date(p.d).toLocaleString("pt-BR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}),"data"));
-        if(p.t)a.append(el("p",p.t));
+        const inf=el("div");inf.append(el("strong",p.nome),el("small",new Date(p.d).toLocaleString("pt-BR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})));
+        cab.append(avUid(p.dono,p.nome),inf);a.append(cab);
+        if(p.t){const q=el("p",p.t);if(p.cor&&!p.img){q.className="cor";q.style.background=p.cor}a.append(q)}
         if(p.img){const im=new Image();im.src=p.img;im.alt="Foto da postagem";im.className="foto";a.append(im)}
         a.append(acoes(p.dono,p.id,p));return a}):[el("p",conversas.length?"Seus amigos ainda não postaram.":"Adicione amigos no chat para ver os posts deles.","muted")]))};
     conversas.forEach(c=>{const q=db.ref("posts/"+c.uid).limitToLast(10);
@@ -1277,10 +1358,12 @@ const firebaseConfig = {
     $("verShare").hidden=!(navigator.share&&navigator.canShare);d.showModal()}
   const baixaLink=(href,nome)=>{const a=document.createElement("a");a.href=href;a.download=nome;document.body.append(a);a.click();a.remove()};
   async function baixar(){
-    try{const b=await(await fetch(verSrc)).blob(),ext=(b.type.split("/")[1]||"jpg").replace("jpeg","jpg"),u=URL.createObjectURL(b);
-      baixaLink(u,"jq-"+Date.now()+"."+ext);setTimeout(()=>URL.revokeObjectURL(u),4000)}
-    catch(e){baixaLink(verSrc,"jq-"+Date.now()+".jpg")}
-    toast("Baixando… se pedir um nome, digite (ex.: foto.jpg) e toque OK.")}
+    let b;try{b=await(await fetch(verSrc)).blob()}catch(e){}
+    const ext=b?(b.type.split("/")[1]||"jpg").replace("jpeg","jpg"):"jpg",nome="JQ_"+Date.now()+"."+ext;
+    if(b&&matchMedia("(pointer:coarse)").matches&&navigator.canShare){const f=new File([b],nome,{type:b.type||"image/jpeg"});
+      if(navigator.canShare({files:[f]})){try{toast("Escolha “Salvar na galeria” / Fotos");await navigator.share({files:[f]});return}catch(e){if(e&&e.name==="AbortError")return}}}
+    const u=b?URL.createObjectURL(b):verSrc;baixaLink(u,nome);if(b)setTimeout(()=>URL.revokeObjectURL(u),4000);
+    toast("Imagem salva — aparece na Galeria em Downloads")}
   async function partilhar(){
     try{const b=await(await fetch(verSrc)).blob(),f=new File([b],"jq-"+Date.now()+".jpg",{type:b.type||"image/jpeg"});
       if(navigator.canShare({files:[f]}))await navigator.share({files:[f]});else toast("Compartilhar não está disponível aqui.")}
@@ -1403,8 +1486,8 @@ const firebaseConfig = {
   /* imagem */
   let imgPend="";
   $("btnImg").onclick=()=>$("dAnexo").showModal();
-  $("aImg").onclick=()=>{$("dAnexo").close();$("chatIn").click()};
-  $("aGrav").onclick=()=>{$("dAnexo").close();$("audIn").click()};
+  $("aImg").onclick=()=>{$("dAnexo").close();pegar("chatIn")};$("aCam").onclick=()=>{$("dAnexo").close();pegar("chatIn",1)};
+  $("aGrav").onclick=()=>{$("dAnexo").close();gravar()};
   $("aArq").onclick=()=>{$("dAnexo").close();$("audArq").click()};
   $("chatIn").onchange=async()=>{const f=$("chatIn").files[0];$("chatIn").value="";if(!f)return;
     try{imgPend=await lerImagem(f,700,false,"image/jpeg");$("envPrev").src=imgPend;$("envLeg").value="";$("dImgEnv").showModal()}
@@ -1436,13 +1519,30 @@ const firebaseConfig = {
   const ui=()=>{$("btnEnv").disabled=!$("msg").value.trim()};
   const lerAud=inp=>{
     const f=inp.files[0];inp.value="";if(!f)return;
-    if(f.size>700000){toast("Áudio muito grande. Grave até cerca de 1 minuto.");return}
+    if(f.size>7000000){toast("Áudio muito grande (máx. ~7 MB / 10 min).");return}
     const fr=new FileReader();fr.onerror=()=>toast("Não consegui ler o áudio.");
     fr.onload=()=>{const url=fr.result,a=new Audio(url);let ok=false;
       const mandar=d=>{if(ok)return;ok=true;toast("Enviando áudio…");push({tipo:"aud",aud:url,dur:Number.isFinite(d)?Math.round(d):0,t:"🎤 Áudio"})};
-      a.onloadedmetadata=()=>mandar(a.duration);a.onerror=()=>mandar(0);setTimeout(()=>mandar(0),1500)};
+      a.onloadedmetadata=()=>{if(a.duration>601&&Number.isFinite(a.duration)){ok=true;toast("Áudio passa de 10 minutos.");return}mandar(a.duration)};a.onerror=()=>mandar(0);setTimeout(()=>mandar(0),1500)};
     fr.readAsDataURL(f)};
   $("audIn").onchange=()=>lerAud($("audIn"));
+  /* gravador próprio: até 10 min, compactado */
+  let rec=null;
+  async function gravar(){
+    if(!window.MediaRecorder||!navigator.mediaDevices){$("audIn").click();return}
+    let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast("Sem acesso ao microfone.");return}
+    const tipo=["audio/webm;codecs=opus","audio/mp4","audio/ogg"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+    const r=new MediaRecorder(st,{mimeType:tipo||undefined,audioBitsPerSecond:32000}),pd=[],t0=Date.now();rec=r;r.enviar=false;
+    r.ondataavailable=e=>e.data.size&&pd.push(e.data);
+    const tk=setInterval(()=>{const sg=(Date.now()-t0)/1000;$("gravT").textContent=Math.floor(sg/60)+":"+String(Math.floor(sg%60)).padStart(2,"0");if(sg>=600){r.enviar=true;r.stop()}},250);
+    r.onstop=()=>{clearInterval(tk);st.getTracks().forEach(x=>x.stop());$("dGrav").close();rec=null;
+      if(!r.enviar||!pd.length)return;const dur=Math.round((Date.now()-t0)/1000),fr=new FileReader();
+      fr.onload=()=>{toast("Enviando áudio…");push({tipo:"aud",aud:fr.result,dur:Math.min(dur,600),t:"🎤 Áudio"})};
+      fr.readAsDataURL(new Blob(pd,{type:r.mimeType||"audio/webm"}))};
+    $("gravT").textContent="0:00";$("dGrav").showModal();r.start(1000)}
+  $("gravOk").onclick=()=>{if(rec){rec.enviar=true;rec.stop()}};
+  $("gravX").onclick=()=>{if(rec)rec.stop();else $("dGrav").close()};
+  $("dGrav").oncancel=e=>{e.preventDefault();if(rec)rec.stop()};
   $("audArq").onchange=()=>lerAud($("audArq"));
   $("msg").oninput=ui;
   $("fChat").onsubmit=e=>{e.preventDefault();
