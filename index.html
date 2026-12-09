@@ -6,6 +6,10 @@
 <meta name="color-scheme" content="light dark">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Meu Site</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a2870">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>[hidden]{display:none!important}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
 <style>
@@ -118,6 +122,12 @@ a[href="#chat"]{position:relative}
 .msg.fig .meta{color:var(--muted)}
 .meta{display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:.68rem;opacity:.75;margin-top:1px}
 .meta .editada::before{content:"editada"}
+.meta .visto{letter-spacing:-.15em;padding-right:.15em;font-weight:700}
+.meta .visto.sim{color:var(--pop)}.msg.fig .meta .visto.sim{color:var(--accent)}
+.acoes{display:flex;gap:8px;margin-top:10px}.acoes button[aria-pressed="true"]{background:var(--soft)}
+.com{display:flex;gap:8px;align-items:flex-start;margin-bottom:12px}.com .av{width:34px;height:34px;font-size:.9rem}
+.com div{flex:1;min-width:0}.com p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#comLista{max-height:45dvh;overflow:auto;margin-bottom:8px}
 .meta .mais{background:transparent;color:inherit;border:0;padding:0 4px;font-size:1rem;line-height:1;border-radius:6px}
 .aud{display:flex;align-items:center;gap:10px;min-width:210px;padding:2px 0}
 .aud .pl{width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--accent);color:var(--on)}
@@ -446,6 +456,8 @@ html.ap body{height:calc(100vh + 1px);height:calc(100dvh + 1px)}
       <div class="seg" data-k="som" role="group" aria-label="Som e vibração"><button type="button" data-v="1">Ligado</button><button type="button" data-v="0">Desligado</button></div>
       <p style="margin:14px 0 0"><button type="button" class="sec" id="notifTeste">Testar notificação</button></p></div>
     <div class="card"><h2>Bloqueados</h2><p class="muted" id="bloqTxt" style="margin:0 0 10px"></p><button type="button" class="sec" id="desbloq">Desbloquear todos</button></div>
+    <div class="card"><h2>Aplicativo</h2><p class="muted" id="appTxt">Para instalar, abra o menu do navegador e toque em "Instalar app" ou "Adicionar à tela inicial".</p>
+      <button type="button" id="instalar" hidden>Instalar na tela inicial</button></div>
     <div class="card"><h2>Dados</h2><p class="muted">Perfil, foto, figurinhas, posts e preferências ficam neste navegador. As mensagens do chat ficam online.</p>
       <button class="sec perigo" id="apagar" type="button">Apagar meus dados</button></div>
   </div>
@@ -492,6 +504,15 @@ html.ap body{height:calc(100vh + 1px);height:calc(100dvh + 1px)}
     <div class="cod"><strong id="codigo" style="flex:1"></strong><button type="button" class="sec redondo" id="copiar" aria-label="Copiar código"><svg><use href="#i-copy"/></svg></button></div>
     <form class="row" id="fAmigo"><input id="amigo" placeholder="Código do amigo" aria-label="Código do amigo"><button>Adicionar</button></form>
     <p style="margin:14px 0 0"><button type="button" class="sec" data-fechar>Fechar</button></p>
+  </div>
+</dialog>
+
+<dialog id="dCom" aria-labelledby="tCom">
+  <div class="folha">
+    <h2 id="tCom">Comentários</h2>
+    <div id="comLista" aria-live="polite"></div>
+    <form class="row" id="fCom"><input id="comTxt" maxlength="300" placeholder="Escreva um comentário…" aria-label="Comentário" autocomplete="off"><button>Enviar</button></form>
+    <p style="margin:12px 0 0"><button type="button" class="sec" data-fechar>Fechar</button></p>
   </div>
 </dialog>
 
@@ -619,7 +640,7 @@ function renderPosts(){
     if(p.t)d.append(el("p",p.t));
     if(p.img){const im=new Image();im.src=p.img;im.alt="Foto da postagem";im.className="foto";d.append(im)}
     const x=el("button","Excluir","sec del");x.type="button";x.setAttribute("aria-label","Excluir postagem");
-    x.onclick=()=>{const d=s.posts[i].d;s.posts.splice(i,1);salvar();renderPerfil();dispatchEvent(new CustomEvent("post-apagar",{detail:d}))};d.append(x);return d}))}
+    x.onclick=()=>{const d=s.posts[i].d;s.posts.splice(i,1);salvar();renderPerfil();dispatchEvent(new CustomEvent("post-apagar",{detail:d}))};d.append(x);dispatchEvent(new CustomEvent("post-desenhado",{detail:{el:d,id:p.d}}));return d}))}
 function renderPerfil(){
   $("pNome").textContent=s.nome||"Seu nome";
   $("pBio").textContent=s.bio||"Toque na engrenagem para editar seu perfil.";
@@ -728,6 +749,12 @@ document.querySelectorAll(".js-max").forEach(b=>b.addEventListener("click",()=>{
   document.addEventListener("visibilitychange",fix);
   setInterval(fix,1000);
 })();
+/* instalar como app (PWA) */
+let convite=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();convite=e;$("instalar").hidden=false;$("appTxt").textContent="Abra o site direto da tela inicial, sem a barra do navegador."});
+$("instalar").onclick=async()=>{if(!convite)return;convite.prompt();try{await convite.userChoice}catch(e){}convite=null;$("instalar").hidden=true};
+addEventListener("appinstalled",()=>{$("instalar").hidden=true;$("appTxt").textContent="App instalado.";});
+if(matchMedia("(display-mode: standalone)").matches)$("appTxt").textContent="Você já está usando o app instalado.";
 tudo();rota();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -824,14 +851,42 @@ const firebaseConfig = {
         cab.append(avUid(p.dono,p.nome),el("strong",p.nome));a.append(cab,el("div",new Date(p.d).toLocaleString("pt-BR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}),"data"));
         if(p.t)a.append(el("p",p.t));
         if(p.img){const im=new Image();im.src=p.img;im.alt="Foto da postagem";im.className="foto";a.append(im)}
-        const c=p.curtidas||{},n=Object.keys(c).length,meu=!!c[eu.uid];
-        const b=el("button",(meu?"♥ ":"♡ ")+n,"sec curtir");b.type="button";b.setAttribute("aria-pressed",String(meu));b.setAttribute("aria-label","Curtir ("+n+")");
-        b.onclick=()=>db.ref("posts/"+p.dono+"/"+p.id+"/curtidas/"+eu.uid).set(meu?null:true).catch(falha);
-        a.append(b);return a}):[el("p",conversas.length?"Seus amigos ainda não postaram.":"Adicione amigos no chat para ver os posts deles.","muted")]))};
+        a.append(acoes(p.dono,p.id,p));return a}):[el("p",conversas.length?"Seus amigos ainda não postaram.":"Adicione amigos no chat para ver os posts deles.","muted")]))};
     conversas.forEach(c=>{const q=db.ref("posts/"+c.uid).limitToLast(10);
-      const f=q.on("value",snap=>{todos[c.uid]=[];snap.forEach(d=>{todos[c.uid].push({...d.val(),id:d.key,dono:c.uid})});desenhar()},()=>{});
+      const f=q.on("value",snap=>{todos[c.uid]=[];snap.forEach(d=>{if(d.val().d)todos[c.uid].push({...d.val(),id:d.key,dono:c.uid})});desenhar()},()=>{});
       pararFeed.push(()=>q.off("value",f))});
     desenhar()}
+
+  /* curtir e comentar: usado no Mural e nos seus próprios posts */
+  const visiveis=c=>Object.entries(c||{}).filter(([,x])=>x&&x.t&&!(s.bloq||[]).includes(x.uid));
+  function acoes(dono,id,p){
+    const w=el("div","","acoes"),c=p.curtidas||{},n=Object.keys(c).length,meu=!!c[eu.uid],nc=visiveis(p.coments).length;
+    const b=el("button",(meu?"♥ ":"♡ ")+n,"sec curtir");b.type="button";b.setAttribute("aria-pressed",String(meu));b.setAttribute("aria-label","Curtir ("+n+")");
+    b.onclick=()=>db.ref("posts/"+dono+"/"+id+"/curtidas/"+eu.uid).set(meu?null:true).catch(falhaPost);
+    const m=el("button","💬 "+nc,"sec");m.type="button";m.setAttribute("aria-label","Comentários ("+nc+")");m.onclick=()=>abrirComs(dono,id);
+    w.append(b,m);return w}
+  const falhaPost=e=>toast(/permission/i.test((e.code||"")+(e.message||""))?"As regras do Firebase bloquearam essa ação.":"Não consegui salvar. Confira a conexão.");
+  let comRef=null,pararComs=()=>{};
+  function abrirComs(dono,id){
+    pararComs();comRef=db.ref("posts/"+dono+"/"+id+"/coments");const q=comRef;
+    $("comTxt").value="";$("comLista").replaceChildren(el("p","Carregando…","muted"));$("dCom").showModal();
+    const f=q.on("value",snap=>{const l=visiveis(snap.val()).sort((a,b)=>(a[1].em||0)-(b[1].em||0));
+      $("comLista").replaceChildren(...(l.length?l.map(([k,x])=>{
+        const r=el("div","","com"),t=el("div");t.append(el("strong",x.nome),el("p",x.t),el("span",nomeDia(tempo(x))+" "+hhmm(tempo(x)),"muted"));
+        r.append(avUid(x.uid,x.nome),t);
+        if(x.uid===eu.uid||dono===eu.uid){const d=el("button","Excluir","sec perigo");d.type="button";d.onclick=()=>q.child(k).remove().catch(falhaPost);r.append(d)}
+        return r}):[el("p","Nenhum comentário ainda.","muted")]))},
+      ()=>$("comLista").replaceChildren(el("p","Não consegui carregar os comentários.","muted")));
+    pararComs=()=>{q.off("value",f);pararComs=()=>{}}}
+  $("dCom").addEventListener("close",()=>{if(!$("dCom").open)pararComs()});
+  $("fCom").onsubmit=e=>{e.preventDefault();const t=$("comTxt").value.trim();if(!t||!eu||!comRef)return;$("comTxt").value="";
+    comRef.push({uid:eu.uid,nome:meuNome,t,em:agora}).catch(x=>{$("comTxt").value=t;falhaPost(x)})};
+  let meus={},pararMeus=()=>{};
+  addEventListener("post-desenhado",e=>{const {el:d,id}=e.detail;if(eu&&meus[id])d.append(acoes(eu.uid,String(id),meus[id]))});
+  function ouvirMeus(){
+    pararMeus();const q=db.ref("posts/"+eu.uid).limitToLast(50);
+    const f=q.on("value",snap=>{meus=snap.val()||{};renderPosts()},()=>{});
+    pararMeus=()=>{q.off("value",f);meus={};pararMeus=()=>{};renderPosts()}}
 
   /* ---------- lista de conversas (estilo WhatsApp) ---------- */
   const prevTxt=m=>{const t=m.tipo||"txt",p=m.uid===eu.uid?"Você: ":"";
@@ -923,6 +978,7 @@ const firebaseConfig = {
     const meta=el("div","","meta");
     if(m.ed)meta.append(el("span","editada"));
     meta.append(el("span",hhmm(tempo(m))));
+    if(meu&&aba==="privado"){const v=el("span",m.visto?"✓✓":"✓","visto"+(m.visto?" sim":""));v.title=m.visto?"Lida":"Enviada";v.setAttribute("aria-label",v.title);meta.append(v)}
     const mais=el("button","⋮","mais");mais.type="button";mais.setAttribute("aria-label","Opções da mensagem");mais.onclick=()=>menu(k);
     meta.append(mais);b.append(meta);
     b.onclick=e=>{if(e.target.closest("button,img,.aud"))return;menu(k)};
@@ -930,10 +986,15 @@ const firebaseConfig = {
   function add(k,m){
     if(!eu||(m.uid!==eu.uid&&(s.bloq||[]).includes(m.uid)))return;const perto=colado||m.uid===eu.uid,t=tempo(m),dia=new Date(t).toDateString();
     if(dia!==ultimoDia){ultimoDia=dia;const c=el("div",nomeDia(t),"dia");c.dataset.dia=dia;msgs.append(c)}
-    dados[k]=m;const r=montar(k,m);linhas[k]=r;msgs.append(r);
+    dados[k]=m;const r=montar(k,m);linhas[k]=r;msgs.append(r);marcarVisto(k);
     if(perto){colado=true;rolarSuave()}}
+  function marcarVisto(k){const m=dados[k];
+    if(!m||!eu||aba!=="privado"||!aberto||m.uid===eu.uid||m.visto||location.hash!=="#chat"||document.visibilityState!=="visible")return;
+    caminho().child(k+"/visto").set(true).catch(()=>{})}
+  const marcarTodas=()=>Object.keys(dados).forEach(marcarVisto);
+  addEventListener("hashchange",marcarTodas);document.addEventListener("visibilitychange",marcarTodas);
   function troca(k,m){const o=dados[k];if(!o||!linhas[k])return;
-    if(o.t===m.t&&o.ed===m.ed&&o.leg===m.leg&&JSON.stringify(o.reac||0)===JSON.stringify(m.reac||0)){dados[k]=m;return}
+    if(o.t===m.t&&o.visto===m.visto&&o.ed===m.ed&&o.leg===m.leg&&JSON.stringify(o.reac||0)===JSON.stringify(m.reac||0)){dados[k]=m;return}
     dados[k]=m;const r=montar(k,m);linhas[k].replaceWith(r);linhas[k]=r}
   function tira(k){
     if(!linhas[k])return;linhas[k].remove();delete linhas[k];delete dados[k];
@@ -1118,6 +1179,7 @@ const firebaseConfig = {
 
   auth.onAuthStateChanged(async u=>{
     pararGrav(false);fechaFig();fotoSync=null;
+    pararMeus();if($("dCom").open)$("dCom").close();pararComs();
     eu=u;aberto=null;conversas=[];
     if(parar)parar();if(pararLista)pararLista();parar=pararLista=null;
     msgs.replaceChildren();dados={};linhas={};pararFeed.forEach(f=>f());pararAvisos.forEach(f=>f());pararFeed=[];pararAvisos=[];novas={};previas={};base={};baseG=undefined;if(pararGlob)pararGlob();pararGlob=null;
@@ -1134,7 +1196,7 @@ const firebaseConfig = {
         conversas=[];snap.forEach(c=>{conversas.push({id:chatId(c.key),uid:c.key,nome:c.val().nome})});
         tela();avisarAmigos();feed();lerConversa=avisos()},falha);
       pararLista=()=>l.off("value",f);
-      ir("global");sincFoto();ouvirGlobal();
+      ir("global");sincFoto();ouvirGlobal();ouvirMeus();
     }catch(e){falha(e)}
   });
 
