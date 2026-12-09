@@ -498,6 +498,38 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
 @keyframes entra{from{opacity:0;transform:translateX(20px)}}
 @keyframes pisca{50%{opacity:.2}}
 
+/* ===== Posts: cabeçalho e foto inteira ===== */
+.post .autor div{display:flex;flex-direction:column}
+.post .autor strong{font-size:.95rem}
+.post .foto{width:100%;height:auto;max-height:75vh;object-fit:contain;background:radial-gradient(circle,rgba(255,255,255,.04),rgba(0,0,0,.35))}
+/* ===== Puxar para atualizar ===== */
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;width:42px;height:42px;margin-left:-21px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--accent);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:1.3rem;opacity:0;transform:translateY(-60px);pointer-events:none}
+#ptr.pronto{background:var(--accent);color:#fff}
+#ptr.girando{animation:gira .7s linear infinite}
+@keyframes gira{to{rotate:360deg}}
+
+/* ===== Tela de jogo v2 ===== */
+#palco .barra{align-items:center;flex-wrap:nowrap;gap:8px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+#palco .jb{flex:none;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:12px;background:var(--soft);color:var(--fg);border:0;font-size:1.2rem;font-weight:800;text-decoration:none}
+#palco .jb svg{width:20px;height:20px}
+#palco .jtit{flex:1;min-width:0;line-height:1.15}#palco .jtit strong{display:block;font-size:.95rem}
+#palco .jtit small{color:var(--muted);font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#jogoFrame{border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+#palco.cheio .barra{background:rgba(10,16,35,.85);border-color:#33436f}
+#palco.cheio .jb{background:#1b2850;color:#fff}#palco.cheio .jtit small{display:none}
+#palco.cheio #jogoFrame{border-radius:10px}
+.banner.jogo{border-color:var(--accent);box-shadow:0 0 0 2px rgba(31,94,255,.35),0 12px 32px rgba(0,0,0,.6);z-index:2147483647}
+.banner.jogo small::after{content:" · toque para ver"}
+/* resposta rápida */
+.rap{display:flex;flex-direction:column;gap:10px;max-height:80vh}
+.rap-cab{display:flex;align-items:center;gap:10px}.rap-cab .av{width:42px;height:42px}.rap-cab div{flex:1;min-width:0;line-height:1.2}.rap-cab small{display:block;color:var(--muted);font-size:.75rem}
+.rap-lista{flex:1;min-height:120px;max-height:45vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:var(--bg)}
+.rb{align-self:flex-start;max-width:85%;padding:7px 12px;border-radius:16px 16px 16px 5px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere;font-size:.92rem}
+.rb.me{align-self:flex-end;border-radius:16px 16px 5px 16px;background:linear-gradient(135deg,#1f5eff,#4b3fd6);color:#fff;border:0}
+.rb b{display:block;font-size:.7rem;color:var(--accent)}
+.rap-env{display:flex;gap:8px}.rap-env input{flex:1;min-width:0;border-radius:22px}
+.rap-env .redondo{background:linear-gradient(135deg,#1f5eff,#4b3fd6);color:#fff}
+
 </style>
 </head>
 <body>
@@ -560,9 +592,10 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
   </div>
   <div id="palco">
     <div class="barra">
-      <button type="button" class="sec" id="jFechar">Fechar</button>
-      <button type="button" class="sec" id="jTela">Tela cheia</button>
-      <a id="jAba" href="https://cristovo118.github.io/K.O-Dojo/" target="_blank" rel="noopener">Abrir em nova aba</a>
+      <button type="button" class="sec jb" id="jFechar" aria-label="Sair do jogo"><svg><use href="#i-back"/></svg></button>
+      <div class="jtit"><strong>🎮 K.O Dojo</strong><small>Mensagens aparecem aqui em cima</small></div>
+      <button type="button" class="sec jb" id="jTela" aria-label="Tela cheia"><svg><use href="#i-expand"/></svg></button>
+      <a class="jb" id="jAba" href="https://cristovo118.github.io/K.O-Dojo/" target="_blank" rel="noopener" aria-label="Abrir em nova aba">↗</a>
     </div>
     <iframe id="jogoFrame" title="K.O Dojo" allow="fullscreen; gamepad; autoplay; accelerometer; gyroscope" allowfullscreen></iframe>
   </div>
@@ -796,6 +829,10 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
   </div>
 </dialog>
 <input type="file" id="audArq" accept="audio/*" hidden>
+<dialog id="dLigFb" aria-label="Ligação sem microfone"><div class="folha"><h2>📞 Microfone bloqueado</h2><p class="muted">O app onde você abriu o site não liberou o microfone, então a ligação não consegue usar sua voz. Abra pelo Chrome para ligar — sua conta e conversas são as mesmas.</p>
+<a class="linha-btn" id="lfChrome" href="#" style="text-decoration:none">🌐 Abrir no Chrome <span aria-hidden="true">›</span></a><button type="button" class="linha-btn" id="lfCopiar">🔗 Copiar link do site</button><button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
+<dialog id="dAudFb" aria-label="Gravar áudio"><div class="folha"><h2>🎤 Gravar áudio</h2><p class="muted">Este app não liberou o microfone para o site. Use o gravador do celular — o áudio é enviado do mesmo jeito.</p>
+<button type="button" class="linha-btn" id="fbGrav">🎙️ Abrir gravador do celular</button><button type="button" class="linha-btn" id="fbArq">📁 Escolher áudio salvo</button><button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button></div></dialog>
 
 <input type="file" id="chatIn" accept="image/*" hidden>
 <input type="file" id="figIn" accept="image/*" hidden>
@@ -803,7 +840,14 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
 <dialog id="dFoto" aria-label="Foto do perfil"><div class="folha"><button type="button" class="linha-btn" id="fGal">🖼️ Escolher da galeria</button><button type="button" class="linha-btn" id="fCam">📷 Tirar foto</button><button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button></div></dialog>
 <input type="file" id="postIn" accept="image/*" hidden>
 <div id="banner" class="banner" role="status" aria-live="polite"></div>
+<dialog id="dRap" aria-labelledby="rapNome"><div class="folha rap">
+  <div class="rap-cab"><span id="rapAv"></span><div><strong id="rapNome"></strong><small>Responda sem sair do jogo</small></div><button type="button" class="ib" data-fechar aria-label="Voltar ao jogo"><svg><use href="#i-close"/></svg></button></div>
+  <div class="rap-lista" id="rapLista"></div>
+  <form class="rap-env" id="rapForm"><input id="rapTxt" maxlength="500" placeholder="Responder…" autocomplete="off" aria-label="Resposta"><button class="redondo" aria-label="Enviar"><svg><use href="#i-send"/></svg></button></form>
+  <button type="button" class="sec" id="rapAbrir" style="margin-top:8px;width:100%">Abrir conversa completa (sai do jogo)</button>
+</div></dialog>
 <div id="toast" role="status" popover="manual" hidden></div>
+<div id="ptr" aria-hidden="true">↻</div>
 
 <script>
 const $=id=>document.getElementById(id), root=document.documentElement;
@@ -940,10 +984,10 @@ $("apagar").onclick=()=>{
 function jogoParar(){
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
   $("palco").classList.remove("cheio");$("jogos").classList.remove("jogando");document.body.classList.remove("jogando");
-  $("jTela").textContent="Tela cheia";$("jogoFrame").src="about:blank"}
+  $("jogoFrame").src="about:blank"}
 function jogoTela(){
   const p=$("palco"),on=!p.classList.contains("cheio");
-  p.classList.toggle("cheio",on);$("jTela").textContent=on?"Sair da tela cheia":"Tela cheia";
+  p.classList.toggle("cheio",on);$("jTela").querySelector("use").setAttribute("href",on?"#i-shrink":"#i-expand");$("jTela").setAttribute("aria-label",on?"Sair da tela cheia":"Tela cheia");
   try{
     if(on){(p.requestFullscreen?p.requestFullscreen():Promise.resolve()).then(()=>{
       try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{})}
@@ -955,7 +999,7 @@ document.querySelectorAll("[data-jogo]").forEach(b=>b.onclick=()=>{const u=b.dat
 $("jFechar").onclick=jogoParar;$("jTela").onclick=jogoTela;
 document.addEventListener("fullscreenchange",()=>{
   if(!document.fullscreenElement&&$("palco").classList.contains("cheio")){
-    $("palco").classList.remove("cheio");$("jTela").textContent="Tela cheia";
+    $("palco").classList.remove("cheio");$("jTela").querySelector("use").setAttribute("href","#i-expand");
     try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}}});
 
 function rolarChat(){$("msgs").scrollTop=$("msgs").scrollHeight}
@@ -1273,8 +1317,10 @@ const firebaseConfig = {
     /* alguns apps Android não respondem ao pedido do microfone: desiste depois de 12 s */
     let desistiu=false,t;
     const pedido=navigator.mediaDevices.getUserMedia({audio:true}).then(m=>{if(desistiu)m.getTracks().forEach(x=>x.stop());return m});
-    return Promise.race([pedido,new Promise((_,erro)=>{t=setTimeout(()=>{desistiu=true;erro(new Error("sem resposta"))},12000)})]).finally(()=>clearTimeout(t))}
-  const semMic=e=>toast(e&&e.message==="sem suporte"?"Este navegador não faz ligações.":"Sem acesso ao microfone. Permita o microfone ou abra o site no Chrome.");
+    return Promise.race([pedido,new Promise((_,erro)=>{t=setTimeout(()=>{desistiu=true;erro(new Error("sem resposta"))},6000)})]).finally(()=>clearTimeout(t))}
+  const noChrome=()=>"intent://"+location.host+location.pathname+location.search+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
+  const semMic=()=>{$("lfChrome").href=noChrome();$("dLigFb").showModal()};
+  $("lfCopiar").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>toast("Link copiado! Cole no Chrome."),()=>toast(location.href))};
   function conexao(l){
     const pc=l.pc=new RTCPeerConnection(ICE);
     l.mic.getTracks().forEach(t=>pc.addTrack(t,l.mic));
@@ -1332,7 +1378,7 @@ const firebaseConfig = {
   $("ligAtender").onclick=async()=>{
     const l=lig;if(!l||!l.chegando||l.mic||l.atendendo)return;l.atendendo=true;clearInterval(l.toque);estadoLig("Aguardando o microfone…");$("ligAtender").hidden=true;$("ligLink").hidden=true;
     try{l.mic=await microfone()}catch(e){if(lig===l){l.atendendo=false;$("ligAtender").hidden=false;
-      estadoLig("Este app não liberou o microfone. Copie o link, abra no Chrome e ligue por lá.");$("ligLink").hidden=false}return}
+      estadoLig("Este app não liberou o microfone.");$("ligLink").hidden=false;semMic()}return}
     if(lig!==l){l.mic.getTracks().forEach(t=>t.stop());return}
     try{
       estadoLig("Conectando…");clearTimeout(l.limite);l.chegando=false;$("ligMudo").hidden=false;$("ligDesTxt").textContent="Desligar";
@@ -1532,7 +1578,7 @@ const firebaseConfig = {
     catch(e){toast("Não consegui ler essa imagem.")}};
 
   /* áudio */
-  let rec=null;
+  let rec=null,micFalhou=false;
   const ui=()=>{const v=!!$("msg").value.trim();$("btnEnv").disabled=!v;if(rec)return;$("btnEnv").hidden=!v;$("btnMic").hidden=v};
   const gravUI=on=>{$("campo").hidden=on;$("gravBar").hidden=!on;$("gravOk").hidden=!on;if(on){$("btnEnv").hidden=$("btnMic").hidden=true}else ui()};
   const lerAud=inp=>{
@@ -1547,8 +1593,9 @@ const firebaseConfig = {
   /* gravador próprio: até 10 min, compactado */
 
   async function gravar(){
-    if(!window.MediaRecorder||!navigator.mediaDevices){$("audIn").click();return}
-    let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast("Sem acesso ao microfone.");return}
+    if(micFalhou||!window.MediaRecorder||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("audIn").click();return}
+    let st;try{st=await Promise.race([navigator.mediaDevices.getUserMedia({audio:true}),new Promise((_,e)=>setTimeout(()=>e(new Error("tempo")),5000))])}
+    catch(e){micFalhou=true;$("dAudFb").showModal();return}
     const tipo=["audio/webm;codecs=opus","audio/mp4","audio/ogg"].find(t=>MediaRecorder.isTypeSupported(t))||"";
     const r=new MediaRecorder(st,{mimeType:tipo||undefined,audioBitsPerSecond:32000}),pd=[],t0=Date.now();rec=r;r.enviar=false;
     r.ondataavailable=e=>e.data.size&&pd.push(e.data);
@@ -1561,6 +1608,8 @@ const firebaseConfig = {
   $("gravOk").onclick=()=>{if(rec){rec.enviar=true;rec.stop()}};
   $("gravX").onclick=()=>{if(rec)rec.stop();else gravUI(false)};
   $("btnMic").onclick=gravar;
+  $("fbGrav").onclick=()=>{$("dAudFb").close();$("audIn").click()};
+  $("fbArq").onclick=()=>{$("dAudFb").close();$("audArq").click()};
   $("audArq").onchange=()=>lerAud($("audArq"));
   $("msg").oninput=ui;
   $("fChat").onsubmit=e=>{e.preventDefault();
@@ -1660,7 +1709,9 @@ const firebaseConfig = {
   function banner(i){
     const b=$("banner"),bt=el("div","","bt");bt.append(el("strong",i.titulo),el("span",i.corpo));
     b.replaceChildren(avUid(i.uid||"",i.nome||i.titulo),bt,el("small","agora"));
-    b.onclick=()=>{b.classList.remove("on");abrirNotif(i)};
+    const jogando=document.body.classList.contains("jogando");
+    (document.fullscreenElement||document.body).append(b);b.classList.toggle("jogo",jogando);
+    b.onclick=()=>{b.classList.remove("on");if(jogando&&!i.pedido)rapido(i);else abrirNotif(i)};
     b.classList.add("on");clearTimeout(tb);tb=setTimeout(()=>b.classList.remove("on"),5000)}
   async function sistema(i){
     if(!("Notification" in window)||Notification.permission!=="granted")return;
@@ -1669,8 +1720,23 @@ const firebaseConfig = {
       if(r){await r.showNotification(i.titulo,op);return}}catch(e){}
     try{const n=new Notification(i.titulo,{body:i.corpo,icon:LOGO,tag:op.tag});
       n.onclick=()=>{try{window.focus()}catch(e){}abrirNotif(i);n.close()}}catch(e){}}
+  let pararRap=()=>{},rapI=null;
+  function rapido(i){
+    rapI=i;pararRap();const path=i.id?"privados/"+i.id:"global",q=db.ref(path).limitToLast(8);
+    $("rapAv").replaceChildren(avUid(i.uid||"",i.nome||i.titulo));$("rapNome").textContent=i.id?(i.nome||i.titulo):"Chat global";
+    const f=q.on("value",snap=>{const l=[];snap.forEach(d=>{const m=d.val();if(m&&m.uid&&!(s.bloq||[]).includes(m.uid))l.push(m)});
+      $("rapLista").replaceChildren(...l.map(m=>{const meu=m.uid===eu.uid,b=el("div","","rb"+(meu?" me":""));
+        if(!i.id&&!meu)b.append(el("b",m.nome||""));b.append(el("span",m.tipo==="call"?"📞 Ligação":corpoDe(m)||""));return b}));
+      $("rapLista").scrollTop=1e6},()=>{});
+    pararRap=()=>{q.off("value",f);pararRap=()=>{}};
+    $("rapTxt").value="";$("dRap").showModal()}
+  $("dRap").addEventListener("close",()=>pararRap());
+  $("rapForm").onsubmit=e=>{e.preventDefault();const t=$("rapTxt").value.trim();if(!t||!rapI||!eu)return;$("rapTxt").value="";
+    db.ref(rapI.id?"privados/"+rapI.id:"global").push({uid:eu.uid,nome:meuNome,em:agora,tipo:"txt",t}).catch(()=>toast("Não enviou."))};
+  $("rapAbrir").onclick=()=>{$("dRap").close();jogoParar();abrirNotif(rapI)};
   function notificar(i){
     if((s.bloq||[]).includes(i.uid))return;
+    if(document.body.classList.contains("jogando")&&document.visibilityState==="visible"){banner(i);bip();return}
     if(document.visibilityState==="visible"){if(s.notifApp==="1"){banner(i);bip()}}
     else if(s.notifSis==="1")sistema(i)}
   function ouvirGlobal(){
@@ -1706,6 +1772,23 @@ const firebaseConfig = {
     ref.get().then(sn=>{const a=sn.val();if(!a||p>a.p)ref.set({p,nome:meuNome})}).catch(()=>{})});
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="visible"&&eu&&aberto&&location.hash==="#chat")lerConversa(aberto.id)});
+})();
+</script>
+
+<script>
+/* puxar para baixo no topo = atualizar a página */
+(()=>{const ptr=document.getElementById("ptr"),LIM=90;let y0=null,dy=0,alvo=null;
+  const rolavel=el=>{for(;el&&el!==document.body;el=el.parentElement){const o=getComputedStyle(el).overflowY;if((o==="auto"||o==="scroll")&&el.scrollHeight>el.clientHeight)return el}return null};
+  const pos=()=>{const d=Math.min(dy,140);ptr.style.opacity=Math.min(1,d/60);ptr.style.transform="translateY("+(d*.6-20)+"px)";ptr.style.rotate=(d*3)+"deg";ptr.classList.toggle("pronto",dy>=LIM)};
+  document.addEventListener("touchstart",e=>{if(e.touches.length!==1||document.querySelector("dialog[open]")){y0=null;return}
+    alvo=rolavel(e.target);y0=(!alvo||alvo.scrollTop<=0)?e.touches[0].clientY:null;dy=0},{passive:true});
+  document.addEventListener("touchmove",e=>{if(y0===null)return;if(alvo&&alvo.scrollTop>0){y0=null;return}
+    dy=e.touches[0].clientY-y0;if(dy<=0){dy=0}pos()},{passive:true});
+  document.addEventListener("touchend",async()=>{if(y0===null)return;y0=null;
+    if(dy>=LIM){ptr.classList.add("girando");ptr.style.transform="translateY(30px)";
+      try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(ok=>setTimeout(ok,1500))])}catch(e){}
+      location.reload();return}
+    dy=0;ptr.style.transition="opacity .2s,transform .2s";pos();setTimeout(()=>ptr.style.transition="",220)});
 })();
 </script>
 </body>
