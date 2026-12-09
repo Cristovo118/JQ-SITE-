@@ -530,6 +530,31 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
 .rap-env{display:flex;gap:8px}.rap-env input{flex:1;min-width:0;border-radius:22px}
 .rap-env .redondo{background:linear-gradient(135deg,#1f5eff,#4b3fd6);color:#fff}
 
+/* ===== Perfil compacto (mais espaço para os posts) ===== */
+.perfil-fixo{padding-top:8px!important;padding-bottom:4px!important}
+.perfil-card{border-radius:20px!important}
+.perfil-card::before{height:40px!important}
+.perfil-topo{margin-top:-30px!important;padding:0 12px!important;gap:12px!important}
+.avatar-btn{width:68px!important;height:68px!important;padding:3px!important}
+.avatar-btn .av{font-size:1.6rem!important}
+.cam{width:24px!important;height:24px!important;right:-2px!important;bottom:0!important;border-width:2px!important}.cam svg{width:12px!important;height:12px!important}
+.perfil-topo .stats{gap:6px!important}
+.stats>div{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:5px 8px!important;border-radius:12px!important}
+.stats b{font-size:1.05rem!important;display:inline!important}.stats small{font-size:.62rem!important;letter-spacing:.04em}
+.perfil-baixo{padding:6px 12px 10px!important;gap:10px!important}
+.perfil-baixo h1{font-size:1.15rem!important;line-height:1.2}
+.perfil-baixo p{font-size:.78rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.perfil-baixo .bolinha{width:36px;height:36px;flex:none}.perfil-baixo .bolinha svg{width:18px;height:18px}
+.cab-posts{margin-top:6px!important;gap:8px!important}
+.abas-perfil{padding:3px!important;border-radius:14px!important}
+.abas-perfil button{padding:6px 4px!important;font-size:.85rem}
+#novoPost{padding:7px 14px!important;font-size:.85rem;border-radius:14px}
+/* posts cabem na tela */
+.post{margin-bottom:10px}
+.post .autor{padding:10px 12px 0!important}.post .autor .av{width:34px!important;height:34px!important}
+.post .foto{max-height:52vh!important;margin-top:8px!important}
+.post .acoes{padding:8px 12px 10px!important;margin-top:8px!important}
+
 </style>
 </head>
 <body>
@@ -593,7 +618,7 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
   <div id="palco">
     <div class="barra">
       <button type="button" class="sec jb" id="jFechar" aria-label="Sair do jogo"><svg><use href="#i-back"/></svg></button>
-      <div class="jtit"><strong>🎮 K.O Dojo</strong><small>Mensagens aparecem aqui em cima</small></div>
+      <div class="jtit"><strong id="jNome">🎮 K.O Dojo</strong><small>Mensagens aparecem aqui em cima</small></div>
       <button type="button" class="sec jb" id="jTela" aria-label="Tela cheia"><svg><use href="#i-expand"/></svg></button>
       <a class="jb" id="jAba" href="https://cristovo118.github.io/K.O-Dojo/" target="_blank" rel="noopener" aria-label="Abrir em nova aba">↗</a>
     </div>
@@ -995,8 +1020,22 @@ function jogoTela(){
   }catch(e){}}
 document.querySelectorAll("[data-jogo]").forEach(b=>b.onclick=()=>{const u=b.dataset.url;
   $("jogos").classList.add("jogando");document.body.classList.add("jogando");
-  $("jogoFrame").title=b.dataset.jogo;$("jAba").href=u;$("jogoFrame").src=u});
+  $("jogoFrame").title=b.dataset.jogo;$("jNome").textContent="🎮 "+b.dataset.jogo;$("jAba").href=u;$("jogoFrame").src=u});
 $("jFechar").onclick=jogoParar;$("jTela").onclick=jogoTela;
+/* quando o jogo pede tela cheia, usa a tela cheia do site (assim as mensagens continuam aparecendo) */
+const telaSite=()=>$("palco").classList.contains("cheio");
+$("jogoFrame").addEventListener("load",()=>{
+  let w;try{w=$("jogoFrame").contentWindow;if(!w||!w.document)return}catch(e){return}
+  try{
+    const entrar=function(){if(!telaSite())jogoTela();return Promise.resolve()};
+    const sair=function(){if(telaSite())jogoTela();return Promise.resolve()};
+    ["requestFullscreen","webkitRequestFullscreen","webkitRequestFullScreen","mozRequestFullScreen","msRequestFullscreen"].forEach(k=>{try{w.Element.prototype[k]=entrar}catch(e){}});
+    ["exitFullscreen","webkitExitFullscreen","webkitCancelFullScreen","mozCancelFullScreen","msExitFullscreen"].forEach(k=>{try{w.document[k]=sair}catch(e){}});
+    const el=()=>telaSite()?w.document.documentElement:null;
+    ["fullscreenElement","webkitFullscreenElement","webkitCurrentFullScreenElement"].forEach(k=>{try{Object.defineProperty(w.document,k,{configurable:true,get:el})}catch(e){}});
+    ["fullscreenEnabled","webkitFullscreenEnabled"].forEach(k=>{try{Object.defineProperty(w.document,k,{configurable:true,get:()=>true})}catch(e){}});
+  }catch(e){}});
+document.addEventListener("fullscreenchange",()=>{try{const d=$("jogoFrame").contentDocument;if(d){d.dispatchEvent(new Event("fullscreenchange"));d.dispatchEvent(new Event("webkitfullscreenchange"))}}catch(e){}});
 document.addEventListener("fullscreenchange",()=>{
   if(!document.fullscreenElement&&$("palco").classList.contains("cheio")){
     $("palco").classList.remove("cheio");$("jTela").querySelector("use").setAttribute("href","#i-expand");
