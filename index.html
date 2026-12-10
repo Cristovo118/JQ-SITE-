@@ -630,6 +630,27 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
 .convite strong{font-size:.8rem;opacity:.85}.convite .cj-nome{font-size:1.25rem;font-weight:800}
 .pv-quem{padding:0 0 8px;font-size:.85rem;color:var(--muted)}.pv-quem:empty{display:none}
 
+.st-bar{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;margin-bottom:4px}.st-bar[hidden]{display:none}
+.st-i{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;color:var(--fg);padding:0;font-size:.72rem;width:64px}
+.st-i span:last-child{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-ring{width:56px!important;height:56px!important;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--line)}.st-ring.novo{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+#dStory{position:fixed;inset:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#000;color:#fff;overflow:hidden}
+#dStory[open]{display:flex;flex-direction:column}
+.st-prog{display:flex;gap:4px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 0}.st-prog i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.st-prog i.f::after,.st-prog i.a::after{content:"";display:block;height:100%;background:#fff}.st-prog i.a::after{animation:stp 5s linear}@keyframes stp{from{width:0}}
+.st-top{display:flex;align-items:center;gap:8px;padding:8px 12px}.st-top .av{width:36px;height:36px}.st-top b{flex:1}.st-top .ib{color:#fff;background:rgba(255,255,255,.15)}
+#stCorpo{flex:1;min-height:0;display:grid;place-items:center}#stCorpo img{max-width:100%;max-height:100%;object-fit:contain}
+#stCorpo p{margin:0;padding:32px;width:100%;height:100%;display:grid;place-items:center;text-align:center;font:800 1.5rem "Bricolage Grotesque",system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;margin:10px 0}.chk input{width:auto;margin:0}
+.p-extra{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.p-extra:empty{display:none}
+.p-extra a,.p-extra span{background:var(--soft);padding:3px 10px;border-radius:20px;font-size:.78rem;font-weight:600;color:var(--fg);text-decoration:none;overflow-wrap:anywhere}
+.atv-l{display:flex;gap:10px;align-items:center;padding:6px 0}.atv-l div{flex:1;min-width:0;font-size:.9rem}
+.fix-bar{display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--soft);border-radius:14px;margin:0 0 6px}
+.fix-bar button:first-child{flex:1;min-width:0;text-align:left;background:none;color:var(--fg);padding:6px;font-size:.85rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.enq{display:flex;flex-direction:column;gap:6px;min-width:210px}
+.enq-o{position:relative;display:flex;justify-content:space-between;gap:8px;overflow:hidden;text-align:left;background:rgba(127,127,127,.18);color:inherit;padding:8px 12px;border-radius:12px;font-size:.9rem}
+.enq-o i{position:absolute;inset:0 auto 0 0;background:rgba(91,155,255,.35)}.enq-o>:not(i){position:relative}.enq-o.eu{outline:2px solid var(--accent)}
+#offBar{flex:none;text-align:center;font-size:.8rem;font-weight:700;padding:calc(4px + env(safe-area-inset-top,0px)) 8px 4px;background:var(--pop);color:var(--pop-fg)}
 </style>
 </head>
 <body>
@@ -660,6 +681,7 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></symbol>
 </svg>
 
+<div id="offBar" hidden>📴 Sem internet — mostrando o que já foi carregado</div>
 <main>
 <section class="tela" id="inicio">
   <div class="corpo sem-topo">
@@ -667,8 +689,10 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
       <div class="linha"><span id="homeAv"></span><div><p id="saudacao">Bem-vindo de volta</p><h1 id="ola">Olá!</h1></div></div>
       <div class="numeros"><div><b id="hAmigos">0</b><small>amigos</small></div><div><b id="hPosts">0</b><small>posts</small></div><div><b id="hHoje">0 min</b><small>hoje</small></div><div><b id="hSeq">0</b><small>🔥 dias</small></div></div>
     </div>
+    <div class="st-bar" id="stBar" hidden></div>
     <div class="card caixa"><h2>Mensagens <span id="caixaN" class="conta" hidden></span></h2><div id="caixa"><a href="#chat" class="muted">Entre no Chat para ver suas mensagens ›</a></div></div>
     <div class="card" id="novCard" hidden><h2>Novidades dos amigos</h2><div id="novGrade"></div></div>
+    <div class="card" id="atvCard" hidden><h2>Atividade dos amigos</h2><div id="atvLista"></div></div>
     <div class="mini-jogos">
       <button type="button" class="mini ko" data-ir="K.O Dojo"><img data-logo alt="" width="44" height="44"><span><strong>K.O Dojo</strong><small>Luta</small></span></button>
       <button type="button" class="mini tf" data-ir="TF Football"><img src="data:image/webp;base64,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" alt="" width="44" height="44"><span><strong>TF Football</strong><small>Futebol</small></span></button>
@@ -719,12 +743,15 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
     <div class="seg abas" id="abas" role="group" aria-label="Tipo de chat"><button type="button" id="abaG">Global</button><button type="button" id="abaP">Privado</button></div>
     <div class="corpo" id="amigosBox" hidden>
       <div id="pedidosBox"></div>
+      <button type="button" class="sec" id="novoGrupo" style="margin:4px 0 10px">👥 Novo grupo</button>
+      <div class="lista-conv" id="gruposBox"></div>
       <div class="lista-conv" id="amigos"></div>
     </div>
     <button type="button" id="novoAmigo" aria-label="Adicionar amigo" hidden><svg><use href="#i-adduser"/></svg></button>
     <div id="conversa">
       <div class="topo" id="topo" hidden><button type="button" class="sec redondo" id="voltar" aria-label="Voltar"><svg><use href="#i-back"/></svg></button><span id="topoAv"></span><h2 id="com"></h2><button type="button" class="ib" id="buscaBtn" aria-label="Buscar na conversa">🔍</button><button type="button" class="ib" id="ligar" aria-label="Ligar por voz"><svg><use href="#i-phone"/></svg></button><button type="button" class="ib" id="menuChat" aria-label="Mais opções da conversa">⋯</button><button type="button" class="ib js-max" aria-label="Maximizar chat"><svg><use href="#i-expand"/></svg></button></div>
       <div class="busca" id="buscaBar" hidden><input id="buscaTxt" type="search" placeholder="Buscar na conversa" aria-label="Buscar na conversa" autocomplete="off"><span class="muted" id="buscaN"></span></div>
+      <div class="fix-bar" id="fixBar" hidden><button type="button" id="fixIr"><span id="fixT"></span></button><button type="button" class="ib" id="fixX" aria-label="Desafixar">✕</button></div>
       <div id="msgs" aria-live="polite"></div>
       <div class="figs" id="figPainel" hidden><div class="figs-cab"><strong>Figurinhas</strong><button type="button" class="sec" id="figApagar">Remover</button></div><div class="figs-grade" id="figGrade"></div></div>
       <div class="resp-bar" id="respBar" hidden><div><b id="respN"></b><span id="respT"></span></div><button type="button" class="ib" id="respX" aria-label="Cancelar resposta"><svg><use href="#i-close"/></svg></button></div>
@@ -751,7 +778,7 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
         <div class="stats"><div><b id="nAmigos">0</b><small>Amigos</small></div><div><b id="nPosts">0</b><small>Posts</small></div></div>
       </div>
       <div class="perfil-baixo">
-        <div><h1 id="pNome">Seu nome</h1><p id="pBio"></p></div>
+        <div><h1 id="pNome">Seu nome</h1><p id="pBio"></p><div class="p-extra" id="pExtra"></div></div>
         <button type="button" class="bolinha" id="abrirEditar" aria-label="Configurações do perfil"><svg><use href="#i-gear"/></svg></button>
       </div>
     </div>
@@ -793,6 +820,9 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
     <label>Nome<input id="nome" maxlength="40" placeholder="Seu nome" autocomplete="name"></label>
     <label>E-mail<input id="email" type="email" placeholder="voce@exemplo.com" autocomplete="email"></label>
     <label>Sobre você<textarea id="bio" rows="3" maxlength="160"></textarea></label>
+    <label>Status / humor<input id="status" maxlength="40" placeholder="😎 Jogando K.O Dojo"></label>
+    <label>Link na bio<input id="link" type="text" inputmode="url" maxlength="200" placeholder="meusite.com"></label>
+    <label>Jogo favorito<select id="jogoFav"></select></label>
     <div class="row"><button>Salvar</button><button type="button" class="sec" data-fechar>Cancelar</button></div>
   </form>
 </dialog>
@@ -804,6 +834,7 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
     <textarea id="postTxt" rows="3" maxlength="500" placeholder="No que você está pensando?" aria-label="Texto da postagem"></textarea>
     <div class="np-cores" id="npCores" role="group" aria-label="Cor de fundo"></div>
     <div class="prev" id="postPrev"></div>
+    <label class="chk"><input type="checkbox" id="npStory"> Publicar como story (some em 24h)</label>
     <div class="np-rodape">
       <button type="button" class="sec" id="postFoto">🖼️ Galeria</button><button type="button" class="sec" id="postCam">📷 Câmera</button><span class="cont" id="npCont">0/500</span>
     </div>
@@ -844,6 +875,7 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
 <dialog id="dChatMenu" aria-label="Opções da conversa"><div class="folha">
   <button type="button" class="linha-btn" id="cmBusca">🔍 Buscar na conversa</button>
   <button type="button" class="linha-btn" id="cmLinks">🔗 Links da conversa</button>
+  <button type="button" class="linha-btn perigo" id="cmSair" hidden>🚪 Sair do grupo</button>
   <button type="button" class="linha-btn" id="cmMax">⛶ Maximizar chat</button>
   <button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
 <dialog id="dLinks" aria-labelledby="lkTit"><div class="folha"><h2 id="lkTit">Links da conversa</h2><div id="lkLista"></div>
@@ -862,7 +894,9 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
   <div class="folha">
     <h2 id="tRank">🏆 Ranking</h2>
     <div class="seg" role="group" aria-label="Jogo"><button type="button" id="rkKo" data-rank="ko-dojo">K.O Dojo</button><button type="button" id="rkTf" data-rank="tf-football">TF Football</button></div>
+    <div class="seg" id="rkEsc" role="group" aria-label="Quem"><button type="button" data-am="0">Geral</button><button type="button" data-am="1">Só amigos</button></div>
     <div id="rankLista" aria-live="polite"></div>
+    <button type="button" class="linha-btn" id="rkDesafio">⚔️ Desafiar um amigo com meu recorde</button>
     <button type="button" class="sec" data-fechar>Fechar</button>
   </div>
 </dialog>
@@ -903,7 +937,7 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
       <input type="file" id="bkIn" accept="application/json,.json" hidden>
       <button class="sec perigo" id="apagar" type="button">Apagar meus dados</button><p style="margin:16px 0 0"><button type="button" class="sec" data-fechar>Fechar</button></p></div></dialog>
 <dialog id="dPessoa" aria-labelledby="pesNome">
-  <div class="folha pessoa"><span id="pesAv"></span><h2 id="pesNome"></h2><p class="muted" id="pesTxt"></p>
+  <div class="folha pessoa"><span id="pesAv"></span><h2 id="pesNome"></h2><p class="muted" id="pesTxt"></p><div class="p-extra" id="pesExtra"></div>
     <div id="pesPosts" style="margin:12px 0"></div>
     <button type="button" id="pesBtn">Adicionar amigo</button> <button type="button" class="sec" data-fechar>Fechar</button></div>
 </dialog>
@@ -923,6 +957,7 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
   <div class="folha">
     <div class="reac-linha" id="reacLinha"></div>
     <button type="button" class="linha-btn" id="mResp">Responder</button>
+    <button type="button" class="linha-btn" id="mFixar">📌 Fixar na conversa</button>
     <button type="button" class="linha-btn" id="mCopiar">Copiar</button>
     <button type="button" class="linha-btn" id="mEditar">Editar</button>
     <button type="button" class="linha-btn perigo" id="mExcluir">Excluir</button>
@@ -959,12 +994,21 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
   <div class="ver-palco"><img id="verImg" alt="Imagem ampliada"></div>
 </dialog>
 
+<dialog id="dEnq" aria-labelledby="tEnq"><form class="folha" id="fEnq"><h2 id="tEnq">📊 Nova enquete</h2>
+  <label>Pergunta<input id="enqQ" maxlength="100" required></label>
+  <input class="enqO" maxlength="40" placeholder="Opção 1" aria-label="Opção 1"><input class="enqO" maxlength="40" placeholder="Opção 2" aria-label="Opção 2"><input class="enqO" maxlength="40" placeholder="Opção 3 (opcional)" aria-label="Opção 3"><input class="enqO" maxlength="40" placeholder="Opção 4 (opcional)" aria-label="Opção 4">
+  <div class="row" style="margin-top:14px"><button>Enviar</button><button type="button" class="sec" data-fechar>Cancelar</button></div></form></dialog>
+<dialog id="dStory" aria-label="Story"><div class="st-prog" id="stProg"></div><div class="st-top"><span id="stAv"></span><b id="stNome"></b><small id="stHora"></small><button type="button" class="ib" id="stAdd" aria-label="Novo story"><svg><use href="#i-plus"/></svg></button><button type="button" class="ib" id="stDel" aria-label="Apagar story"><svg><use href="#i-trash"/></svg></button><button type="button" class="ib" id="stX" aria-label="Fechar"><svg><use href="#i-close"/></svg></button></div><div id="stCorpo"></div></dialog>
+<dialog id="dGrupo" aria-labelledby="tGrupo"><form class="folha" id="fGrupo"><h2 id="tGrupo">👥 Novo grupo</h2>
+  <label>Nome do grupo<input id="grNome" maxlength="40" required></label><div id="grAmigos"></div>
+  <div class="row" style="margin-top:14px"><button>Criar</button><button type="button" class="sec" data-fechar>Cancelar</button></div></form></dialog>
 <input type="file" id="audIn" accept="audio/*" capture hidden>
 <dialog id="dAnexo" aria-label="Anexar">
   <div class="folha">
     <button type="button" class="linha-btn" id="aImg">🖼️ Imagem da galeria</button>
     <button type="button" class="linha-btn" id="aCam">📷 Tirar foto</button>
     <button type="button" class="linha-btn" id="aArq">Escolher áudio salvo</button>
+    <button type="button" class="linha-btn" id="aEnq">📊 Enquete</button>
     <button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button>
   </div>
 </dialog>
@@ -1092,23 +1136,27 @@ $("pvDel").onclick=()=>{const b=$("pvDel");
   b.dataset.ok="";if(!pvAtual||!pvAtual.o.local)return;
   const d=pvAtual.p.d,i=s.posts.findIndex(x=>x.d===d);if(i<0)return;
   s.posts.splice(i,1);salvar();$("dPostVer").close();renderPerfil();dispatchEvent(new CustomEvent("post-apagar",{detail:d}));toast("Publicação apagada")};
+function extra(box,u){const n=[];if(u.status)n.push(el("span",u.status));if(u.jogoFav)n.push(el("span","⭐ "+u.jogoFav));
+  if(u.link&&/^https?:\/\//i.test(u.link)){const a=el("a","🔗 "+u.link.replace(/^https?:\/\/(www\.)?/i,"").replace(/\/$/,"").slice(0,32));a.href=u.link;a.target="_blank";a.rel="noopener noreferrer nofollow";n.push(a)}
+  box.replaceChildren(...n)}
+const RANKJ={"ko-dojo":"K.O Dojo","tf-football":"TF Football"};
 function renderPerfil(){
   $("pNome").textContent=s.nome||"Seu nome";
-  $("pBio").textContent=s.bio||"Toque na engrenagem para editar seu perfil.";
+  $("pBio").textContent=s.bio||"Toque na engrenagem para editar seu perfil.";extra($("pExtra"),s);
   $("avBig").replaceChildren(avatar(s.nome,s.foto,true));
   $("nAmigos").textContent=amg.lista.length;$("nPosts").textContent=s.posts.length;
   renderPosts();conquistas()}
 function conquistas(){
-  const p=s.posts.length,a=amg.lista.length,L=[["✍️","Primeiro post",p>=1],["📚","10 posts",p>=10],["🤝","Primeiro amigo",a>=1],["🎉","10 amigos",a>=10]];
+  const p=s.posts.length,a=amg.lista.length,L=[["✍️","Primeiro post",p>=1],["📚","10 posts",p>=10],["🤝","Primeiro amigo",a>=1],["🎉","10 amigos",a>=10],["🔥","7 dias seguidos",Math.max(uso.seq||0,uso.seqMax||0)>=7],["⏱️","10 h de jogo",(uso.jogoSeg||0)>=36000],["🥇","Top 3 do ranking",!!s.top3]];
   $("medalhas").replaceChildren(...L.map(([e,t,ok])=>{const m=el("span",e+" "+t,"medalha"+(ok?"":" off"));m.title=ok?"Conquistada":"Ainda não conquistada";return m}))}
 function atualizar(){home();renderPerfil();dispatchEvent(new CustomEvent("perfil-mudou"))}
 addEventListener("amigos",e=>{amg=e.detail;renderPerfil()});
 
 /* editar perfil */
 function fotoPrev(){$("fotoPrev").replaceChildren(avatar($("nome").value||s.nome,s.foto,true));$("fotoRem").hidden=!s.foto}
-function abrirEditar(){["nome","email","bio"].forEach(k=>$(k).value=s[k]);fotoPrev();$("dEditar").showModal()}
+function abrirEditar(){$("jogoFav").replaceChildren(new Option("Nenhum",""),...[...document.querySelectorAll("[data-jogo]")].map(x=>new Option(x.dataset.jogo,x.dataset.jogo)));["nome","email","bio","status","link","jogoFav"].forEach(k=>$(k).value=s[k]||"");fotoPrev();$("dEditar").showModal()}
 $("abrirEditar").onclick=abrirEditar;$("abrirEditar2").onclick=abrirEditar;
-$("fPerfil").onsubmit=e=>{e.preventDefault();["nome","email","bio"].forEach(k=>s[k]=$(k).value.trim());salvar();atualizar();$("dEditar").close();toast("Perfil salvo")};
+$("fPerfil").onsubmit=e=>{e.preventDefault();["nome","email","bio","status","link","jogoFav"].forEach(k=>s[k]=$(k).value.trim());if(s.link&&!/^https?:\/\//i.test(s.link))s.link="https://"+s.link;salvar();atualizar();$("dEditar").close();toast("Perfil salvo")};
 const pegar=(id,cam)=>{const i=$(id);cam?i.setAttribute("capture","environment"):i.removeAttribute("capture");i.click()};
 $("avatarBtn").onclick=()=>$("dFoto").showModal();$("fGal").onclick=()=>{$("dFoto").close();pegar("fotoIn")};$("fCam").onclick=()=>{$("dFoto").close();pegar("fotoIn",1)};$("dFoto").querySelector("[data-fechar]").onclick=()=>$("dFoto").close();$("fotoBtn").onclick=()=>$("fotoIn").click();
 $("fotoRem").onclick=()=>{s.foto="";salvar();atualizar();fotoPrev()};
@@ -1132,12 +1180,13 @@ function npUi(){const t=$("postTxt"),v=t.value.trim(),c=postCor&&!postImg;
   $("npCores").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===postCor)))}
 $("npCores").replaceChildren(...CORES.map(c=>{const b=el("button");b.type="button";b.dataset.c=c;b.style.background=c||"var(--card)";b.setAttribute("aria-label",c?"Fundo colorido":"Sem cor");b.onclick=()=>{postCor=c;npUi()};return b}));
 $("postTxt").oninput=npUi;
-$("novoPost").onclick=()=>{$("postTxt").value="";postImg="";postCor="";$("npAv").replaceChildren(avatar(s.nome,s.foto,true));$("npNome").textContent=s.nome||"Você";prevPost();$("dPost").showModal();setTimeout(()=>$("postTxt").focus(),50)};
+$("novoPost").onclick=()=>{$("npStory").checked=false;$("postTxt").value="";postImg="";postCor="";$("npAv").replaceChildren(avatar(s.nome,s.foto,true));$("npNome").textContent=s.nome||"Você";prevPost();$("dPost").showModal();setTimeout(()=>$("postTxt").focus(),50)};
 $("postFoto").onclick=()=>pegar("postIn");$("postCam").onclick=()=>pegar("postIn",1);
 $("postIn").onchange=async()=>{const f=$("postIn").files[0];$("postIn").value="";if(!f)return;
   try{postImg=await lerImagem(f,900,false,"image/jpeg");prevPost()}catch(e){toast("Não consegui ler essa imagem.")}};
 $("fPost").onsubmit=e=>{e.preventDefault();const t=$("postTxt").value.trim();
   if(!t&&!postImg){toast("Escreva algo ou anexe uma foto.");return}
+  if($("npStory").checked){dispatchEvent(new CustomEvent("story-novo",{detail:{t,img:postImg,cor:postImg?"":postCor,d:Date.now()}}));$("dPost").close();return}
   s.posts.unshift({t,img:postImg,cor:postImg?"":postCor,d:Date.now()});
   if(!salvar()){s.posts.shift();toast("Sem espaço no navegador. Apague posts antigos.");return}
   $("dPost").close();renderPerfil();dispatchEvent(new CustomEvent("post-novo",{detail:s.posts[0]}));toast("Publicado!")};
@@ -1163,7 +1212,7 @@ config();
 function favs(){const f=s.favs||(s.favs=[]);
   document.querySelectorAll("[data-fav]").forEach(b=>{const on=f.includes(b.dataset.fav);b.textContent=on?"♥":"♡";b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
   [...f].reverse().forEach(n=>{const b=document.querySelector('[data-fav="'+n+'"]');if(b){const c=b.closest(".jogo-card");c.parentNode.prepend(c)}})}
-document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const f=s.favs||(s.favs=[]),i=f.indexOf(b.dataset.fav);i<0?f.unshift(b.dataset.fav):f.splice(i,1);salvar();favs()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fav]");if(!b)return;const f=s.favs||(s.favs=[]),i=f.indexOf(b.dataset.fav);i<0?f.unshift(b.dataset.fav):f.splice(i,1);salvar();favs()});
 favs();
 
 /* horário de silêncio */
@@ -1230,7 +1279,7 @@ function jogoTela(){
       try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{})}
     else if(document.fullscreenElement)document.exitFullscreen();
   }catch(e){}}
-document.querySelectorAll("[data-jogo]").forEach(b=>b.onclick=()=>{const u=b.dataset.url;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-jogo]");if(!b)return;const u=b.dataset.url;
   $("jogos").classList.add("jogando");document.body.classList.add("jogando");
   $("jogoFrame").title=b.dataset.jogo;$("jNome").textContent="🎮 "+b.dataset.jogo;$("jAba").href=u;$("jogoFrame").src=u});
 $("jFechar").onclick=jogoParar;$("jTela").onclick=jogoTela;
@@ -1265,7 +1314,7 @@ function rota(){
   const mx=h==="chat"&&s.maxChat==="1";
   document.body.classList.toggle("max-chat",mx);
   document.querySelectorAll(".js-max").forEach(bm=>{bm.setAttribute("aria-pressed",String(mx));bm.setAttribute("aria-label",mx?"Restaurar tela":"Maximizar chat");bm.innerHTML='<svg><use href="#'+(mx?"i-shrink":"i-expand")+'"/></svg>'});
-  if(h==="chat")rolarChat()}
+  if(h==="chat")rolarChat();if(h==="perfil")conquistas()}
 addEventListener("hashchange",rota);
 document.querySelectorAll(".js-max").forEach(b=>b.addEventListener("click",()=>{s.maxChat=s.maxChat==="1"?"":"1";salvar();rota()}));
 (function(){
@@ -1279,16 +1328,16 @@ document.querySelectorAll(".js-max").forEach(b=>b.addEventListener("click",()=>{
   setInterval(fix,1000);
 })();
 /* ranking: a janela abre sempre; os dados vêm do Firebase */
-let buscarRank=null,rankVez=0;
+let buscarRank=null,rankVez=0,rankAm=false,rankJogo="ko-dojo";
 const recado=(ico,t)=>{const d=el("div","","rank-vazio");d.append(el("b",ico),el("p",t,"muted"));$("rankLista").replaceChildren(d)};
 function abrirRank(jogo){
-  const vez=++rankVez;
+  const vez=++rankVez;rankJogo=jogo;document.querySelectorAll("#rkEsc button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.am==="1")===rankAm)));
   document.querySelectorAll("#dRank .seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rank===jogo)));
   if(!$("dRank").open)$("dRank").showModal();
   if(!buscarRank){recado("📡","O ranking precisa do chat conectado. Confira a internet e tente de novo.");return}
   recado("⏳","Carregando…");
   const demora=setTimeout(()=>{if(vez===rankVez)recado("📡","Está demorando. Confira a internet e toque no jogo de novo.")},8000);
-  buscarRank(jogo).then(r=>{clearTimeout(demora);if(vez!==rankVez)return;
+  buscarRank(jogo,rankAm).then(r=>{clearTimeout(demora);if(vez!==rankVez)return;
     if(r.fora){recado("🔒","Entre na sua conta pelo Chat para ver o ranking.");return}
     if(!r.lista.length){recado("🎮","Ninguém pontuou ainda.");return}
     const top=el("div","","podio"),resto=el("div");
@@ -1299,6 +1348,7 @@ function abrirRank(jogo){
   }).catch(e=>{clearTimeout(demora);if(vez!==rankVez)return;
     recado("⚠️",/permission/i.test((e.code||"")+(e.message||""))?"As regras do Firebase bloquearam a leitura do ranking.":"Não consegui carregar o ranking.")})}
 document.querySelectorAll("[data-rank]").forEach(b=>b.onclick=()=>abrirRank(b.dataset.rank));
+document.querySelectorAll("#rkEsc button").forEach(b=>b.onclick=()=>{rankAm=b.dataset.am==="1";abrirRank(rankJogo)});
 
 /* tempo de uso (fica só neste aparelho) e tela inicial */
 let uso={dias:{},ultimo:""};
@@ -1311,8 +1361,8 @@ let onde="Início",antes=Date.now(),visivel=true;
 const guardarUso=()=>{try{localStorage.setItem("jq_uso",JSON.stringify(uso))}catch(e){}};
 function contar(){
   const agora=Date.now(),seg=Math.min(10,(agora-antes)/1000);antes=agora;
-  if(visivel){const hj=diaDe(new Date()),d=uso.dias[hj]||(uso.dias[hj]={});d[onde]=(d[onde]||0)+seg;
-    if(uso.sd!==hj){const o=new Date();o.setDate(o.getDate()-1);uso.seq=uso.sd===diaDe(o)?(uso.seq||0)+1:1;uso.sd=hj}}
+  if(visivel){const hj=diaDe(new Date()),d=uso.dias[hj]||(uso.dias[hj]={});d[onde]=(d[onde]||0)+seg;if($("jogos").classList.contains("jogando"))uso.jogoSeg=(uso.jogoSeg||0)+seg;
+    if(uso.sd!==hj){const o=new Date();o.setDate(o.getDate()-1);uso.seq=uso.sd===diaDe(o)?(uso.seq||0)+1:1;uso.sd=hj;uso.seqMax=Math.max(uso.seqMax||0,uso.seq)}}
   onde=ondeEstou();visivel=document.visibilityState==="visible"}
 function painel(){
   const h=new Date().getHours();$("saudacao").textContent=h<5?"Boa noite":h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
@@ -1333,7 +1383,7 @@ function painel(){
 setInterval(()=>{contar();guardarUso();if(!$("inicio").hidden)painel()},5000);
 addEventListener("hashchange",()=>{contar();guardarUso();painel()});
 document.addEventListener("visibilitychange",()=>{contar();guardarUso()});
-document.querySelectorAll("[data-jogo]").forEach(b=>b.addEventListener("click",()=>{contar();uso.ultimo=b.dataset.jogo;guardarUso()}));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-jogo]");if(b){contar();uso.ultimo=b.dataset.jogo;guardarUso()}});
 $("jFechar").addEventListener("click",contar);
 addEventListener("amigos",painel);addEventListener("perfil-mudou",painel);
 const jogarDe=nome=>{location.hash="#jogos";setTimeout(()=>document.querySelector('[data-jogo="'+nome+'"]').click(),60)};
@@ -1347,6 +1397,26 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();convite=e;$("insta
 $("instalar").onclick=async()=>{if(!convite)return;convite.prompt();try{await convite.userChoice}catch(e){}convite=null;$("instalar").hidden=true};
 addEventListener("appinstalled",()=>{$("instalar").hidden=true;$("appTxt").textContent="App instalado.";});
 if(matchMedia("(display-mode: standalone)").matches)$("appTxt").textContent="Você já está usando o app instalado.";
+/* catálogo dinâmico: jogos.json (lista) vira cards; os jogos fixos do HTML continuam como padrão */
+(async()=>{try{const r=await fetch("jogos.json",{cache:"no-cache"});if(!r.ok)return;let L=await r.json();L=Array.isArray(L)?L:L.jogos;if(!Array.isArray(L))return;
+  const box=document.querySelector("#jogos .corpo"),has=n=>[...document.querySelectorAll("[data-jogo]")].some(x=>x.dataset.jogo===n);
+  L.forEach(j=>{if(!j||typeof j.nome!=="string"||!/^https:\/\//.test(j.url||"")||has(j.nome))return;
+    const c=el("article","","jogo-card"),cp=el("div","","capa"),inf=el("div","","info"),tg=el("div","","tags"),bt=el("div","","botoes");
+    cp.style.background=/^#[0-9a-f]{3,8}$/i.test(j.cor||"")?"linear-gradient(145deg,"+j.cor+",#06143d)":"linear-gradient(145deg,var(--hero2),var(--hero))";
+    if(/^(https:|data:image)/.test(j.logo||"")){const i=new Image();i.src=j.logo;i.alt="";i.width=i.height=96;cp.append(i)}
+    cp.append(el("h2",j.nome));(j.tags||[]).forEach(x=>tg.append(el("span",String(x))));
+    const f=el("button","♡","sec fav"),cv=el("button","👥","sec fav"),jg=el("button","","grande");f.type=cv.type=jg.type="button";
+    f.dataset.fav=j.nome;f.setAttribute("aria-label","Favoritar "+j.nome);cv.dataset.convidar="";cv.setAttribute("aria-label","Convidar amigo para jogar");
+    jg.dataset.jogo=j.nome;jg.dataset.url=j.url;jg.innerHTML='<svg><use href="#i-play"/></svg>Jogar';bt.append(f,cv,jg);
+    if(j.rank){RANKJ[j.rank]=j.nome;const rb=el("button","🏆 Ranking","sec");rb.type="button";rb.dataset.rank=j.rank;rb.onclick=()=>abrirRank(j.rank);bt.append(rb);
+      const sb=el("button",j.nome);sb.type="button";sb.dataset.rank=j.rank;sb.onclick=()=>abrirRank(j.rank);document.querySelector("#dRank .seg").append(sb)}
+    inf.append(el("p",j.desc||"","muted"),tg,bt);c.append(cp,inf);box.append(c)});
+  favs();painel()}catch(e){}})();
+/* modo offline: aviso + últimos posts dos amigos guardados neste aparelho */
+const offUi=()=>{$("offBar").hidden=navigator.onLine};addEventListener("online",offUi);addEventListener("offline",offUi);offUi();
+try{const c=JSON.parse(localStorage.getItem("jq_feed"));if(Array.isArray(c)&&c.length){window.feedCache=c;
+  if(!navigator.onLine){window.ultimosPosts=c.slice(0,6);dispatchEvent(new Event("feed-novo"));
+    const L=c.map(p=>({p,o:{dono:p.dono,id:p.id,nome:p.nome}}));$("feed").replaceChildren(grade(L.map((x,i)=>tile(x.p,x.o,L,i))))}}}catch(e){}
 tudo();rota();onde=ondeEstou();painel();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1395,7 +1465,7 @@ const firebaseConfig = {
       "database/permission-denied":"O Firebase recusou o acesso. Confira as regras do Realtime Database."};
     aviso(m[e.code]||"Falha no chat ("+(e.code||"sem código")+"): "+(e.message||"verifique a configuração e a conexão."))};
 
-  const caminho=()=>db.ref(aba==="global"?"global":"privados/"+aberto.id);
+  const caminho=()=>db.ref(aba==="global"?"global":aberto.grupo?"gmsg/"+aberto.gid:"privados/"+aberto.id);
   const chatId=outro=>[eu.uid,outro].sort().join("_");
   const avisarAmigos=()=>dispatchEvent(new CustomEvent("amigos",{detail:{logado:!!eu,lista:conversas}}));
 
@@ -1438,7 +1508,7 @@ const firebaseConfig = {
   addEventListener("post-apagar",e=>{if(eu)db.ref("posts/"+eu.uid+"/"+e.detail).remove().catch(()=>{})});
   function feed(){
     pararFeed.forEach(f=>f());pararFeed=[];const todos={};
-    const desenhar=()=>{const l=Object.values(todos).flat().sort((a,b)=>b.d-a.d).slice(0,30);window.ultimosPosts=l.slice(0,6);dispatchEvent(new Event("feed-novo"));
+    const desenhar=()=>{let l=Object.values(todos).flat().sort((a,b)=>b.d-a.d).slice(0,30);if(l.length){try{localStorage.setItem("jq_feed",JSON.stringify(l.slice(0,12)))}catch(x){}}else if(!navigator.onLine&&window.feedCache)l=window.feedCache;window.ultimosPosts=l.slice(0,6);dispatchEvent(new Event("feed-novo"));
       $("feed").replaceChildren(...(l.length?[(()=>{const L=l.map(p=>({p,o:{dono:p.dono,id:p.id,nome:p.nome}}));return grade(L.map((x,i)=>tile(x.p,x.o,L,i)))})()]:[el("p",conversas.length?"Seus amigos ainda não postaram.":"Adicione amigos no chat para ver os posts deles.","muted")]))};
     conversas.forEach(c=>{const q=db.ref("posts/"+c.uid).limitToLast(10);
       const f=q.on("value",snap=>{todos[c.uid]=[];snap.forEach(d=>{if(d.val().d)todos[c.uid].push({...d.val(),id:d.key,dono:c.uid})});desenhar()},()=>{});
@@ -1517,8 +1587,8 @@ const firebaseConfig = {
   /* presença: online / offline */
   const pres={},offPres={};let minhaRef=null,pararMinha=()=>{};
   const stTxt=u=>{const p=pres[u];return !p?"offline":p.on?"online":"offline · visto "+nomeDia(p.t)+" "+hhmm(p.t)};
-  function stTopo(){if(!aberto)return;let x=$("com").querySelector("small");if(!x){x=el("small","","pst");$("com").append(x)}
-    x.textContent=stTxt(aberto.uid);x.classList.toggle("on",!!(pres[aberto.uid]&&pres[aberto.uid].on));$("topo").classList.toggle("on",!!(pres[aberto.uid]&&pres[aberto.uid].on))}
+  function stTopo(){if(!aberto)return;if(aberto.grupo){let g=$("com").querySelector("small");if(!g){g=el("small","","pst");$("com").append(g)}g.textContent=aberto.membros.length+" participantes";$("topo").classList.remove("on");return}let x=$("com").querySelector("small");if(!x){x=el("small","","pst");$("com").append(x)}
+    x.textContent=aberto.dig?"digitando…":stTxt(aberto.uid);x.classList.toggle("on",!!(pres[aberto.uid]&&pres[aberto.uid].on));$("topo").classList.toggle("on",!!(pres[aberto.uid]&&pres[aberto.uid].on))}
   function ouvirPres(){conversas.forEach(c=>{if(offPres[c.uid])return;const r=db.ref("presenca/"+c.uid);
     const f=r.on("value",sn=>{pres[c.uid]=sn.val();lista();stTopo()},()=>{});offPres[c.uid]=()=>r.off("value",f)})}
   auth.onAuthStateChanged(u=>{pararMinha();minhaRef=null;
@@ -1535,6 +1605,11 @@ const firebaseConfig = {
       const x=el("button",jb?"Jogar agora":"Abrir jogo","lig-msg");x.type="button";
       x.onclick=()=>{if(jb){location.hash="#jogos";setTimeout(()=>jb.click(),200)}else window.open(mj[2],"_blank","noopener")};
       w.append(x);return w}
+    const cart=(tit,nome,sub,bt,fn)=>{const w=el("div","","convite");w.append(el("strong",tit),el("span",nome,"cj-nome"));if(sub)w.append(el("span",sub));const x=el("button",bt,"lig-msg");x.type="button";x.onclick=fn;w.append(x);return w};
+    const md=/^🏆 Desafio: bata meu recorde no (.+) — (\d+) pontos! (https?:\/\/\S+)$/u.exec(t);
+    if(md)return cart("🏆 Desafio",md[1],"Bata "+md[2]+" pontos!","Aceitar desafio",()=>{const jb=[...document.querySelectorAll("[data-jogo]")].find(x=>x.dataset.jogo===md[1]);if(jb){location.hash="#jogos";setTimeout(()=>jb.click(),200)}else window.open(md[3],"_blank","noopener")});
+    const mp=/^🆚 Partida online: (.+?) (https?:\/\/\S+) #(\S+)$/u.exec(t);
+    if(mp)return cart("🆚 Partida online",mp[1],"",mp[0]&&"Entrar na partida",()=>entrarPar(mp[3],mp[1]).catch(falhaPost));
     const s=el("span","","txt");
     t.split(URLRE).forEach((p,i)=>{if(i%2){const q=/^(.*?)([.,;:!?)\]]*)$/.exec(p),a=el("a",q[1],"lk");a.href=q[1];a.target="_blank";a.rel="noopener noreferrer";s.append(a);if(q[2])s.append(document.createTextNode(q[2]))}
       else if(p)s.append(document.createTextNode(p))});
@@ -1621,7 +1696,7 @@ const firebaseConfig = {
     else{$("pesTxt").textContent="Envie um pedido. A pessoa precisa aceitar.";b.textContent="Adicionar amigo";
       b.onclick=()=>{b.disabled=true;db.ref("conversas/"+uid+"/"+eu.uid).set({nome:meuNome,pedido:true})
         .then(()=>{b.textContent="Pedido enviado ✓"}).catch(e=>{b.disabled=false;falhaPost(e)})}}
-    $("pesPosts").replaceChildren();
+    $("pesPosts").replaceChildren();$("pesExtra").replaceChildren();db.ref("users/"+uid).get().then(sn=>extra($("pesExtra"),sn.val()||{})).catch(()=>{});
     if(amigo)db.ref("posts/"+uid).limitToLast(12).once("value").then(sn=>{const l=[];sn.forEach(d=>{if(d.val().d)l.push({...d.val(),id:d.key,dono:uid})});l.sort((a,b)=>b.d-a.d);
       const L=l.map(p=>({p,o:{dono:uid,id:p.id,nome:nome||amigo.nome}}));
       $("pesPosts").replaceChildren(...(L.length?[grade(L.map((x,i)=>tile(x.p,x.o,L,i)))]:[el("p","Sem posts ainda.","muted")]))}).catch(()=>{});
@@ -1762,7 +1837,7 @@ const firebaseConfig = {
     const row=el("div","","lm"+(meu?" me":""));row.dataset.de=m.uid;
     if(!meu)row.append(avUid(m.uid,m.nome));
     const b=el("div","","msg"+(meu?" me":"")+(tipo==="fig"?" fig":""));
-    if(!meu&&aba==="global"&&m.nome){const q=el("span",m.nome,"quem");q.dataset.uid=m.uid;q.dataset.n=m.nome;q.style.color="hsl(from "+cor(m.nome)+" h 70% var(--nome-l))";b.append(q)}
+    if(!meu&&(aba==="global"||(aberto&&aberto.grupo))&&m.nome){const q=el("span",m.nome,"quem");q.dataset.uid=m.uid;q.dataset.n=m.nome;q.style.color="hsl(from "+cor(m.nome)+" h 70% var(--nome-l))";b.append(q)}
     if(tipo==="img"){
       const im=new Image();im.src=m.img;im.alt="Imagem enviada";im.className="mimg";
       im.decoding="async";im.onload=segueImg();im.onclick=()=>ver(m.img);b.append(im);
@@ -1771,6 +1846,10 @@ const firebaseConfig = {
       if(m.img){const im=new Image();im.src=m.img;im.alt="Figurinha";im.className="mfig";im.decoding="async";im.onload=segueImg();b.append(im)}
       else b.append(el("span",m.e||m.t,"emo-big"));
     }else if(tipo==="aud"){b.append(player(m.aud,m.dur))}
+    else if(tipo==="enq"&&m.enq){const w=el("div","","enq"),vt=m.voto||{},tot=Object.keys(vt).length;w.append(el("strong","📊 "+m.enq.q));
+      Object.values(m.enq.o||{}).forEach((o,i)=>{const n=Object.values(vt).filter(x=>x===i).length,bt=el("button","","enq-o"+(vt[eu.uid]===i?" eu":"")),bar=el("i");bt.type="button";bar.style.width=(tot?n/tot*100:0)+"%";
+        bt.append(bar,el("span",o),el("b",String(n)));bt.onclick=ev=>{ev.stopPropagation();caminho().child(k+"/voto/"+eu.uid).set(vt[eu.uid]===i?null:i).catch(falha)};w.append(bt)});
+      w.append(el("small",tot+(tot===1?" voto":" votos"),"muted"));b.append(w)}
     else if(tipo==="call"){const toca=chamando(m);b.classList.add("chamada");
       b.append(el("span","📞 Ligação de voz · "+(m.dur?fmt(m.dur):m.answer&&!m.fim?"em andamento":toca?"chamando…":meu?"não atendida":"perdida"),"txt"));
       if(toca&&!meu){const x=el("button","Entrar na chamada","lig-msg entrar");x.type="button";x.onclick=()=>entrar(k);b.append(x)}
@@ -1786,7 +1865,7 @@ const firebaseConfig = {
     const meta=el("div","","meta");
     if(m.ed)meta.append(el("span","editada"));
     meta.append(el("span",hhmm(tempo(m))));
-    if(meu&&aba==="privado"){const v=el("span",m.visto?"✓✓":"✓","visto"+(m.visto?" sim":""));v.title=m.visto?"Lida":"Enviada";v.setAttribute("aria-label",v.title);meta.append(v)}
+    if(meu&&aba==="privado"&&aberto&&!aberto.grupo){const v=el("span",m.visto?"✓✓":"✓","visto"+(m.visto?" sim":""));v.title=m.visto?"Lida":"Enviada";v.setAttribute("aria-label",v.title);meta.append(v)}
     const mais=el("button","⋮","mais");mais.type="button";mais.setAttribute("aria-label","Opções da mensagem");mais.onclick=()=>menu(k);
     meta.append(mais);b.append(meta);
     b.onclick=e=>{if(tipo==="call"||e.target.closest("button,img,.aud"))return;menu(k)};
@@ -1797,7 +1876,7 @@ const firebaseConfig = {
     dados[k]=m;const r=montar(k,m);linhas[k]=r;msgs.append(r);agrupar();marcarVisto(k);
     if(perto){colado=true;rolarSuave()}}
   function marcarVisto(k){const m=dados[k];
-    if(!m||!eu||aba!=="privado"||!aberto||m.uid===eu.uid||m.visto||location.hash!=="#chat"||document.visibilityState!=="visible")return;
+    if(!m||!eu||aba!=="privado"||!aberto||aberto.grupo||m.uid===eu.uid||m.visto||location.hash!=="#chat"||document.visibilityState!=="visible")return;
     caminho().child(k+"/visto").set(true).catch(()=>{})}
   const marcarTodas=()=>Object.keys(dados).forEach(marcarVisto);
   addEventListener("hashchange",marcarTodas);document.addEventListener("visibilitychange",marcarTodas);
@@ -1805,14 +1884,14 @@ const firebaseConfig = {
   const agrupar=()=>msgs.querySelectorAll(".lm").forEach(r=>{const a=r.previousElementSibling,p=r.nextElementSibling;
     r.classList.toggle("seg-ant",!!a&&a.dataset.de===r.dataset.de);r.classList.toggle("seg-prox",!!p&&p.dataset.de===r.dataset.de)});
   function troca(k,m){const o=dados[k];if(!o||!linhas[k])return;
-    if(o.t===m.t&&o.visto===m.visto&&o.fim===m.fim&&o.dur===m.dur&&!o.answer===!m.answer&&o.ed===m.ed&&o.leg===m.leg&&JSON.stringify(o.reac||0)===JSON.stringify(m.reac||0)){dados[k]=m;return}
+    if(o.t===m.t&&o.visto===m.visto&&o.fim===m.fim&&o.dur===m.dur&&!o.answer===!m.answer&&o.ed===m.ed&&o.leg===m.leg&&JSON.stringify(o.reac||0)===JSON.stringify(m.reac||0)&&JSON.stringify(o.voto||0)===JSON.stringify(m.voto||0)&&!o.fix===!m.fix){dados[k]=m;return}
     dados[k]=m;const r=montar(k,m);linhas[k].replaceWith(r);linhas[k]=r;agrupar()}
   function tira(k){
     if(!linhas[k])return;linhas[k].remove();delete linhas[k];delete dados[k];
     if(!Object.keys(linhas).length){msgs.replaceChildren();ultimoDia="";return}
     msgs.querySelectorAll(".dia").forEach(d=>{const n=d.nextElementSibling;if(!n||n.classList.contains("dia"))d.remove()});
     const u=[...msgs.querySelectorAll(".dia")].pop();ultimoDia=u?u.dataset.dia:"";agrupar()}
-  function ouvir(){
+  function ouvir(){ouvirDig();
     if(parar)parar();parar=null;
     msgs.replaceChildren();dados={};linhas={};ultimoDia="";colado=true;
     if(aba==="privado"&&!aberto)return;
@@ -1834,7 +1913,7 @@ const firebaseConfig = {
     const m=dados[k];if(!m)return;sel=k;
     const meu=m.uid===eu.uid,tipo=m.tipo||"txt",txt=tipo==="txt"?m.t:(tipo==="img"?m.leg:"");
     $("mCopiar").hidden=!txt;$("mEditar").hidden=!(meu&&tipo==="txt");$("mExcluir").hidden=!meu;
-    $("mDenun").hidden=meu;$("mBloq").hidden=meu;
+    $("mDenun").hidden=meu;$("mBloq").hidden=meu;$("mFixar").hidden=aba!=="privado"||!!(aberto&&aberto.grupo);$("mFixar").textContent=m.fix?"📌 Desafixar":"📌 Fixar na conversa";
     $("dMsg").showModal()}
   let resp=null;
   const EMS=["❤️","😂","👍","😮","😢","🙏"];
@@ -1870,14 +1949,16 @@ const firebaseConfig = {
     const rr=resp?{rk:resp.k,rn:resp.nome,rt:resp.t}:{};
     if(resp){resp=null;$("respBar").hidden=true}
     return caminho().push({uid:eu.uid,nome:meuNome,em:agora,...rr,...obj}).catch(e=>{falha(e);toast("Não enviou: "+(e.code==="PERMISSION_DENIED"?"as regras do Firebase bloquearam":(e.message||"erro")))})};
-  document.querySelectorAll("[data-convidar]").forEach(b=>b.onclick=()=>{
-    const j=b.closest(".botoes").querySelector("[data-jogo]"),nome=j.dataset.jogo,url=j.dataset.url;
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-convidar]");if(!b)return;
+    const j=b.closest(".botoes").querySelector("[data-jogo]"),nome=j.dataset.jogo,url=j.dataset.url,dois=/2 jogadores/i.test(b.closest(".jogo-card").textContent);
     if(!eu){toast("Entre no chat para convidar amigos.");return}
     $("cjJogo").textContent=nome;
     $("cjLista").replaceChildren(...(conversas.length?conversas.map(c=>{
-      const x=el("button","","linha-btn");x.type="button";x.append(avUid(c.uid,c.nome),document.createTextNode(" "+c.nome));
+      const w=el("div","","row"),x=el("button","","linha-btn");x.type="button";x.style.flex="1";x.append(avUid(c.uid,c.nome),document.createTextNode(" "+c.nome));
       x.onclick=()=>{x.disabled=true;db.ref("privados/"+c.id).push({uid:eu.uid,nome:meuNome,t:"🎮 Bora jogar "+nome+"? "+url,em:agora,tipo:"txt"})
-        .then(()=>{$("dConvJ").close();toast("Convite enviado para "+c.nome)}).catch(e=>{x.disabled=false;falhaPost(e)})};return x}):[el("p","Adicione amigos no chat para convidar.","muted")]));
+        .then(()=>{$("dConvJ").close();toast("Convite enviado para "+c.nome)}).catch(e=>{x.disabled=false;falhaPost(e)})};w.append(x);
+      if(dois){const o=el("button","🆚","sec");o.type="button";o.style.marginTop="8px";o.setAttribute("aria-label","Partida online com "+c.nome);o.onclick=()=>{$("dConvJ").close();criarPar(c,j).catch(falhaPost)};w.append(o)}
+      return w}):[el("p","Adicione amigos no chat para convidar.","muted")]));
     $("dConvJ").showModal()});
   const enviar=t=>{t=(t||"").trim();if(!t)return;push({tipo:"txt",t})};
 
@@ -1957,7 +2038,7 @@ const firebaseConfig = {
     $("abaG").setAttribute("aria-pressed",String(!priv));$("abaP").setAttribute("aria-pressed",String(priv));
     $("amigosBox").hidden=!priv||!!aberto;$("novoAmigo").hidden=!priv||!!aberto;
     $("conversa").hidden=priv&&!aberto;$("topo").hidden=!aberto;$("chat").classList.toggle("em-conversa",!!aberto);$("abas").hidden=!!aberto;
-    if(aberto){$("com").textContent=aberto.nome;$("topoAv").replaceChildren(avUid(aberto.uid,aberto.nome));stTopo()}
+    if(aberto){$("com").textContent=aberto.nome;$("topoAv").replaceChildren(aberto.grupo?avG(aberto.nome):avUid(aberto.uid,aberto.nome));stTopo()}$("ligar").hidden=!!(aberto&&aberto.grupo);$("cmSair").hidden=!(aberto&&aberto.grupo);
     lista()}
   const ir=a=>{fechaFig();aba=a;aberto=null;aviso("");tela();ouvir()};
   $("abaG").onclick=()=>ir("global");
@@ -1968,6 +2049,122 @@ const firebaseConfig = {
   $("copiar").onclick=()=>{try{navigator.clipboard.writeText(eu.uid).then(()=>toast("Código copiado"),()=>toast("Toque e segure o código para copiar"))}catch(e){toast("Toque e segure o código para copiar")}};
   addEventListener("abrir-amigo",e=>{const c=conversas.find(x=>x.id===e.detail);if(!c)return;
     aba="privado";aberto=c;aviso("");location.hash="#chat";tela();ouvir()});
+
+  /* ---------- novidades: digitando, fixadas, enquetes, stories, atividade, recordes, partida online ---------- */
+  let pararDig=()=>{},pararFix=()=>{},fixada=null,digT=0,digR=null,sts={},pararSt=[],pararAtv=[],pararRec=[],recAnt={},recUid="",atv={},par=null;
+  function ouvirDig(){pararDig();if(!eu||aba!=="privado"||!aberto||aberto.grupo)return;
+    const r=db.ref("digitando/"+aberto.id+"/"+aberto.uid),f=r.on("value",sn=>{const v=sn.val();if(aberto){aberto.dig=!!v&&Date.now()+desvio-v<6000;stTopo()}},()=>{});pararDig=()=>{r.off("value",f);pararDig=()=>{}}}
+  $("msg").addEventListener("input",()=>{if(!eu||aba!=="privado"||!aberto||aberto.grupo)return;const r=db.ref("digitando/"+aberto.id+"/"+eu.uid);
+    if(!$("msg").value){clearTimeout(digT);digT=0;r.remove().catch(()=>{});return}
+    if(!digT){r.set(agora).catch(()=>{});r.onDisconnect().remove()}clearTimeout(digT);digT=setTimeout(()=>{digT=0;r.remove().catch(()=>{})},3000)});
+  $("fChat").addEventListener("submit",()=>{if(eu&&aberto&&aba==="privado"&&!aberto.grupo){clearTimeout(digT);digT=0;db.ref("digitando/"+aberto.id+"/"+eu.uid).remove().catch(()=>{})}});
+  function barraFix(){const k=aba==="privado"&&aberto&&!aberto.grupo?Object.keys(dados).filter(x=>dados[x].fix).sort((a,b)=>tempo(dados[a])-tempo(dados[b])).pop():null;
+    fixada=k||null;$("fixBar").hidden=!k;if(k)$("fixT").textContent="📌 "+(dados[k].nome?dados[k].nome+": ":"")+corpoDe(dados[k]).slice(0,80)}
+  new MutationObserver(barraFix).observe(msgs,{childList:true});
+  $("mFixar").onclick=()=>{const m=dados[sel];$("dMsg").close();if(!m)return;const up={};if(fixada&&fixada!==sel)up[fixada+"/fix"]=null;up[sel+"/fix"]=m.fix?null:true;
+    caminho().update(up).then(()=>toast(m.fix?"Mensagem desafixada":"Mensagem fixada")).catch(falha)};
+  $("fixX").onclick=()=>{if(fixada)caminho().child(fixada+"/fix").remove().catch(falha)};
+  $("fixIr").onclick=()=>{const r=fixada&&linhas[fixada];if(r){r.scrollIntoView({block:"center"});r.classList.add("piscar");setTimeout(()=>r.classList.remove("piscar"),1000)}else toast("Mensagem antiga: role a conversa para cima.")};
+  $("aEnq").onclick=()=>{$("dAnexo").close();if(aba!=="privado"||!aberto||aberto.grupo){toast("Enquetes só em conversas privadas.");return}$("fEnq").reset();$("dEnq").showModal()};
+  $("fEnq").onsubmit=e=>{e.preventDefault();const q=$("enqQ").value.trim().slice(0,100),op=[...document.querySelectorAll(".enqO")].map(i=>i.value.trim().slice(0,40)).filter(Boolean);
+    if(!q||op.length<2){toast("Escreva a pergunta e pelo menos 2 opções.");return}$("dEnq").close();push({tipo:"enq",enq:{q,o:op},t:"📊 "+q})};
+  /* stories de 24 h (reaproveitam o editor de posts) */
+  const DIA=864e5,stVivos=u=>Object.entries(sts[u]||{}).map(([k,v])=>({...v,k})).filter(x=>x.d&&Date.now()+desvio-x.d<DIA).sort((a,b)=>a.d-b.d);
+  addEventListener("story-novo",e=>{if(!eu){toast("Entre no chat para publicar stories.");return}const p=e.detail;
+    db.ref("stories/"+eu.uid+"/"+p.d).set({t:p.t,img:p.img||"",cor:p.cor||"",d:p.d,nome:meuNome}).then(()=>toast("Story no ar por 24 h")).catch(falhaPost)});
+  function ouvirSt(){pararSt.forEach(f=>f());pararSt=[];
+    [eu.uid,...conversas.map(c=>c.uid)].forEach(u=>{const q=db.ref("stories/"+u).limitToLast(10),f=q.on("value",sn=>{sts[u]=sn.val()||{};barraSt()},()=>{});pararSt.push(()=>q.off("value",f))})}
+  function barraSt(){const b=$("stBar");if(!eu){b.hidden=true;return}b.hidden=false;
+    Object.entries(sts[eu.uid]||{}).forEach(([k,v])=>{if(v.d&&Date.now()+desvio-v.d>=DIA)db.ref("stories/"+eu.uid+"/"+k).remove().catch(()=>{})});
+    const L=[[eu.uid,meuNome,stVivos(eu.uid).length?"Seu story":"+ Seu story"],...conversas.filter(c=>stVivos(c.uid).length).map(c=>[c.uid,c.nome,c.nome.split(" ")[0]])];
+    b.replaceChildren(...L.map(([u,n,l])=>{const v=stVivos(u),w=el("button","","st-i"),a=avUid(u,n);w.type="button";a.classList.add("st-ring");
+      if(v.length)a.classList.toggle("novo",(s.stVistos||{})[u]!==v[v.length-1].d);
+      w.append(a,el("span",l));w.onclick=()=>v.length?abrirSt(u,n,v):novoStory();return w}))}
+  const novoStory=()=>{$("dStory").open&&$("dStory").close();$("novoPost").click();$("npStory").checked=true};
+  let stS=null;
+  function abrirSt(u,n,v){stS={u,n,v,i:0,tm:0};if(!s.stVistos)s.stVistos={};s.stVistos[u]=v[v.length-1].d;salvar();mostraSt();if(!$("dStory").open)$("dStory").showModal()}
+  function mostraSt(){const t=stS;clearTimeout(t.tm);if(t.i<0)t.i=0;if(t.i>=t.v.length){$("dStory").close();return}
+    const x=t.v[t.i],meu=t.u===eu.uid,c=$("stCorpo");$("stAv").replaceChildren(avUid(t.u,t.n));$("stNome").textContent=t.n;$("stHora").textContent=hhmm(x.d);$("stDel").hidden=$("stAdd").hidden=!meu;
+    $("stProg").replaceChildren(...t.v.map((_,j)=>el("i","",j<t.i?"f":j===t.i?"a":"")));
+    if(x.img){const im=new Image();im.src=x.img;im.alt="Story";c.replaceChildren(im)}else{const q=el("p",x.t||"");if(x.cor)q.style.background=x.cor;c.replaceChildren(q)}
+    if(x.img&&x.t)c.append(el("p",x.t));
+    t.tm=setTimeout(()=>{t.i++;mostraSt()},5000)}
+  $("stCorpo").onclick=e=>{if(!stS)return;const l=e.clientX<innerWidth/3;stS.i+=l?-1:1;mostraSt()};
+  $("stX").onclick=()=>$("dStory").close();$("stAdd").onclick=novoStory;
+  $("stDel").onclick=()=>{if(!stS)return;const x=stS.v[stS.i];$("dStory").close();if(x)db.ref("stories/"+eu.uid+"/"+x.k).remove().then(()=>toast("Story apagado")).catch(falhaPost)};
+  $("dStory").addEventListener("close",()=>{if(stS)clearTimeout(stS.tm);stS=null;if(eu)barraSt()});
+  /* atividade dos amigos */
+  const atras=ms=>{const m=Math.round((Date.now()+desvio-ms)/60000);return m<1?"agora":m<60?m+" min":m<1440?Math.floor(m/60)+" h":Math.floor(m/1440)+" d"};
+  function ouvirAtv(){pararAtv.forEach(f=>f());pararAtv=[];atv={};
+    conversas.forEach(c=>{const r=db.ref("atividade/"+c.uid),f=r.on("value",sn=>{atv[c.uid]=sn.val();
+      const L=Object.entries(atv).filter(([,v])=>v&&v.d&&Date.now()+desvio-v.d<6048e5).sort((a,b)=>b[1].d-a[1].d).slice(0,5);
+      $("atvCard").hidden=!L.length;
+      $("atvLista").replaceChildren(...L.map(([u,v])=>{const l=el("div","","atv-l"),d=el("div");d.append(el("strong",v.nome||"Amigo"),document.createTextNode(" fez "+Number(v.p).toLocaleString("pt-BR")+" pontos no "+v.jogo+" · "+atras(v.d)));l.append(avUid(u,v.nome),d);return l}))},()=>{});
+      pararAtv.push(()=>r.off("value",f))})}
+  /* recordes: aviso quando um amigo te ultrapassa + conquista de top 3 */
+  function ouvirRecordes(){pararRec.forEach(f=>f());pararRec=[];if(recUid!==eu.uid){recAnt={};recUid=eu.uid}const amigos=new Set(conversas.map(c=>c.uid));
+    Object.keys(RANKJ).forEach(j=>{const q=db.ref("placar/"+j).orderByChild("p").limitToLast(50),f=q.on("value",sn=>{const m={};sn.forEach(d=>{m[d.key]=d.val()});
+      const meu=(m[eu.uid]||{}).p||0,ant=recAnt[j];
+      if(ant&&meu>0)for(const u in m){if(u===eu.uid||!amigos.has(u))continue;const novo=m[u].p,velho=(ant[u]||{}).p||0;
+        if(novo>meu&&novo>velho&&velho<=meu)notificar({titulo:"🏆 "+m[u].nome+" te ultrapassou!",corpo:"Agora tem "+novo+" pontos no "+RANKJ[j]+". Bata o recorde!",uid:u,nome:m[u].nome,id:null,tag:"rec"+j+u})}
+      recAnt[j]=m;
+      if(meu>0&&!s.top3&&Object.entries(m).sort((a,b)=>b[1].p-a[1].p).slice(0,3).some(([u])=>u===eu.uid)){s.top3=1;salvar();conquistas()}},()=>{});pararRec.push(()=>q.off("value",f))})}
+  $("rkDesafio").onclick=async()=>{if(!eu)return;const j=rankJogo,nome=RANKJ[j]||j,jb=[...document.querySelectorAll("[data-jogo]")].find(x=>x.dataset.jogo===nome);
+    let p=0;try{const sn=await db.ref("placar/"+j+"/"+eu.uid).get();p=sn.exists()?sn.val().p:0}catch(e){}
+    if(!p||!jb){toast("Faça pontos no "+nome+" primeiro para desafiar.");return}
+    $("dRank").close();$("cjJogo").textContent="Desafio: "+nome+" · "+p+" pontos";
+    $("cjLista").replaceChildren(...(conversas.length?conversas.map(c=>{const x=el("button","","linha-btn");x.type="button";x.append(avUid(c.uid,c.nome),document.createTextNode(" "+c.nome));
+      x.onclick=()=>{x.disabled=true;db.ref("privados/"+c.id).push({uid:eu.uid,nome:meuNome,t:"🏆 Desafio: bata meu recorde no "+nome+" — "+p+" pontos! "+jb.dataset.url,em:agora,tipo:"txt"})
+        .then(()=>{$("dConvJ").close();toast("Desafio enviado para "+c.nome)}).catch(e=>{x.disabled=false;falhaPost(e)})};return x}):[el("p","Adicione amigos no chat para desafiar.","muted")]));$("dConvJ").showModal()};
+  /* partida online: WebRTC DataChannel entre os dois; o site só repassa as mensagens {jq:"net"} do jogo */
+  const jf=()=>$("jogoFrame").contentWindow,paraJogo=o=>{try{jf().postMessage({jq:"net",...o},"*")}catch(e){}},aberta=p=>p&&p.dc&&p.dc.readyState==="open";
+  function fimPar(av){const p=par;if(!p)return;par=null;try{p.dc&&p.dc.close();p.pc.close()}catch(e){}
+    if(p.fn)p.ref.off("value",p.fn);if(av)p.ref.update({fim:true,offer:null,answer:null,ice:null}).catch(()=>{});paraJogo({ev:"fim"})}
+  function ligarPar(p){const pc=p.pc;
+    pc.onicecandidate=e=>{if(e.candidate)p.ref.child("ice/"+eu.uid).push(e.candidate.toJSON()).catch(()=>{})};
+    pc.onconnectionstatechange=()=>{if(par===p&&(pc.connectionState==="failed"||pc.connectionState==="closed")){toast("Partida online encerrada.");fimPar(false)}};
+    const dcOk=dc=>{p.dc=dc;dc.onopen=()=>{toast("🆚 Conectado! Partida online");paraJogo({ev:"pronto",papel:p.host?"host":"guest"})};
+      dc.onmessage=m=>{try{paraJogo({ev:"msg",d:JSON.parse(m.data)})}catch(x){}};dc.onclose=()=>{if(par===p)fimPar(false)}};
+    if(p.host)dcOk(pc.createDataChannel("jogo"));else pc.ondatachannel=e=>dcOk(e.channel)}
+  function ouvirPar(p){const vistos=new Set();
+    p.fn=p.ref.on("value",async sn=>{const v=sn.val();if(par!==p)return;if(!v||v.fim){toast("Partida online encerrada.");fimPar(false);return}
+      try{if(p.host&&v.answer&&!p.resp){p.resp=1;await p.pc.setRemoteDescription(v.answer)}
+        if(p.pc.remoteDescription)Object.entries((v.ice||{})[p.outro]||{}).forEach(([k,c])=>{if(!vistos.has(k)){vistos.add(k);p.pc.addIceCandidate(c).catch(()=>{})}})}catch(x){}},()=>{})}
+  async function criarPar(c,j){if(!window.RTCPeerConnection){toast("Este navegador não suporta partida online.");return}
+    if(par)fimPar(true);const ref=db.ref("partidas").push(),pc=new RTCPeerConnection(ICE),p=par={pc,ref,host:true,outro:c.uid};ligarPar(p);
+    const of=await pc.createOffer();await pc.setLocalDescription(of);
+    await ref.set({de:eu.uid,para:c.uid,em:agora,offer:{type:of.type,sdp:of.sdp}});ref.child("fim").onDisconnect().set(true);ouvirPar(p);
+    await db.ref("privados/"+c.id).push({uid:eu.uid,nome:meuNome,em:agora,tipo:"txt",t:"🆚 Partida online: "+j.dataset.jogo+" "+j.dataset.url+" #"+ref.key});
+    jogarDe(j.dataset.jogo);toast("Aguardando "+c.nome+" entrar…")}
+  async function entrarPar(sala,nome){if(!window.RTCPeerConnection){toast("Este navegador não suporta partida online.");return}
+    if(/[.#$\[\]\/]/.test(sala))return;const ref=db.ref("partidas/"+sala),v=(await ref.get()).val();
+    if(!v||v.fim||v.para!==eu.uid||v.answer||Date.now()+desvio-tempo(v)>6e5){toast("Essa partida não está mais disponível.");return}
+    if(par)fimPar(true);const pc=new RTCPeerConnection(ICE),p=par={pc,ref,host:false,outro:v.de};ligarPar(p);
+    await pc.setRemoteDescription(v.offer);const an=await pc.createAnswer();await pc.setLocalDescription(an);
+    await ref.update({answer:{type:an.type,sdp:an.sdp}});ref.child("fim").onDisconnect().set(true);ouvirPar(p);jogarDe(nome)}
+  addEventListener("message",e=>{const d=e.data;if(!par||!d||d.jq!=="net"||e.source!==jf())return;
+    if(d.ev==="enviar"&&aberta(par)){try{par.dc.send(JSON.stringify(d.d))}catch(x){}}
+    else if(d.ev==="hello"&&aberta(par))paraJogo({ev:"pronto",papel:par.host?"host":"guest"})});
+  $("jFechar").addEventListener("click",()=>fimPar(true));
+  addEventListener("hashchange",()=>{if(par&&!$("jogos").classList.contains("jogando"))fimPar(true)});
+
+  /* grupos privados */
+  let grupos=[],pararGr=()=>{};
+  const avG=n=>{const d=el("span","👥","av");d.style.background=cor(n);return d};
+  function ouvirGrupos(){pararGr();const r=db.ref("gruposDe/"+eu.uid),f=r.on("value",async sn=>{
+    const L=await Promise.all(Object.keys(sn.val()||{}).map(g=>db.ref("grupos/"+g).get().then(x=>x.exists()?{gid:g,...x.val()}:null).catch(()=>null)));
+    grupos=L.filter(Boolean).map(g=>({grupo:true,gid:g.gid,id:g.gid,uid:g.gid,nome:g.nome,membros:Object.keys(g.membros||{})}));listaGr()},()=>{});pararGr=()=>{r.off("value",f);pararGr=()=>{}}}
+  function listaGr(){$("gruposBox").replaceChildren(...grupos.map(g=>{const b=el("button","","conv"),info=el("div","","cinfo"),l1=el("div","","l1"),l2=el("div","","l2");b.type="button";
+    l1.append(el("strong",g.nome,"cn"));l2.append(el("span",g.membros.length+" participantes","prev"));info.append(l1,l2);b.append(avG(g.nome),info);
+    b.onclick=()=>{$("figPainel").hidden=true;aberto=g;tela();ouvir()};return b}))}
+  $("novoGrupo").onclick=()=>{if(!conversas.length){toast("Adicione amigos antes de criar um grupo.");return}$("fGrupo").reset();
+    $("grAmigos").replaceChildren(...conversas.map(c=>{const l=el("label","","chk"),i=document.createElement("input");i.type="checkbox";i.value=c.uid;l.append(i,document.createTextNode(c.nome));return l}));$("dGrupo").showModal()};
+  $("fGrupo").onsubmit=async e=>{e.preventDefault();const nome=$("grNome").value.trim().slice(0,40),us=[...$("grAmigos").querySelectorAll("input:checked")].map(i=>i.value);
+    if(!nome||!us.length){toast("Dê um nome e escolha pelo menos 1 amigo.");return}
+    const gid=db.ref("grupos").push().key,ms={[eu.uid]:true};us.forEach(u=>ms[u]=true);
+    try{await db.ref("grupos/"+gid).set({nome,dono:eu.uid,membros:ms});const up={};Object.keys(ms).forEach(u=>up["gruposDe/"+u+"/"+gid]=true);await db.ref().update(up);$("dGrupo").close();toast("Grupo criado")}catch(x){falhaPost(x)}};
+  $("cmSair").onclick=()=>{const g=aberto;if(!g||!g.grupo)return;$("dChatMenu").close();
+    db.ref().update({["grupos/"+g.gid+"/membros/"+eu.uid]:null,["gruposDe/"+eu.uid+"/"+g.gid]:null}).then(()=>{toast("Você saiu do grupo");ir("privado")}).catch(falhaPost)};
 
   /* ---------- login ---------- */
   const dadosLogin=()=>[$("lEmail").value.trim(),$("lSenha").value];
@@ -1982,7 +2179,7 @@ const firebaseConfig = {
     auth.sendPasswordResetEmail(m).then(()=>aviso("Se houver conta, você receberá um e-mail.")).catch(falha)};
 
   auth.onAuthStateChanged(async u=>{
-    fechaFig();fotoSync=null;
+    fechaFig();fotoSync=null;pararSt.forEach(f=>f());pararSt=[];pararRec.forEach(f=>f());pararRec=[];pararAtv.forEach(f=>f());pararAtv=[];sts={};fimPar(true);pararFix();pararDig();pararGr();grupos=[];$("gruposBox").replaceChildren();$("stBar").hidden=true;$("atvCard").hidden=true;
     pararMeus();if($("dCom").open)$("dCom").close();pararComs();
     encerrar(true);solic=[];pedVistos=null;$("pedidosBox").replaceChildren();$("caixaN").hidden=true;$("caixa").replaceChildren(el("p",u?"Nenhuma mensagem nova.":"Entre no Chat para ver suas mensagens.","muted"));
     eu=u;aberto=null;conversas=[];
@@ -2003,9 +2200,9 @@ const firebaseConfig = {
         conversas=[];const ped=[];snap.forEach(c=>{const v=c.val();(v.pedido?ped:conversas).push({id:chatId(c.key),uid:c.key,nome:v.nome})});
         ped.forEach(p=>{if(pedVistos&&!pedVistos.has(p.uid))notificar({titulo:p.nome,corpo:"quer adicionar você como amigo",uid:p.uid,nome:p.nome,pedido:true,tag:"am"+p.uid})});
         pedVistos=new Set(ped.map(p=>p.uid));solic=ped;
-        tela();avisarAmigos();feed();lerConversa=avisos();caixa()},falha);
+        tela();avisarAmigos();feed();lerConversa=avisos();caixa();ouvirSt();ouvirAtv();ouvirRecordes()},falha);
       pararLista=()=>l.off("value",f);
-      ir("global");sincFoto();ouvirGlobal();ouvirMeus();
+      ir("global");sincFoto();ouvirGlobal();ouvirMeus();ouvirGrupos();
     }catch(e){falha(e)}
   });
 
@@ -2024,7 +2221,7 @@ const firebaseConfig = {
     }catch(err){falha(err)}};
 
   $("fPerfil").addEventListener("submit",()=>{
-    if(eu&&s.nome){const n=s.nome.slice(0,30);db.ref("users/"+eu.uid).update({nome:n}).then(()=>meuNome=n).catch(falha)}});
+    if(eu&&s.nome){const n=s.nome.slice(0,30);db.ref("users/"+eu.uid).update({nome:n,status:(s.status||"").slice(0,40)||null,link:(s.link||"").slice(0,200)||null,jogoFav:s.jogoFav||null}).then(()=>meuNome=n).catch(falha)}});
   /* ---------- notificações: aviso no app + notificação do celular ---------- */
   let swReg=null,tb,pediu=false;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>{swReg=r}).catch(()=>{});
@@ -2099,14 +2296,14 @@ const firebaseConfig = {
     const i={titulo:"JQ Site",corpo:"Notificação de teste: está funcionando!",uid:"",nome:"JQ",id:null,tag:"teste"};
     banner(i);if(!silencio())bip();if(s.notifSis==="1")sistema(i);estado()};
   addEventListener("hashchange",estado);estado();
-  buscarRank=jogo=>{
+  buscarRank=(jogo,am)=>{if(eu&&am)return Promise.all([eu.uid,...conversas.map(c=>c.uid)].map(u=>db.ref("placar/"+jogo+"/"+u).get().then(sn=>sn.exists()?{...sn.val(),uid:u,eu:u===eu.uid}:null))).then(a=>({lista:a.filter(Boolean).sort((x,y)=>y.p-x.p),avatar:x=>avUid(x.uid,x.nome)}));
     if(!eu)return Promise.resolve({fora:true});
     return db.ref("placar/"+jogo).orderByChild("p").limitToLast(10).get().then(sn=>{const a=[];sn.forEach(d=>{a.push({...d.val(),uid:d.key,eu:d.key===eu.uid})});
       return {lista:a.reverse(),avatar:x=>avUid(x.uid,x.nome)}})};
   /* ranking dos jogos: os jogos mandam {jq:"score",jogo:"ko-dojo",pontos:123} para o site */
   addEventListener("message",e=>{const d=e.data;if(!eu||!d||d.jq!=="score"||!(d.pontos>=0))return;
     const jogo=String(d.jogo||"jogo").replace(/[^\w-]/g,"").slice(0,30),ref=db.ref("placar/"+jogo+"/"+eu.uid),p=Math.round(d.pontos);
-    ref.get().then(sn=>{const a=sn.val();if(!a||p>a.p)ref.set({p,nome:meuNome})}).catch(()=>{})});
+    ref.get().then(sn=>{const a=sn.val();if(!a||p>a.p)ref.set({p,nome:meuNome}).then(()=>db.ref("atividade/"+eu.uid).set({jogo:RANKJ[jogo]||jogo,p,d:agora,nome:meuNome}))}).catch(()=>{})});
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="visible"&&eu&&aberto&&location.hash==="#chat")lerConversa(aberto.id)});
 })();
