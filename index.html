@@ -651,6 +651,10 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
 .enq-o{position:relative;display:flex;justify-content:space-between;gap:8px;overflow:hidden;text-align:left;background:rgba(127,127,127,.18);color:inherit;padding:8px 12px;border-radius:12px;font-size:.9rem}
 .enq-o i{position:absolute;inset:0 auto 0 0;background:rgba(91,155,255,.35)}.enq-o>:not(i){position:relative}.enq-o.eu{outline:2px solid var(--accent)}
 #offBar{flex:none;text-align:center;font-size:.8rem;font-weight:700;padding:calc(4px + env(safe-area-inset-top,0px)) 8px 4px;background:var(--pop);color:var(--pop-fg)}
+img.jqi{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em;flex:none;margin-right:.3em}
+.fav img.jqi,.ib img.jqi,.redondo img.jqi,.item i img.jqi{margin:0}
+.item i img.jqi{width:28px;height:28px}
+.ib img.jqi{width:26px;height:26px}
 </style>
 </head>
 <body>
@@ -707,12 +711,12 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
     <article class="jogo-card ko">
       <div class="capa"><img data-logo alt="Logo K.O Dojo" width="96" height="96"><h2>K.O Dojo</h2></div>
       <div class="info"><p class="muted">Jogo de luta 2D com modo história, masmorra de 100 andares, treino e loja.</p><div class="tags"><span>História</span><span>Masmorra</span><span>Treino</span><span>2 jogadores</span></div>
-        <div class="botoes"><button type="button" class="sec fav" data-fav="K.O Dojo" aria-label="Favoritar K.O Dojo">♡</button><button type="button" class="sec fav" data-convidar aria-label="Convidar amigo para jogar">👥</button><button type="button" id="jogar" class="grande" data-jogo="K.O Dojo" data-url="https://cristovo118.github.io/K.O-Dojo/"><svg><use href="#i-play"/></svg>Jogar</button><button type="button" class="sec" data-rank="ko-dojo">🏆 Ranking</button></div></div>
+        <div class="botoes"><button type="button" class="sec fav" data-fav="K.O Dojo" aria-label="Favoritar K.O Dojo">♡</button><button type="button" class="sec fav" data-convidar aria-label="Convidar amigo para jogar"><img class="jqi" src="icones/convidar.webp" alt=""></button><button type="button" id="jogar" class="grande" data-jogo="K.O Dojo" data-url="https://cristovo118.github.io/K.O-Dojo/"><svg><use href="#i-play"/></svg>Jogar</button><button type="button" class="sec" data-rank="ko-dojo"><img class="jqi" src="icones/ranking.webp" alt=""> Ranking</button></div></div>
     </article>
     <article class="jogo-card tf">
       <div class="capa"><img src="data:image/webp;base64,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" alt="Logo TF Football" width="96" height="96"><h2>TF Football</h2></div>
       <div class="info"><p class="muted">Jogo de futebol.</p><div class="tags"><span>Futebol</span></div>
-        <div class="botoes"><button type="button" class="sec fav" data-fav="TF Football" aria-label="Favoritar TF Football">♡</button><button type="button" class="sec fav" data-convidar aria-label="Convidar amigo para jogar">👥</button><button type="button" class="grande" data-jogo="TF Football" data-url="https://cristovo118.github.io/T-cnico-Direto/"><svg><use href="#i-play"/></svg>Jogar</button><button type="button" class="sec" data-rank="tf-football">🏆 Ranking</button></div></div>
+        <div class="botoes"><button type="button" class="sec fav" data-fav="TF Football" aria-label="Favoritar TF Football">♡</button><button type="button" class="sec fav" data-convidar aria-label="Convidar amigo para jogar"><img class="jqi" src="icones/convidar.webp" alt=""></button><button type="button" class="grande" data-jogo="TF Football" data-url="https://cristovo118.github.io/T-cnico-Direto/"><svg><use href="#i-play"/></svg>Jogar</button><button type="button" class="sec" data-rank="tf-football"><img class="jqi" src="icones/ranking.webp" alt=""> Ranking</button></div></div>
     </article>
   </div>
   <div id="palco">
@@ -743,13 +747,13 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
     <div class="seg abas" id="abas" role="group" aria-label="Tipo de chat"><button type="button" id="abaG">Global</button><button type="button" id="abaP">Privado</button></div>
     <div class="corpo" id="amigosBox" hidden>
       <div id="pedidosBox"></div>
-      <button type="button" class="sec" id="novoGrupo" style="margin:4px 0 10px">👥 Novo grupo</button>
+      <button type="button" class="sec" id="novoGrupo" style="margin:4px 0 10px"><img class="jqi" src="icones/grupo.webp" alt=""> Novo grupo</button>
       <div class="lista-conv" id="gruposBox"></div>
       <div class="lista-conv" id="amigos"></div>
     </div>
     <button type="button" id="novoAmigo" aria-label="Adicionar amigo" hidden><svg><use href="#i-adduser"/></svg></button>
     <div id="conversa">
-      <div class="topo" id="topo" hidden><button type="button" class="sec redondo" id="voltar" aria-label="Voltar"><svg><use href="#i-back"/></svg></button><span id="topoAv"></span><h2 id="com"></h2><button type="button" class="ib" id="buscaBtn" aria-label="Buscar na conversa">🔍</button><button type="button" class="ib" id="ligar" aria-label="Ligar por voz"><svg><use href="#i-phone"/></svg></button><button type="button" class="ib" id="menuChat" aria-label="Mais opções da conversa">⋯</button><button type="button" class="ib js-max" aria-label="Maximizar chat"><svg><use href="#i-expand"/></svg></button></div>
+      <div class="topo" id="topo" hidden><button type="button" class="sec redondo" id="voltar" aria-label="Voltar"><svg><use href="#i-back"/></svg></button><span id="topoAv"></span><h2 id="com"></h2><button type="button" class="ib" id="buscaBtn" aria-label="Buscar na conversa"><img class="jqi" src="icones/busca.webp" alt=""></button><button type="button" class="ib" id="ligar" aria-label="Ligar por voz"><img class="jqi" src="icones/ligar.webp" alt=""></button><button type="button" class="ib" id="menuChat" aria-label="Mais opções da conversa">⋯</button><button type="button" class="ib js-max" aria-label="Maximizar chat"><svg><use href="#i-expand"/></svg></button></div>
       <div class="busca" id="buscaBar" hidden><input id="buscaTxt" type="search" placeholder="Buscar na conversa" aria-label="Buscar na conversa" autocomplete="off"><span class="muted" id="buscaN"></span></div>
       <div class="fix-bar" id="fixBar" hidden><button type="button" id="fixIr"><span id="fixT"></span></button><button type="button" class="ib" id="fixX" aria-label="Desafixar">✕</button></div>
       <div id="msgs" aria-live="polite"></div>
@@ -793,12 +797,12 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
 <section class="tela" id="configuracao" hidden>
   <header class="topo-tela"><h1>Ajustes</h1></header>
   <div class="corpo menu-aj">
-    <button type="button" class="item" data-abrir="dAj0"><i>🎨</i><span><strong>Aparência</strong><small>Tema e tamanho do texto</small></span><b aria-hidden="true">›</b></button>
-    <button type="button" class="item" data-abrir="dAj1"><i>👤</i><span><strong>Conta</strong><small>Perfil, foto e sair</small></span><b aria-hidden="true">›</b></button>
-    <button type="button" class="item" data-abrir="dAj2"><i>🔔</i><span><strong>Notificações</strong><small>Avisos, som e vibração</small></span><b aria-hidden="true">›</b></button>
-    <button type="button" class="item" data-abrir="dAj3"><i>🚫</i><span><strong>Bloqueados</strong><small>Pessoas que você bloqueou</small></span><b aria-hidden="true">›</b></button>
-    <button type="button" class="item" data-abrir="dAj4"><i>📲</i><span><strong>Aplicativo</strong><small>Instalar na tela inicial</small></span><b aria-hidden="true">›</b></button>
-    <button type="button" class="item" data-abrir="dAj5"><i>🗂️</i><span><strong>Dados</strong><small>O que fica neste aparelho</small></span><b aria-hidden="true">›</b></button>
+    <button type="button" class="item" data-abrir="dAj0"><i><img class="jqi" src="icones/aparencia.webp" alt=""></i><span><strong>Aparência</strong><small>Tema e tamanho do texto</small></span><b aria-hidden="true">›</b></button>
+    <button type="button" class="item" data-abrir="dAj1"><i><img class="jqi" src="icones/conta.webp" alt=""></i><span><strong>Conta</strong><small>Perfil, foto e sair</small></span><b aria-hidden="true">›</b></button>
+    <button type="button" class="item" data-abrir="dAj2"><i><img class="jqi" src="icones/notificacao.webp" alt=""></i><span><strong>Notificações</strong><small>Avisos, som e vibração</small></span><b aria-hidden="true">›</b></button>
+    <button type="button" class="item" data-abrir="dAj3"><i><img class="jqi" src="icones/bloqueados.webp" alt=""></i><span><strong>Bloqueados</strong><small>Pessoas que você bloqueou</small></span><b aria-hidden="true">›</b></button>
+    <button type="button" class="item" data-abrir="dAj4"><i><img class="jqi" src="icones/aplicativo.webp" alt=""></i><span><strong>Aplicativo</strong><small>Instalar na tela inicial</small></span><b aria-hidden="true">›</b></button>
+    <button type="button" class="item" data-abrir="dAj5"><i><img class="jqi" src="icones/dados.webp" alt=""></i><span><strong>Dados</strong><small>O que fica neste aparelho</small></span><b aria-hidden="true">›</b></button>
   </div>
 </section>
 </main>
@@ -836,7 +840,7 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
     <div class="prev" id="postPrev"></div>
     <label class="chk"><input type="checkbox" id="npStory"> Publicar como story (some em 24h)</label>
     <div class="np-rodape">
-      <button type="button" class="sec" id="postFoto">🖼️ Galeria</button><button type="button" class="sec" id="postCam">📷 Câmera</button><span class="cont" id="npCont">0/500</span>
+      <button type="button" class="sec" id="postFoto"><img class="jqi" src="icones/galeria.webp" alt=""> Galeria</button><button type="button" class="sec" id="postCam"><img class="jqi" src="icones/camera.webp" alt=""> Câmera</button><span class="cont" id="npCont">0/500</span>
     </div>
     <div class="row"><button id="npPub" disabled>Publicar</button><button type="button" class="sec" data-fechar>Cancelar</button></div>
   </form>
@@ -873,8 +877,8 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
   <div id="cjLista"></div><button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
 
 <dialog id="dChatMenu" aria-label="Opções da conversa"><div class="folha">
-  <button type="button" class="linha-btn" id="cmBusca">🔍 Buscar na conversa</button>
-  <button type="button" class="linha-btn" id="cmLinks">🔗 Links da conversa</button>
+  <button type="button" class="linha-btn" id="cmBusca"><img class="jqi" src="icones/busca.webp" alt=""> Buscar na conversa</button>
+  <button type="button" class="linha-btn" id="cmLinks"><img class="jqi" src="icones/links.webp" alt=""> Links da conversa</button>
   <button type="button" class="linha-btn perigo" id="cmSair" hidden>🚪 Sair do grupo</button>
   <button type="button" class="linha-btn" id="cmMax">⛶ Maximizar chat</button>
   <button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
@@ -892,11 +896,11 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
 
 <dialog id="dRank" aria-labelledby="tRank">
   <div class="folha">
-    <h2 id="tRank">🏆 Ranking</h2>
+    <h2 id="tRank"><img class="jqi" src="icones/ranking.webp" alt=""> Ranking</h2>
     <div class="seg" role="group" aria-label="Jogo"><button type="button" id="rkKo" data-rank="ko-dojo">K.O Dojo</button><button type="button" id="rkTf" data-rank="tf-football">TF Football</button></div>
     <div class="seg" id="rkEsc" role="group" aria-label="Quem"><button type="button" data-am="0">Geral</button><button type="button" data-am="1">Só amigos</button></div>
     <div id="rankLista" aria-live="polite"></div>
-    <button type="button" class="linha-btn" id="rkDesafio">⚔️ Desafiar um amigo com meu recorde</button>
+    <button type="button" class="linha-btn" id="rkDesafio"><img class="jqi" src="icones/versus.webp" alt=""> Desafiar um amigo com meu recorde</button>
     <button type="button" class="sec" data-fechar>Fechar</button>
   </div>
 </dialog>
@@ -994,21 +998,21 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
   <div class="ver-palco"><img id="verImg" alt="Imagem ampliada"></div>
 </dialog>
 
-<dialog id="dEnq" aria-labelledby="tEnq"><form class="folha" id="fEnq"><h2 id="tEnq">📊 Nova enquete</h2>
+<dialog id="dEnq" aria-labelledby="tEnq"><form class="folha" id="fEnq"><h2 id="tEnq"><img class="jqi" src="icones/enquete.webp" alt=""> Nova enquete</h2>
   <label>Pergunta<input id="enqQ" maxlength="100" required></label>
   <input class="enqO" maxlength="40" placeholder="Opção 1" aria-label="Opção 1"><input class="enqO" maxlength="40" placeholder="Opção 2" aria-label="Opção 2"><input class="enqO" maxlength="40" placeholder="Opção 3 (opcional)" aria-label="Opção 3"><input class="enqO" maxlength="40" placeholder="Opção 4 (opcional)" aria-label="Opção 4">
   <div class="row" style="margin-top:14px"><button>Enviar</button><button type="button" class="sec" data-fechar>Cancelar</button></div></form></dialog>
 <dialog id="dStory" aria-label="Story"><div class="st-prog" id="stProg"></div><div class="st-top"><span id="stAv"></span><b id="stNome"></b><small id="stHora"></small><button type="button" class="ib" id="stAdd" aria-label="Novo story"><svg><use href="#i-plus"/></svg></button><button type="button" class="ib" id="stDel" aria-label="Apagar story"><svg><use href="#i-trash"/></svg></button><button type="button" class="ib" id="stX" aria-label="Fechar"><svg><use href="#i-close"/></svg></button></div><div id="stCorpo"></div></dialog>
-<dialog id="dGrupo" aria-labelledby="tGrupo"><form class="folha" id="fGrupo"><h2 id="tGrupo">👥 Novo grupo</h2>
+<dialog id="dGrupo" aria-labelledby="tGrupo"><form class="folha" id="fGrupo"><h2 id="tGrupo"><img class="jqi" src="icones/grupo.webp" alt=""> Novo grupo</h2>
   <label>Nome do grupo<input id="grNome" maxlength="40" required></label><div id="grAmigos"></div>
   <div class="row" style="margin-top:14px"><button>Criar</button><button type="button" class="sec" data-fechar>Cancelar</button></div></form></dialog>
 <input type="file" id="audIn" accept="audio/*" capture hidden>
 <dialog id="dAnexo" aria-label="Anexar">
   <div class="folha">
-    <button type="button" class="linha-btn" id="aImg">🖼️ Imagem da galeria</button>
-    <button type="button" class="linha-btn" id="aCam">📷 Tirar foto</button>
-    <button type="button" class="linha-btn" id="aArq">Escolher áudio salvo</button>
-    <button type="button" class="linha-btn" id="aEnq">📊 Enquete</button>
+    <button type="button" class="linha-btn" id="aImg"><img class="jqi" src="icones/imagem.webp" alt=""> Imagem da galeria</button>
+    <button type="button" class="linha-btn" id="aCam"><img class="jqi" src="icones/foto.webp" alt=""> Tirar foto</button>
+    <button type="button" class="linha-btn" id="aArq"><img class="jqi" src="icones/audio.webp" alt=""> Escolher áudio salvo</button>
+    <button type="button" class="linha-btn" id="aEnq"><img class="jqi" src="icones/enquete.webp" alt=""> Enquete</button>
     <button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button>
   </div>
 </dialog>
@@ -1016,12 +1020,12 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
 <dialog id="dLigFb" aria-label="Ligação sem microfone"><div class="folha"><h2>📞 Microfone bloqueado</h2><p class="muted">O app onde você abriu o site não liberou o microfone, então a ligação não consegue usar sua voz. Abra pelo Chrome para ligar — sua conta e conversas são as mesmas.</p>
 <a class="linha-btn" id="lfChrome" href="#" style="text-decoration:none">🌐 Abrir no Chrome <span aria-hidden="true">›</span></a><button type="button" class="linha-btn" id="lfCopiar">🔗 Copiar link do site</button><button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
 <dialog id="dAudFb" aria-label="Gravar áudio"><div class="folha"><h2>🎤 Gravar áudio</h2><p class="muted">Este app não liberou o microfone para o site. Use o gravador do celular — o áudio é enviado do mesmo jeito.</p>
-<button type="button" class="linha-btn" id="fbGrav">🎙️ Abrir gravador do celular</button><button type="button" class="linha-btn" id="fbArq">📁 Escolher áudio salvo</button><button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button></div></dialog>
+<button type="button" class="linha-btn" id="fbGrav">🎙️ Abrir gravador do celular</button><button type="button" class="linha-btn" id="fbArq"><img class="jqi" src="icones/audio.webp" alt=""> Escolher áudio salvo</button><button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button></div></dialog>
 
 <input type="file" id="chatIn" accept="image/*" hidden>
 <input type="file" id="figIn" accept="image/*" hidden>
 <input type="file" id="fotoIn" accept="image/*" hidden>
-<dialog id="dFoto" aria-label="Foto do perfil"><div class="folha"><button type="button" class="linha-btn" id="fGal">🖼️ Escolher da galeria</button><button type="button" class="linha-btn" id="fCam">📷 Tirar foto</button><button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button></div></dialog>
+<dialog id="dFoto" aria-label="Foto do perfil"><div class="folha"><button type="button" class="linha-btn" id="fGal"><img class="jqi" src="icones/imagem.webp" alt=""> Escolher da galeria</button><button type="button" class="linha-btn" id="fCam"><img class="jqi" src="icones/foto.webp" alt=""> Tirar foto</button><button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button></div></dialog>
 <input type="file" id="postIn" accept="image/*" hidden>
 <div id="banner" class="banner" role="status" aria-live="polite"></div>
 <dialog id="dRap" aria-labelledby="rapNome"><div class="folha rap">
@@ -1139,6 +1143,7 @@ $("pvDel").onclick=()=>{const b=$("pvDel");
 function extra(box,u){const n=[];if(u.status)n.push(el("span",u.status));if(u.jogoFav)n.push(el("span","⭐ "+u.jogoFav));
   if(u.link&&/^https?:\/\//i.test(u.link)){const a=el("a","🔗 "+u.link.replace(/^https?:\/\/(www\.)?/i,"").replace(/\/$/,"").slice(0,32));a.href=u.link;a.target="_blank";a.rel="noopener noreferrer nofollow";n.push(a)}
   box.replaceChildren(...n)}
+const IC=n=>'<img class="jqi" src="icones/'+n+'.webp" alt="">';
 const RANKJ={"ko-dojo":"K.O Dojo","tf-football":"TF Football"};
 function renderPerfil(){
   $("pNome").textContent=s.nome||"Seu nome";
@@ -1405,10 +1410,10 @@ if(matchMedia("(display-mode: standalone)").matches)$("appTxt").textContent="Voc
     cp.style.background=/^#[0-9a-f]{3,8}$/i.test(j.cor||"")?"linear-gradient(145deg,"+j.cor+",#06143d)":"linear-gradient(145deg,var(--hero2),var(--hero))";
     if(/^(https:|data:image)/.test(j.logo||"")){const i=new Image();i.src=j.logo;i.alt="";i.width=i.height=96;cp.append(i)}
     cp.append(el("h2",j.nome));(j.tags||[]).forEach(x=>tg.append(el("span",String(x))));
-    const f=el("button","♡","sec fav"),cv=el("button","👥","sec fav"),jg=el("button","","grande");f.type=cv.type=jg.type="button";
-    f.dataset.fav=j.nome;f.setAttribute("aria-label","Favoritar "+j.nome);cv.dataset.convidar="";cv.setAttribute("aria-label","Convidar amigo para jogar");
+    const f=el("button","♡","sec fav"),cv=el("button","","sec fav"),jg=el("button","","grande");f.type=cv.type=jg.type="button";
+    f.dataset.fav=j.nome;f.setAttribute("aria-label","Favoritar "+j.nome);cv.dataset.convidar="";cv.innerHTML=IC("convidar");cv.setAttribute("aria-label","Convidar amigo para jogar");
     jg.dataset.jogo=j.nome;jg.dataset.url=j.url;jg.innerHTML='<svg><use href="#i-play"/></svg>Jogar';bt.append(f,cv,jg);
-    if(j.rank){RANKJ[j.rank]=j.nome;const rb=el("button","🏆 Ranking","sec");rb.type="button";rb.dataset.rank=j.rank;rb.onclick=()=>abrirRank(j.rank);bt.append(rb);
+    if(j.rank){RANKJ[j.rank]=j.nome;const rb=el("button","","sec");rb.innerHTML=IC("ranking")+" Ranking";rb.type="button";rb.dataset.rank=j.rank;rb.onclick=()=>abrirRank(j.rank);bt.append(rb);
       const sb=el("button",j.nome);sb.type="button";sb.dataset.rank=j.rank;sb.onclick=()=>abrirRank(j.rank);document.querySelector("#dRank .seg").append(sb)}
     inf.append(el("p",j.desc||"","muted"),tg,bt);c.append(cp,inf);box.append(c)});
   favs();painel()}catch(e){}})();
@@ -1957,7 +1962,7 @@ const firebaseConfig = {
       const w=el("div","","row"),x=el("button","","linha-btn");x.type="button";x.style.flex="1";x.append(avUid(c.uid,c.nome),document.createTextNode(" "+c.nome));
       x.onclick=()=>{x.disabled=true;db.ref("privados/"+c.id).push({uid:eu.uid,nome:meuNome,t:"🎮 Bora jogar "+nome+"? "+url,em:agora,tipo:"txt"})
         .then(()=>{$("dConvJ").close();toast("Convite enviado para "+c.nome)}).catch(e=>{x.disabled=false;falhaPost(e)})};w.append(x);
-      if(dois){const o=el("button","🆚","sec");o.type="button";o.style.marginTop="8px";o.setAttribute("aria-label","Partida online com "+c.nome);o.onclick=()=>{$("dConvJ").close();criarPar(c,j).catch(falhaPost)};w.append(o)}
+      if(dois){const o=el("button","","sec");o.innerHTML=IC("versus");o.type="button";o.style.marginTop="8px";o.setAttribute("aria-label","Partida online com "+c.nome);o.onclick=()=>{$("dConvJ").close();criarPar(c,j).catch(falhaPost)};w.append(o)}
       return w}):[el("p","Adicione amigos no chat para convidar.","muted")]));
     $("dConvJ").showModal()});
   const enviar=t=>{t=(t||"").trim();if(!t)return;push({tipo:"txt",t})};
