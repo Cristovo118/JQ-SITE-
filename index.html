@@ -166,9 +166,7 @@ a[href="#chat"]{position:relative}
 .bola{flex:none;width:12px;height:12px;border-radius:50%;background:var(--accent)}
 .vazio-lista{text-align:center;padding:40px 16px}
 #area{position:relative}
-#amigosBox{padding-bottom:96px}
-#novoAmigo{position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:18px;width:60px;height:60px;padding:0;border-radius:20px;display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
-#novoAmigo svg{width:26px;height:26px}
+#amigosBox{padding-bottom:250px}
 #conversa .topo .av{width:38px;height:38px;font-size:1rem}
 .cod{display:flex;align-items:center;gap:8px;margin:8px 0 18px}
 #dImgEnv img{display:block;width:100%;max-height:50dvh;object-fit:contain;border-radius:14px;margin-bottom:12px}
@@ -656,6 +654,39 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
 .fav img.jqi{width:34px;height:34px}.ib img.jqi{width:32px;height:32px}.item i img.jqi{width:36px;height:36px}
 .linha-btn:has(>img.jqi){justify-content:flex-start;gap:10px}.linha-btn>img.jqi{width:2.2em;height:2.2em;margin:0}
 .jogo-card .botoes .sec img.jqi{width:30px;height:30px}
+
+/* ===== chat numa tela só: botões no canto ===== */
+#fabs{position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:18px;z-index:5;display:flex;flex-direction:column;gap:12px}
+#fabs .fab{position:relative;width:56px;height:56px;padding:0;border-radius:20px;display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+#fabs .fab svg{width:26px;height:26px}
+#fabs .fab img.jqi{width:30px;height:30px;margin:0}
+#fabs .gl{font-size:1.55rem;line-height:1}
+.fbadge{position:absolute;top:-7px;right:-7px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:#e5484d;color:#fff;font:700 .72rem/17px system-ui,sans-serif;text-align:center;border:2px solid var(--bg)}
+.av.global{background:linear-gradient(135deg,#1f5eff,#4b3fd6)}
+/* editar grupo */
+.ge-foto{display:flex;align-items:center;gap:14px;margin:6px 0 12px}
+.ge-foto .av{width:76px;height:76px;font-size:1.9rem}
+.ge-foto>div{display:flex;flex-direction:column;gap:8px}
+.ge-cores{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 2px}
+.ge-cores button{width:36px;height:36px;padding:0;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px var(--line)}
+.ge-cores button[aria-pressed="true"]{border-color:var(--fg)}
+.ge-cores button.auto{width:auto;height:36px;padding:0 12px;border-radius:99px;font-size:.8rem;background:var(--soft);color:var(--fg)}
+.ge-cores input[type=color]{width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.ge-cores input[type=color]::-webkit-color-swatch-wrapper{padding:0}.ge-cores input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}.ge-cores input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+/* ===== jogo: menu na lateral esquerda, dá para esconder ===== */
+#palco{position:relative;flex-direction:row;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px max(10px,env(safe-area-inset-left,0px))}
+#palco.cheio{padding:6px 6px 6px max(6px,env(safe-area-inset-left,0px))}
+#palco .barra,#palco.cheio .barra{flex:none;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:center;width:52px;margin:0;padding:6px;gap:8px;overflow-y:auto;overflow-x:hidden;border-radius:16px;scrollbar-width:none}
+#palco .barra::-webkit-scrollbar{display:none}
+#palco .jtit{display:none}
+#palco .jb[hidden]{display:none}
+#palco .jfim{margin-top:auto;font-size:1.5rem;line-height:1;padding-bottom:3px}
+#palco.barra-off .barra{display:none}
+#jogoFrame{min-width:0;width:auto}
+#jBarraMostrar{display:none;position:absolute;left:max(0px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);width:28px;height:90px;padding:0;background:transparent;border:0;box-shadow:none;z-index:3}
+#jBarraMostrar::before{content:"";position:absolute;left:6px;top:14px;bottom:14px;width:6px;border-radius:99px;background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+#palco.barra-off #jBarraMostrar{display:block}
+@media (max-height:500px){#palco .barra,#palco.cheio .barra{width:46px;padding:5px;gap:6px}#palco .jb{width:34px;height:34px}}
 </style>
 </head>
 <body>
@@ -721,12 +752,15 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
     </article>
   </div>
   <div id="palco">
-    <div class="barra">
-      <button type="button" class="sec jb" id="jFechar" aria-label="Sair do jogo"><svg><use href="#i-back"/></svg></button>
-      <div class="jtit"><strong id="jNome">🎮 K.O Dojo</strong><small>Mensagens aparecem aqui em cima</small></div>
-      <button type="button" class="sec jb" id="jTela" aria-label="Tela cheia"><svg><use href="#i-expand"/></svg></button>
-      <a class="jb" id="jAba" href="https://cristovo118.github.io/K.O-Dojo/" target="_blank" rel="noopener" aria-label="Abrir em nova aba">↗</a>
+    <div class="barra" id="jBarra">
+      <button type="button" class="sec jb" id="jFechar" aria-label="Sair do jogo" title="Sair do jogo"><svg><use href="#i-back"/></svg></button>
+      <div class="jtit"><strong id="jNome">🎮 K.O Dojo</strong></div>
+      <button type="button" class="sec jb" id="jTela" aria-label="Tela cheia" title="Tela cheia"><svg><use href="#i-expand"/></svg></button>
+      <a class="jb" id="jAba" href="https://cristovo118.github.io/K.O-Dojo/" target="_blank" rel="noopener" aria-label="Abrir em nova aba" title="Abrir em nova aba">↗</a>
+      <button type="button" class="sec jb" id="jInst" aria-label="Instalar app" title="Instalar app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
+      <button type="button" class="sec jb jfim" id="jEsconder" aria-label="Esconder menu" title="Esconder menu">‹</button>
     </div>
+    <button type="button" id="jBarraMostrar" aria-label="Mostrar menu"></button>
     <iframe id="jogoFrame" title="K.O Dojo" allow="fullscreen; gamepad; autoplay; accelerometer; gyroscope" allowfullscreen></iframe>
   </div>
 </section>
@@ -745,14 +779,16 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
     </form>
   </div>
   <div id="area" hidden>
-    <div class="seg abas" id="abas" role="group" aria-label="Tipo de chat"><button type="button" id="abaG">Global</button><button type="button" id="abaP">Privado</button></div>
     <div class="corpo" id="amigosBox" hidden>
       <div id="pedidosBox"></div>
-      <button type="button" class="sec" id="novoGrupo" style="margin:4px 0 10px"><img class="jqi" data-ic="grupo" alt=""> Novo grupo</button>
       <div class="lista-conv" id="gruposBox"></div>
       <div class="lista-conv" id="amigos"></div>
     </div>
-    <button type="button" id="novoAmigo" aria-label="Adicionar amigo" hidden><svg><use href="#i-adduser"/></svg></button>
+    <div id="fabs" hidden>
+      <button type="button" id="novoGrupo" class="fab" aria-label="Novo grupo" title="Novo grupo"><img class="jqi" data-ic="grupo" alt=""></button>
+      <button type="button" id="abrirGlobal" class="fab" aria-label="Chat global" title="Chat global"><span class="gl" aria-hidden="true">🌐</span><b class="fbadge" id="globalN" hidden></b></button>
+      <button type="button" id="novoAmigo" class="fab" aria-label="Adicionar amigo" title="Adicionar amigo"><svg><use href="#i-adduser"/></svg></button>
+    </div>
     <div id="conversa">
       <div class="topo" id="topo" hidden><button type="button" class="sec redondo" id="voltar" aria-label="Voltar"><svg><use href="#i-back"/></svg></button><span id="topoAv"></span><h2 id="com"></h2><button type="button" class="ib" id="buscaBtn" aria-label="Buscar na conversa"><img class="jqi" data-ic="busca" alt=""></button><button type="button" class="ib" id="ligar" aria-label="Ligar por voz"><img class="jqi" data-ic="ligar" alt=""></button><button type="button" class="ib" id="menuChat" aria-label="Mais opções da conversa">⋯</button><button type="button" class="ib js-max" aria-label="Maximizar chat"><svg><use href="#i-expand"/></svg></button></div>
       <div class="busca" id="buscaBar" hidden><input id="buscaTxt" type="search" placeholder="Buscar na conversa" aria-label="Buscar na conversa" autocomplete="off"><span class="muted" id="buscaN"></span></div>
@@ -880,6 +916,9 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
 <dialog id="dChatMenu" aria-label="Opções da conversa"><div class="folha">
   <button type="button" class="linha-btn" id="cmBusca"><img class="jqi" data-ic="busca" alt=""> Buscar na conversa</button>
   <button type="button" class="linha-btn" id="cmLinks"><img class="jqi" data-ic="links" alt=""> Links da conversa</button>
+  <button type="button" class="linha-btn" id="cmEditar" hidden>✏️ Nome, foto e cor do grupo</button>
+  <button type="button" class="linha-btn" id="cmAdd" hidden>➕ Adicionar pessoas</button>
+  <button type="button" class="linha-btn" id="cmLimpar">🧹 Limpar conversa</button>
   <button type="button" class="linha-btn perigo" id="cmSair" hidden>🚪 Sair do grupo</button>
   <button type="button" class="linha-btn" id="cmMax">⛶ Maximizar chat</button>
   <button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
@@ -1007,6 +1046,14 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
 <dialog id="dGrupo" aria-labelledby="tGrupo"><form class="folha" id="fGrupo"><h2 id="tGrupo"><img class="jqi" data-ic="grupo" alt=""> Novo grupo</h2>
   <label>Nome do grupo<input id="grNome" maxlength="40" required></label><div id="grAmigos"></div>
   <div class="row" style="margin-top:14px"><button>Criar</button><button type="button" class="sec" data-fechar>Cancelar</button></div></form></dialog>
+<dialog id="dGrpEd" aria-labelledby="geTit"><form class="folha" id="fGrpEd"><h2 id="geTit">Editar grupo</h2>
+  <div class="ge-foto"><span id="geAv"></span><div><button type="button" class="sec" id="geEscolher">Escolher foto</button><button type="button" class="sec" id="geRemover">Remover foto</button></div></div>
+  <label>Nome do grupo<input id="geNome" maxlength="40" required></label>
+  <p class="muted" style="margin:10px 0 0">Cor do grupo</p><div class="ge-cores" id="geCores"></div>
+  <div class="row" style="margin-top:14px"><button>Salvar</button><button type="button" class="sec" data-fechar>Cancelar</button></div></form></dialog>
+<input type="file" id="geArq" accept="image/*" hidden>
+<dialog id="dGrpAdd" aria-labelledby="gaTit"><form class="folha" id="fGrpAdd"><h2 id="gaTit">Adicionar pessoas</h2><div id="gaLista"></div>
+  <div class="row" style="margin-top:14px"><button>Adicionar</button><button type="button" class="sec" data-fechar>Cancelar</button></div></form></dialog>
 <input type="file" id="audIn" accept="audio/*" capture hidden>
 <dialog id="dAnexo" aria-label="Anexar">
   <div class="folha">
@@ -1289,9 +1336,16 @@ function jogoTela(){
     else if(document.fullscreenElement)document.exitFullscreen();
   }catch(e){}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-jogo]");if(!b)return;const u=b.dataset.url;
-  $("jogos").classList.add("jogando");document.body.classList.add("jogando");
+  $("jogos").classList.add("jogando");document.body.classList.add("jogando");$("palco").classList.toggle("barra-off",s.jbOff==="1");
   $("jogoFrame").title=b.dataset.jogo;$("jNome").textContent="🎮 "+b.dataset.jogo;$("jAba").href=u;$("jogoFrame").src=u});
 $("jFechar").onclick=jogoParar;$("jTela").onclick=jogoTela;
+/* menu lateral do jogo: esconder (fica só um tracinho) e mostrar de novo */
+const barraJogo=off=>{$("palco").classList.toggle("barra-off",off);s.jbOff=off?"1":"";salvar()};
+$("jEsconder").onclick=()=>barraJogo(true);$("jBarraMostrar").onclick=()=>barraJogo(false);
+$("jInst").hidden=matchMedia("(display-mode: standalone)").matches;
+addEventListener("appinstalled",()=>{$("jInst").hidden=true});
+$("jInst").onclick=()=>{if(convite){$("instalar").click();return}
+  if($("palco").classList.contains("cheio"))jogoTela();setTimeout(()=>$("dAj4").showModal(),150)};
 /* quando o jogo pede tela cheia, usa a tela cheia do site (assim as mensagens continuam aparecendo) */
 const telaSite=()=>$("palco").classList.contains("cheio");
 $("jogoFrame").addEventListener("load",()=>{
@@ -1464,7 +1518,7 @@ const firebaseConfig = {
     return;
   }
   const auth=firebase.auth(),db=firebase.database(),agora=firebase.database.ServerValue.TIMESTAMP;
-  let eu=null,meuNome="",aba="global",aberto=null,conversas=[],parar=null,pararLista=null;
+  let eu=null,meuNome="",aba="privado",novasG=0,aberto=null,conversas=[],parar=null,pararLista=null;
 
   const falha=e=>{
     const m={"auth/invalid-credential":"E-mail ou senha incorretos.","auth/email-already-in-use":"Esse e-mail já tem conta. Toque em Entrar.",
@@ -1634,7 +1688,7 @@ const firebaseConfig = {
     const fx=c=>(s.fixas||{})[c.id]?1:0;
     const L=conversas.slice().sort((a,b)=>(fx(b)-fx(a))||((previas[b.id]&&tempo(previas[b.id]))||0)-((previas[a.id]&&tempo(previas[a.id]))||0));
     $("amigos").replaceChildren(...(L.length?L.map(c=>{
-      const m=previas[c.id],b=el("button","","conv");b.type="button";
+      const m0=previas[c.id],m=(m0&&tempo(m0)<=((s.limpo||{})[c.id]||0))?null:m0,b=el("button","","conv");b.type="button";
       const info=el("div","","cinfo"),l1=el("div","","l1"),l2=el("div","","l2");
       l1.append(el("strong",c.nome,"cn"));{const on=!!(pres[c.uid]&&pres[c.uid].on);l1.append(el("span",on?"● online":"offline","pst"+(on?" on":"")))}
       if(m)l1.append(el("span",nomeDia(tempo(m))==="Hoje"?hhmm(tempo(m)):nomeDia(tempo(m)),"hora"+(novas[c.id]?" nova":"")));
@@ -1671,7 +1725,7 @@ const firebaseConfig = {
   const mais9=n=>n>9?"9+":String(n);
   function caixa(){
     if(!eu)return;
-    const total=Object.values(novas).reduce((a,b)=>a+(b||0),0)+solic.length;
+    const total=Object.values(novas).reduce((a,b)=>a+(b||0),0)+solic.length+novasG;
     $("badge").hidden=!total;$("badge").textContent=total?mais9(total):"";
     $("caixaN").hidden=!total;$("caixaN").textContent=mais9(total);
     const itens=solic.map(p=>{
@@ -1880,8 +1934,12 @@ const firebaseConfig = {
     meta.append(mais);b.append(meta);
     b.onclick=e=>{if(tipo==="call"||e.target.closest("button,img,.aud"))return;menu(k)};
     row.append(b);return row}
+  const DIA24=864e5,expirou=m=>Date.now()+desvio-tempo(m)>=DIA24;
+  const chaveConv=()=>aba==="global"?"global":(aberto&&aberto.id)||"";
   function add(k,m){
-    if(!eu||(m.uid!==eu.uid&&(s.bloq||[]).includes(m.uid)))return;const perto=colado||m.uid===eu.uid,t=tempo(m),dia=new Date(t).toDateString();
+    if(!eu||(m.uid!==eu.uid&&(s.bloq||[]).includes(m.uid)))return;
+    {const lp=(s.limpo||{})[chaveConv()];if(lp&&tempo(m)<=lp)return}
+    if(aba==="global"&&expirou(m)){caminho().child(k).remove().catch(()=>{});return}const perto=colado||m.uid===eu.uid,t=tempo(m),dia=new Date(t).toDateString();
     if(dia!==ultimoDia){ultimoDia=dia;const c=el("div",nomeDia(t),"dia");c.dataset.dia=dia;msgs.append(c)}
     dados[k]=m;const r=montar(k,m);linhas[k]=r;msgs.append(r);agrupar();marcarVisto(k);
     if(perto){colado=true;rolarSuave()}}
@@ -2043,15 +2101,19 @@ const firebaseConfig = {
 
   /* ---------- telas ---------- */
   function tela(){
-    const priv=aba==="privado";
-    $("abaG").setAttribute("aria-pressed",String(!priv));$("abaP").setAttribute("aria-pressed",String(priv));
-    $("amigosBox").hidden=!priv||!!aberto;$("novoAmigo").hidden=!priv||!!aberto;
-    $("conversa").hidden=priv&&!aberto;$("topo").hidden=!aberto;$("chat").classList.toggle("em-conversa",!!aberto);$("abas").hidden=!!aberto;
-    if(aberto){$("com").textContent=aberto.nome;$("topoAv").replaceChildren(aberto.grupo?avG(aberto.nome):avUid(aberto.uid,aberto.nome));stTopo()}$("ligar").hidden=!!(aberto&&aberto.grupo);$("cmSair").hidden=!(aberto&&aberto.grupo);
+    const priv=aba==="privado",glob=aba==="global",conv=!!aberto||glob,gr=!!(aberto&&aberto.grupo);
+    $("amigosBox").hidden=!priv||!!aberto;$("fabs").hidden=!priv||!!aberto;
+    $("conversa").hidden=priv&&!aberto;$("topo").hidden=!conv;$("chat").classList.toggle("em-conversa",conv);
+    if(glob){const sm=el("small","Mensagens somem em 24 h","pst");$("com").replaceChildren(document.createTextNode("Chat global"),sm);$("topoAv").replaceChildren(avGlobal());$("topo").classList.remove("on")}
+    else if(aberto){$("com").textContent=aberto.nome;$("topoAv").replaceChildren(gr?avG(aberto):avUid(aberto.uid,aberto.nome));stTopo()}
+    $("ligar").hidden=!!(glob||gr);$("cmSair").hidden=!gr;$("cmEditar").hidden=!gr;$("cmAdd").hidden=!gr;
     lista()}
-  const ir=a=>{fechaFig();aba=a;aberto=null;aviso("");tela();ouvir()};
-  $("abaG").onclick=()=>ir("global");
-  $("abaP").onclick=()=>ir("privado");
+  const pintaG=()=>{$("globalN").hidden=!novasG;$("globalN").textContent=novasG?mais9(novasG):""};
+  const marcaG=()=>{if(!eu||aba!=="global"||location.hash!=="#chat"||document.visibilityState!=="visible")return;
+    lido().global=Date.now();salvar();novasG=0;pintaG();caixa()};
+  const ir=a=>{fechaFig();aba=a;aberto=null;aviso("");tela();ouvir();marcaG()};
+  $("abrirGlobal").onclick=()=>ir("global");
+  addEventListener("hashchange",marcaG);document.addEventListener("visibilitychange",marcaG);
   $("voltar").onclick=()=>ir("privado");
   $("sair").onclick=()=>auth.signOut();
   $("novoAmigo").onclick=()=>$("dAmigo").showModal();
@@ -2159,12 +2221,21 @@ const firebaseConfig = {
 
   /* grupos privados */
   let grupos=[],pararGr=()=>{};
-  const avG=n=>{const d=el("span","👥","av");d.style.background=cor(n);return d};
-  function ouvirGrupos(){pararGr();const r=db.ref("gruposDe/"+eu.uid),f=r.on("value",async sn=>{
-    const L=await Promise.all(Object.keys(sn.val()||{}).map(g=>db.ref("grupos/"+g).get().then(x=>x.exists()?{gid:g,...x.val()}:null).catch(()=>null)));
-    grupos=L.filter(Boolean).map(g=>({grupo:true,gid:g.gid,id:g.gid,uid:g.gid,nome:g.nome,membros:Object.keys(g.membros||{})}));listaGr()},()=>{});pararGr=()=>{r.off("value",f);pararGr=()=>{}}}
+  const avG=g=>{const d=el("span","","av");d.style.background=g.cor||cor(g.nome);
+    if(g.foto){const i=new Image();i.alt="";i.src=g.foto;d.append(i)}else d.textContent="👥";return d};
+  const avGlobal=()=>el("span","🌐","av global");
+  function ouvirGrupos(){pararGr();
+    const r=db.ref("gruposDe/"+eu.uid),gs={},ofs={};
+    const mk=g=>({grupo:true,gid:g.gid,id:g.gid,uid:g.gid,nome:g.nome,foto:g.foto||"",cor:g.cor||"",dono:g.dono,membros:Object.keys(g.membros||{})});
+    const refaz=()=>{grupos=Object.values(gs).filter(g=>g&&g.nome).map(mk);listaGr();
+      if(aberto&&aberto.grupo){const n=grupos.find(x=>x.gid===aberto.gid);if(n){aberto=n;tela()}}};
+    const f=r.on("value",sn=>{const ids=Object.keys(sn.val()||{});
+      Object.keys(ofs).forEach(g=>{if(!ids.includes(g)){ofs[g]();delete ofs[g];delete gs[g]}});
+      ids.forEach(g=>{if(ofs[g])return;const gr=db.ref("grupos/"+g),ff=gr.on("value",x=>{gs[g]=x.exists()?{gid:g,...x.val()}:null;refaz()},()=>{});ofs[g]=()=>gr.off("value",ff)});
+      refaz()},()=>{});
+    pararGr=()=>{r.off("value",f);Object.values(ofs).forEach(o=>o());pararGr=()=>{}}}
   function listaGr(){$("gruposBox").replaceChildren(...grupos.map(g=>{const b=el("button","","conv"),info=el("div","","cinfo"),l1=el("div","","l1"),l2=el("div","","l2");b.type="button";
-    l1.append(el("strong",g.nome,"cn"));l2.append(el("span",g.membros.length+" participantes","prev"));info.append(l1,l2);b.append(avG(g.nome),info);
+    l1.append(el("strong",g.nome,"cn"));l2.append(el("span",g.membros.length+" participantes","prev"));info.append(l1,l2);b.append(avG(g),info);
     b.onclick=()=>{$("figPainel").hidden=true;aberto=g;tela();ouvir()};return b}))}
   $("novoGrupo").onclick=()=>{if(!conversas.length){toast("Adicione amigos antes de criar um grupo.");return}$("fGrupo").reset();
     $("grAmigos").replaceChildren(...conversas.map(c=>{const l=el("label","","chk"),i=document.createElement("input");i.type="checkbox";i.value=c.uid;l.append(i,document.createTextNode(c.nome));return l}));$("dGrupo").showModal()};
@@ -2172,6 +2243,40 @@ const firebaseConfig = {
     if(!nome||!us.length){toast("Dê um nome e escolha pelo menos 1 amigo.");return}
     const gid=db.ref("grupos").push().key,ms={[eu.uid]:true};us.forEach(u=>ms[u]=true);
     try{await db.ref("grupos/"+gid).set({nome,dono:eu.uid,membros:ms});const up={};Object.keys(ms).forEach(u=>up["gruposDe/"+u+"/"+gid]=true);await db.ref().update(up);$("dGrupo").close();toast("Grupo criado")}catch(x){falhaPost(x)}};
+  /* editar grupo: nome, foto e cor */
+  const CORES=["#e8a33d","#2f8f9d","#6aa84f","#3b3bb3","#b03a6a","#8e44ad","#d9534f","#1f5eff"];
+  let geCor="",geFoto;
+  const geAv=()=>{const g=aberto||{};$("geAv").replaceChildren(avG({nome:$("geNome").value||g.nome,cor:geCor,foto:geFoto===undefined?g.foto:geFoto}))};
+  const gePintaCores=()=>{$("geCores").querySelectorAll("button[data-c]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===geCor)));
+    const auto=$("geCores").querySelector(".auto");if(auto)auto.setAttribute("aria-pressed",String(!geCor))};
+  $("cmEditar").onclick=()=>{const g=aberto;if(!g||!g.grupo)return;$("dChatMenu").close();
+    $("geNome").value=g.nome;geCor=g.cor||"";geFoto=undefined;
+    const cs=CORES.map(c=>{const b=el("button");b.type="button";b.dataset.c=c;b.style.background=c;b.setAttribute("aria-label","Cor "+c);b.onclick=()=>{geCor=c;gePintaCores();geAv()};return b});
+    const au=el("button","Automática","auto");au.type="button";au.onclick=()=>{geCor="";gePintaCores();geAv()};
+    const li=document.createElement("input");li.type="color";li.value=/^#[0-9a-f]{6}$/i.test(geCor)?geCor:"#e8a33d";li.setAttribute("aria-label","Escolher outra cor");li.oninput=()=>{geCor=li.value;gePintaCores();geAv()};
+    $("geCores").replaceChildren(...cs,li,au);gePintaCores();geAv();$("dGrpEd").showModal()};
+  $("geNome").oninput=geAv;
+  $("geEscolher").onclick=()=>$("geArq").click();
+  $("geRemover").onclick=()=>{geFoto="";geAv()};
+  $("geArq").onchange=async()=>{const f=$("geArq").files[0];$("geArq").value="";if(!f)return;
+    try{geFoto=await lerImagem(f,200,true,"image/jpeg");geAv()}catch(e){toast("Não consegui ler essa imagem.")}};
+  $("fGrpEd").onsubmit=async e=>{e.preventDefault();const g=aberto;if(!g||!g.grupo)return;
+    const nome=$("geNome").value.trim().slice(0,40);if(!nome){toast("Dê um nome ao grupo.");return}
+    const up={};up["grupos/"+g.gid+"/nome"]=nome;up["grupos/"+g.gid+"/cor"]=geCor||null;if(geFoto!==undefined)up["grupos/"+g.gid+"/foto"]=geFoto||null;
+    try{await db.ref().update(up);$("dGrpEd").close();toast("Grupo atualizado")}catch(x){falhaPost(x)}};
+  /* adicionar pessoas ao grupo */
+  $("cmAdd").onclick=()=>{const g=aberto;if(!g||!g.grupo)return;$("dChatMenu").close();
+    const livres=conversas.filter(c=>!g.membros.includes(c.uid));
+    if(!livres.length){toast(conversas.length?"Todos os seus amigos já estão no grupo.":"Adicione amigos antes.");return}
+    $("gaLista").replaceChildren(...livres.map(c=>{const l=el("label","","chk"),i=document.createElement("input");i.type="checkbox";i.value=c.uid;l.append(i,document.createTextNode(c.nome));return l}));$("dGrpAdd").showModal()};
+  $("fGrpAdd").onsubmit=async e=>{e.preventDefault();const g=aberto;if(!g||!g.grupo)return;
+    const us=[...$("gaLista").querySelectorAll("input:checked")].map(i=>i.value);if(!us.length){toast("Escolha pelo menos uma pessoa.");return}
+    const up={};us.forEach(u=>{up["grupos/"+g.gid+"/membros/"+u]=true;up["gruposDe/"+u+"/"+g.gid]=true});
+    try{await db.ref().update(up);$("dGrpAdd").close();toast("Pessoas adicionadas")}catch(x){falhaPost(x)}};
+  /* limpar conversa (só para você) */
+  $("cmLimpar").onclick=()=>{const k=chaveConv();$("dChatMenu").close();if(!k)return;
+    if(!confirm("Limpar esta conversa? As mensagens somem só para você."))return;
+    if(!s.limpo)s.limpo={};s.limpo[k]=Date.now()+desvio;salvar();ouvir();lista();toast("Conversa limpa")};
   $("cmSair").onclick=()=>{const g=aberto;if(!g||!g.grupo)return;$("dChatMenu").close();
     db.ref().update({["grupos/"+g.gid+"/membros/"+eu.uid]:null,["gruposDe/"+eu.uid+"/"+g.gid]:null}).then(()=>{toast("Você saiu do grupo");ir("privado")}).catch(falhaPost)};
 
@@ -2211,7 +2316,7 @@ const firebaseConfig = {
         pedVistos=new Set(ped.map(p=>p.uid));solic=ped;
         tela();avisarAmigos();feed();lerConversa=avisos();caixa();ouvirSt();ouvirAtv();ouvirRecordes()},falha);
       pararLista=()=>l.off("value",f);
-      ir("global");sincFoto();ouvirGlobal();ouvirMeus();ouvirGrupos();
+      ir("privado");sincFoto();ouvirGlobal();ouvirMeus();ouvirGrupos();
     }catch(e){falha(e)}
   });
 
@@ -2282,14 +2387,28 @@ const firebaseConfig = {
     if(document.body.classList.contains("jogando")&&document.visibilityState==="visible"){banner(i);bip();return}
     if(document.visibilityState==="visible"){if(s.notifApp==="1"){banner(i);bip()}}
     else if(s.notifSis==="1")sistema(i)}
+  const tentouRem=new Set();
   function ouvirGlobal(){
     if(pararGlob)pararGlob();
-    const q=db.ref("global").limitToLast(1);
-    const f=q.on("value",snap=>{let m=null;snap.forEach(d=>{m=d.val()});if(!m||!eu)return;
+    const q=db.ref("global").limitToLast(30);
+    const f=q.on("value",snap=>{if(!eu)return;
+      const L=[];snap.forEach(d=>{const v=d.val();L.push(v);
+        /* mensagem do global some depois de 24 h */
+        if(v&&expirou(v)&&!tentouRem.has(d.key)){tentouRem.add(d.key);db.ref("global/"+d.key).remove().catch(()=>{})}});
+      const vivas=L.filter(x=>x&&!expirou(x)),m=vivas[vivas.length-1];
+      if(lido().global===undefined){lido().global=Date.now();salvar()}
+      const vendo=aba==="global"&&location.hash==="#chat"&&document.visibilityState==="visible";
+      if(vendo){lido().global=Date.now();salvar()}
+      novasG=vendo?0:vivas.filter(x=>x.uid&&x.uid!==eu.uid&&!(s.bloq||[]).includes(x.uid)&&tempo(x)>(lido().global||0)).length;
+      pintaG();caixa();
+      if(!m||!eu)return;
       const em=tempo(m),ant=baseG;baseG=Math.max(ant||0,em);
-      if(ant!==undefined&&m.uid!==eu.uid&&em>ant&&s.notifGlobal==="1"&&!(aba==="global"&&location.hash==="#chat"&&document.visibilityState==="visible"))
+      if(ant!==undefined&&m.uid!==eu.uid&&em>ant&&s.notifGlobal==="1"&&!vendo)
         notificar({titulo:(m.nome||"Alguém")+" · Chat global",corpo:corpoDe(m),uid:m.uid,nome:m.nome,id:null,tag:"global"})},()=>{});
     pararGlob=()=>q.off("value",f)}
+  /* tira da tela o que passou de 24 h no global */
+  setInterval(()=>{if(!eu||aba!=="global")return;
+    Object.keys(dados).forEach(k=>{if(dados[k]&&expirou(dados[k])){tira(k);caminho().child(k).remove().catch(()=>{})}})},60000);
   function estado(){
     const e=$("notifEstado");if(!e)return;
     if(!("Notification" in window)){e.textContent="Este navegador não suporta notificações do celular.";return}
