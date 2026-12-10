@@ -1100,6 +1100,7 @@ delete s.tasks;delete s.msgs;delete s.amigos;delete s.mural;
 const ARMAZ=(()=>{try{localStorage.setItem("_t","1");localStorage.removeItem("_t");return true}catch(e){return false}})();
 let avisouArmaz=false;
 const salvar=()=>{
+  s._t=Date.now();try{dispatchEvent(new Event("salvou"))}catch(e){}
   if(!ARMAZ){
     if(!avisouArmaz){avisouArmaz=true;setTimeout(()=>toast("Este navegador não guarda dados aqui: vale só até fechar a página. Abra pelo link publicado (https) para salvar de vez."),400)}
     return true}
@@ -2259,7 +2260,7 @@ const firebaseConfig = {
   $("geEscolher").onclick=()=>$("geArq").click();
   $("geRemover").onclick=()=>{geFoto="";geAv()};
   $("geArq").onchange=async()=>{const f=$("geArq").files[0];$("geArq").value="";if(!f)return;
-    try{geFoto=await lerImagem(f,200,true,"image/jpeg");geAv()}catch(e){toast("Não consegui ler essa imagem.")}};
+    try{geFoto=await lerImagem(f,160,true,"image/jpeg");geAv()}catch(e){toast("Não consegui ler essa imagem.")}};
   $("fGrpEd").onsubmit=async e=>{e.preventDefault();const g=aberto;if(!g||!g.grupo)return;
     const nome=$("geNome").value.trim().slice(0,40);if(!nome){toast("Dê um nome ao grupo.");return}
     const up={};up["grupos/"+g.gid+"/nome"]=nome;up["grupos/"+g.gid+"/cor"]=geCor||null;if(geFoto!==undefined)up["grupos/"+g.gid+"/foto"]=geFoto||null;
@@ -2279,6 +2280,23 @@ const firebaseConfig = {
     if(!s.limpo)s.limpo={};s.limpo[k]=Date.now()+desvio;salvar();ouvir();lista();toast("Conversa limpa")};
   $("cmSair").onclick=()=>{const g=aberto;if(!g||!g.grupo)return;$("dChatMenu").close();
     db.ref().update({["grupos/"+g.gid+"/membros/"+eu.uid]:null,["gruposDe/"+eu.uid+"/"+g.gid]:null}).then(()=>{toast("Você saiu do grupo");ir("privado")}).catch(falhaPost)};
+
+  /* ---------- guarda TODOS os dados do site na conta (dados/uid) ---------- */
+  let subirT=0,aplicando=false;
+  function subir(){if(!eu||aplicando)return;clearTimeout(subirT);
+    subirT=setTimeout(()=>{if(!eu)return;const tt=Date.now();s._sync=tt;let j="";try{j=JSON.stringify(s)}catch(e){return}
+      if(j.length>9e6){toast("Seus dados passaram do limite para salvar na conta.");return}
+      db.ref("dados/"+eu.uid).set({json:j,t:tt}).catch(()=>{})},2500)}
+  addEventListener("salvou",subir);
+  async function sincNuvem(){
+    try{const sn=await db.ref("dados/"+eu.uid).get(),v=sn.val();
+      if(v&&v.json&&(v.t||0)>(s._sync||0)){
+        const n=JSON.parse(v.json);aplicando=true;
+        Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,vazio(),n);s._sync=v.t;
+        try{salvar()}finally{aplicando=false}
+        tudo();rota();toast("Seus dados foram restaurados da conta")}
+      else subir()}
+    catch(e){aplicando=false}}
 
   /* ---------- login ---------- */
   const dadosLogin=()=>[$("lEmail").value.trim(),$("lSenha").value];
@@ -2316,7 +2334,7 @@ const firebaseConfig = {
         pedVistos=new Set(ped.map(p=>p.uid));solic=ped;
         tela();avisarAmigos();feed();lerConversa=avisos();caixa();ouvirSt();ouvirAtv();ouvirRecordes()},falha);
       pararLista=()=>l.off("value",f);
-      ir("privado");sincFoto();ouvirGlobal();ouvirMeus();ouvirGrupos();
+      ir("privado");sincFoto();sincNuvem();ouvirGlobal();ouvirMeus();ouvirGrupos();
     }catch(e){falha(e)}
   });
 
