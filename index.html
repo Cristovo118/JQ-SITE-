@@ -687,6 +687,151 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
 #jBarraMostrar::before{content:"";position:absolute;left:6px;top:14px;bottom:14px;width:6px;border-radius:99px;background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 #palco.barra-off #jBarraMostrar{display:block}
 @media (max-height:500px){#palco .barra,#palco.cheio .barra{width:46px;padding:5px;gap:6px}#palco .jb{width:34px;height:34px}}
+
+/* ===== v2: story, chat global na lista, contatos, início e Área + ===== */
+.st-bar{padding:10px 10px 14px}
+#inicio .corpo>.st-bar{margin:0 -10px}
+.st-i{width:76px}.st-i span:last-child{max-width:76px}
+#amigosBox{padding-bottom:110px}
+#globalBox .conv{background:linear-gradient(90deg,rgba(47,109,255,.14),transparent);border-radius:18px;border-bottom:0;padding:10px 10px;margin-bottom:6px}
+#globalBox .av{background:linear-gradient(135deg,#1f5eff,#4b3fd6)}
+.prev.on{color:#22c55e}
+#fabs .fab{width:auto;min-width:56px;height:56px;padding:0 20px 0 16px;display:flex;align-items:center;gap:10px;border-radius:28px;font-size:.95rem}
+#fabs .fab span{font-weight:800}
+dialog.cheia{height:100dvh;max-height:100dvh;margin:0 auto;border-radius:0;box-shadow:none;overflow:hidden}
+dialog.cheia[open]{display:flex;flex-direction:column}
+@media (min-width:900px){dialog.cheia{height:min(780px,92dvh);max-height:92dvh;margin:auto;border-radius:28px}}
+.ct-form{display:flex;flex-direction:column;flex:1;min-height:0}
+.ct-topo{flex:none;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px}
+.ct-topo h2{margin:0;font-size:1.4rem}
+.ct-topo .ib{width:42px;height:42px;background:var(--soft);color:var(--fg)}
+.ct-corpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.ct-cod{border-radius:22px;padding:16px;color:var(--hero-fg);background:linear-gradient(135deg,var(--hero),var(--hero2));display:flex;flex-direction:column;gap:2px}
+.ct-cod small{opacity:.85;font-weight:600}
+.ct-cod .cod{margin:10px 0 0;background:rgba(255,255,255,.16);border-radius:16px;padding:6px 6px 6px 14px}
+.ct-cod .cod strong{font-size:.8rem}
+.ct-cod .cod .redondo{width:40px;height:40px;background:rgba(255,255,255,.22);color:#fff;border:0}
+.ct-add{display:flex;gap:8px}.ct-add input{margin:0;flex:1;min-width:0}.ct-add button{padding:0 20px}
+.ct-acao{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:20px;background:var(--soft);color:var(--fg)}
+.ct-acao>span:nth-child(2){flex:1;min-width:0}.ct-acao strong,.ct-acao small{display:block}.ct-acao small{color:var(--muted);font-weight:600;font-size:.78rem}
+.ct-acao b{color:var(--muted);font-size:1.4rem}
+.ct-ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:1.4rem;background:var(--accent);flex:none}
+.ct-tit{margin:4px 2px -6px;font-weight:800;font-size:.76rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.ct-tit span{color:var(--accent)}
+.ct-it .ct-go{font-size:1.2rem;opacity:.7}
+.gr-nome{margin:0}
+.ct-sel{display:flex;align-items:center;gap:12px;margin:0;padding:10px 4px;border-bottom:1px solid var(--line);font-weight:600}
+.ct-sel .av{width:44px;height:44px;font-size:1.1rem}.ct-sel .cn{flex:1;min-width:0}
+.ct-sel input{width:26px;height:26px;margin:0;flex:none;accent-color:var(--accent)}
+.ct-rod{flex:none;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.ct-rod button{width:100%;padding:14px}
+/* início */
+#inicio .hero{padding:18px 16px 14px;border-radius:26px;box-shadow:0 14px 34px rgba(20,60,160,.28)}
+#inicio .hero .av{width:58px;height:58px}
+#inicio .hero h1{font-size:1.6rem}
+#inicio .hero p{font-size:.82rem;letter-spacing:.02em}
+.numeros{margin-top:14px;gap:8px}
+.numeros div{flex-direction:column;align-items:center;gap:0;padding:9px 4px;border-radius:16px;background:rgba(255,255,255,.16)}
+.numeros b{font-size:1.2rem;line-height:1.15}
+.numeros small{font-size:.68rem;white-space:normal;line-height:1.15}
+.atalhos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.atalhos button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border-radius:20px;background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:var(--shadow);font-size:.72rem;font-weight:700;min-width:0}
+.atalhos button:active{transform:scale(.96)}
+.atalhos i{font-style:normal;font-size:1.45rem;width:46px;height:46px;border-radius:16px;display:grid;place-items:center}
+.atalhos button:nth-child(1) i{background:linear-gradient(135deg,#1f5eff,#4b3fd6)}
+.atalhos button:nth-child(2) i{background:rgba(34,197,94,.2)}
+.atalhos button:nth-child(3) i{background:rgba(255,194,75,.3)}
+.atalhos button:nth-child(4) i{background:rgba(168,85,247,.22)}
+.sec-tit{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 0;font-weight:800;font-size:.76rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.sec-tit a{color:var(--accent);text-decoration:none;text-transform:none;letter-spacing:0;font-size:.82rem}
+#inicio .mini{position:relative;overflow:hidden;padding:12px 44px 12px 12px;border-radius:20px;box-shadow:0 10px 22px rgba(0,0,0,.22)}
+#inicio .mini img{width:48px;height:48px}
+#inicio .mini::after{content:"▶";position:absolute;right:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.22);font-size:.7rem}
+/* Área + */
+.topo-sub{display:flex;align-items:center;gap:10px}
+.topo-sub .ib{width:42px;height:42px;background:var(--soft);color:var(--fg)}
+.areas-grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:6px}
+.area-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:140px;padding:16px;border-radius:26px;text-align:left;color:#fff;overflow:hidden;box-shadow:0 12px 26px rgba(0,0,0,.25)}
+.area-card::after{content:"";position:absolute;right:-28px;top:-28px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.13)}
+.area-card .ai{font-size:2.1rem;line-height:1;margin-bottom:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+.area-card strong{font:800 1.15rem "Bricolage Grotesque",system-ui,sans-serif}
+.area-card small{opacity:.88;font-weight:600;font-size:.76rem;line-height:1.25}
+.area-card .ab{position:absolute;right:14px;bottom:14px;font-style:normal;font-size:.72rem;font-weight:800;background:rgba(255,255,255,.22);padding:3px 10px;border-radius:99px;z-index:1}
+.area-card.jogos{grid-column:1/-1;min-height:150px;background:linear-gradient(135deg,#c4202c,#2a0b12 58%,#1f6bff)}
+.area-card.jogos small{max-width:70%}
+.area-card.rank{background:linear-gradient(145deg,#f59e0b,#92400e)}
+.area-card.conq{background:linear-gradient(145deg,#8e44ad,#2e1065)}
+.area-card.mural{background:linear-gradient(145deg,#0ea5a4,#064e4b)}
+.area-card.breve{background:transparent;border:2px dashed var(--line);color:var(--muted);box-shadow:none}
+.area-card.breve::after{display:none}
+
+/* ===== v3: início redesenhado ===== */
+#inicio .corpo{gap:14px}
+#inicio .hero::after{width:110px;height:110px;right:-34px;top:-44px;border-width:18px;opacity:.45}
+#inicio .card{padding:14px 16px;border-radius:24px}
+.card-cab{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#inicio .card-cab h2{margin:0;flex:1;font-size:1.05rem}
+.cab-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--soft);font-size:1.1rem;flex:none}
+.cab-link{font-size:.82rem;font-weight:700;color:var(--accent);text-decoration:none}
+.caixa .aviso-l{padding:8px 10px;margin-top:6px;border-radius:16px;background:var(--soft)}
+.vazio-msg{margin:0;padding:14px;border-radius:16px;background:var(--soft);color:var(--muted);font-weight:600;font-size:.9rem;text-align:center}
+.uso-topo{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
+.uso-topo b{font:800 2rem/1 "Bricolage Grotesque",system-ui,sans-serif}.uso-topo small{color:var(--muted);font-weight:600}
+.uso-seg{display:flex;gap:3px;height:14px;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.uso-seg i{display:block;min-width:6px;border-radius:4px}
+.uso-l{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}
+.uso-l i{width:10px;height:10px;border-radius:50%;flex:none}
+.uso-l span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.uso-l b{color:var(--muted);font-weight:600}
+.uso-l em{font-style:normal;font-weight:800;min-width:42px;text-align:right}
+#inicio .mini{flex-direction:column;align-items:flex-start;gap:10px;padding:12px;min-height:112px}
+#inicio .mini img{width:52px;height:52px}
+#inicio .mini::after{right:12px;top:12px;transform:none}
+#inicio .mini span{width:100%}
+#inicio .mini strong{font-size:1rem}#inicio .mini small{font-size:.78rem}
+
+/* ===== v4: início inteiro numa tela, sem rolagem ===== */
+#inicio .corpo{justify-content:space-between;gap:8px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}
+#inicio .hero{padding:12px 14px;border-radius:22px}
+#inicio .hero .linha{gap:12px}
+#inicio .hero .av{width:44px;height:44px;border-width:2px}
+#inicio .hero p{font-size:.72rem;line-height:1.2}
+#inicio .hero h1{font-size:1.25rem}
+#inicio .hero::after{width:80px;height:80px;right:-26px;top:-30px;border-width:12px}
+#inicio .numeros{margin-top:8px;gap:6px}
+#inicio .numeros div{padding:5px 2px;border-radius:12px}
+#inicio .numeros b{font-size:1rem}
+#inicio .numeros small{font-size:.62rem}
+#inicio .corpo>.st-bar{padding:2px 10px 4px}
+#inicio .st-ring{width:44px!important;height:44px!important}
+.st-i{width:64px;gap:3px}.st-i span:last-child{max-width:64px;font-size:.65rem}
+.atalhos{gap:8px}
+.atalhos button{gap:4px;padding:8px 2px 6px;border-radius:16px;font-size:.66rem}
+.atalhos i{width:34px;height:34px;font-size:1.15rem;border-radius:12px}
+#inicio .card{padding:10px 12px;border-radius:20px}
+.card-cab{margin-bottom:6px;gap:8px}
+.cab-ic{width:28px;height:28px;border-radius:10px;font-size:.95rem}
+#inicio .card-cab h2{font-size:.95rem}
+.caixa .aviso-l{padding:6px 8px;margin-top:4px}
+.vazio-msg{padding:8px 12px;font-size:.82rem}
+#caixa>:nth-child(n+3){display:none}
+@media (max-height:720px){#caixa>:nth-child(n+2){display:none}}
+.sec-tit{margin:0;font-size:.68rem;line-height:1}
+#inicio .mini{flex-direction:row;align-items:center;gap:10px;padding:8px 10px;min-height:0;border-radius:18px}
+#inicio .mini img{width:40px;height:40px;border-radius:12px}
+#inicio .mini::after{display:none}
+#inicio .mini span{width:auto}
+#inicio .mini strong{font-size:.9rem}#inicio .mini small{font-size:.7rem}
+#inicio .corpo>.uso{position:relative;flex:0 1 auto;min-height:92px;overflow:hidden}
+.uso h2 small{display:none}
+.uso-topo{position:absolute;top:8px;right:12px;margin:0;flex-direction:column;align-items:flex-end;gap:0;text-align:right}
+.uso-topo b{font-size:1.25rem;line-height:1.05}.uso-topo small{font-size:.62rem}
+.uso-seg{height:10px;margin-bottom:4px}
+.uso-l{padding:4px 0;font-size:.8rem;gap:8px}
+.uso-l:nth-child(n+4){display:none}
+@media (max-height:740px){.uso-l:nth-child(n+3){display:none}}
+@media (max-height:640px){.sec-tit{display:none}.atalhos button{padding:6px 2px 4px}.uso-l:nth-child(n+2){display:none}#inicio .hero .numeros{margin-top:6px}}
+#inicio .corpo>.uso{flex:none}
 </style>
 </head>
 <body>
@@ -715,6 +860,7 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13v7M13 16.5h7"/></symbol>
 </svg>
 
 <div id="offBar" hidden>📴 Sem internet — mostrando o que já foi carregado</div>
@@ -726,19 +872,35 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
       <div class="numeros"><div><b id="hAmigos">0</b><small>amigos</small></div><div><b id="hPosts">0</b><small>posts</small></div><div><b id="hHoje">0 min</b><small>hoje</small></div><div><b id="hSeq">0</b><small>🔥 dias</small></div></div>
     </div>
     <div class="st-bar" id="stBar" hidden></div>
-    <div class="card caixa"><h2>Mensagens <span id="caixaN" class="conta" hidden></span></h2><div id="caixa"><a href="#chat" class="muted">Entre no Chat para ver suas mensagens ›</a></div></div>
+    <div class="atalhos" aria-label="Atalhos">
+      <button type="button" data-atalho="global"><i>🌐</i><span>Chat global</span></button>
+      <button type="button" data-atalho="contatos"><i>👥</i><span>Contatos</span></button>
+      <button type="button" data-atalho="postar"><i>✍️</i><span>Postar</span></button>
+      <button type="button" data-atalho="areas"><i>✨</i><span>+</span></button>
+    </div>
+    <div class="card caixa"><div class="card-cab"><span class="cab-ic">💬</span><h2>Mensagens <span id="caixaN" class="conta" hidden></span></h2><a href="#chat" class="cab-link">Abrir ›</a></div><div id="caixa"><a href="#chat" class="vazio-msg" style="display:block;text-decoration:none">Entre no Chat para ver suas mensagens ›</a></div></div>
     <div class="card" id="novCard" hidden><h2>Novidades dos amigos</h2><div id="novGrade"></div></div>
     <div class="card" id="atvCard" hidden><h2>Atividade dos amigos</h2><div id="atvLista"></div></div>
+    <p class="sec-tit">Jogar agora <a href="#jogos">Ver todos ›</a></p>
     <div class="mini-jogos">
       <button type="button" class="mini ko" data-ir="K.O Dojo"><img data-logo alt="" width="44" height="44"><span><strong>K.O Dojo</strong><small>Luta</small></span></button>
       <button type="button" class="mini tf" data-ir="TF Football"><img src="data:image/webp;base64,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" alt="" width="44" height="44"><span><strong>TF Football</strong><small>Futebol</small></span></button>
     </div>
-    <div class="card uso"><h2>O que você mais usa <small class="muted">7 dias</small></h2><div id="grafico"></div></div>
+    <div class="card uso"><div class="card-cab"><span class="cab-ic">📊</span><h2>O que você mais usa <small class="muted">7 dias</small></h2></div><div id="grafico"></div></div>
+  </div>
+</section>
+
+<section class="tela" id="areas" hidden>
+  <header class="topo-tela"><h1>+</h1></header>
+  <div class="corpo">
+    <div class="areas-grade">
+      <button type="button" class="area-card jogos" data-area="jogos"><span class="ai">🎮</span><strong>Jogos</strong><small>K.O Dojo e TF Football · jogue sozinho ou com amigos</small><em class="ab">2 jogos</em></button>
+    </div>
   </div>
 </section>
 
 <section class="tela" id="jogos" hidden>
-  <header class="topo-tela"><h1>Jogos</h1></header>
+  <header class="topo-tela topo-sub"><button type="button" class="ib" id="jVoltarArea" aria-label="Voltar"><svg><use href="#i-back"/></svg></button><h1>Jogos</h1></header>
   <div class="corpo">
     <article class="jogo-card ko">
       <div class="capa"><img data-logo alt="Logo K.O Dojo" width="96" height="96"><h2>K.O Dojo</h2></div>
@@ -781,13 +943,12 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
   <div id="area" hidden>
     <div class="corpo" id="amigosBox" hidden>
       <div id="pedidosBox"></div>
+      <div class="lista-conv" id="globalBox"></div>
       <div class="lista-conv" id="gruposBox"></div>
       <div class="lista-conv" id="amigos"></div>
     </div>
     <div id="fabs" hidden>
-      <button type="button" id="novoGrupo" class="fab" aria-label="Novo grupo" title="Novo grupo"><img class="jqi" data-ic="grupo" alt=""></button>
-      <button type="button" id="abrirGlobal" class="fab" aria-label="Chat global" title="Chat global"><span class="gl" aria-hidden="true">🌐</span><b class="fbadge" id="globalN" hidden></b></button>
-      <button type="button" id="novoAmigo" class="fab" aria-label="Adicionar amigo" title="Adicionar amigo"><svg><use href="#i-adduser"/></svg></button>
+      <button type="button" id="novoAmigo" class="fab" aria-label="Contatos: adicionar amigos e criar grupos" title="Contatos"><svg><use href="#i-adduser"/></svg><span>Contatos</span></button>
     </div>
     <div id="conversa">
       <div class="topo" id="topo" hidden><button type="button" class="sec redondo" id="voltar" aria-label="Voltar"><svg><use href="#i-back"/></svg></button><span id="topoAv"></span><h2 id="com"></h2><button type="button" class="ib" id="buscaBtn" aria-label="Buscar na conversa"><img class="jqi" data-ic="busca" alt=""></button><button type="button" class="ib" id="ligar" aria-label="Ligar por voz"><img class="jqi" data-ic="ligar" alt=""></button><button type="button" class="ib" id="menuChat" aria-label="Mais opções da conversa">⋯</button><button type="button" class="ib js-max" aria-label="Maximizar chat"><svg><use href="#i-expand"/></svg></button></div>
@@ -846,7 +1007,7 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
 
 <nav aria-label="Principal">
   <a href="#inicio"><svg><use href="#i-home"/></svg><span>Início</span></a>
-  <a href="#jogos"><svg><use href="#i-game"/></svg><span>Jogos</span></a>
+  <a href="#areas"><svg><use href="#i-grid"/></svg><span>+</span></a>
   <a href="#chat"><svg><use href="#i-chat"/></svg><span>Chat</span><i class="badge" id="badge" hidden></i></a>
   <a href="#perfil"><svg><use href="#i-user"/></svg><span>Perfil</span></a>
   <a href="#configuracao"><svg><use href="#i-sliders"/></svg><span>Ajustes</span></a>
@@ -883,13 +1044,17 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
   </form>
 </dialog>
 
-<dialog id="dAmigo" aria-labelledby="tAmigo">
-  <div class="folha">
-    <h2 id="tAmigo">Adicionar amigo</h2>
-    <p class="muted" style="margin:0">Seu código: envie para um amigo adicionar você.</p>
-    <div class="cod"><strong id="codigo" style="flex:1"></strong><button type="button" class="sec redondo" id="copiar" aria-label="Copiar código"><svg><use href="#i-copy"/></svg></button></div>
-    <form class="row" id="fAmigo"><input id="amigo" placeholder="Código do amigo" aria-label="Código do amigo"><button>Adicionar</button></form>
-    <p style="margin:14px 0 0"><button type="button" class="sec" data-fechar>Fechar</button></p>
+<dialog id="dAmigo" class="cheia" autofocus aria-labelledby="tAmigo">
+  <div class="ct-topo"><button type="button" class="ib" data-fechar aria-label="Voltar"><svg><use href="#i-back"/></svg></button><h2 id="tAmigo">Contatos</h2></div>
+  <div class="ct-corpo">
+    <div class="ct-cod">
+      <strong>Seu código</strong><small>Envie para um amigo te adicionar</small>
+      <div class="cod"><strong id="codigo" style="flex:1"></strong><button type="button" class="sec redondo" id="copiar" aria-label="Copiar código"><svg><use href="#i-copy"/></svg></button><button type="button" class="sec redondo" id="ctShare" aria-label="Compartilhar código"><svg><use href="#i-share"/></svg></button></div>
+    </div>
+    <form class="ct-add" id="fAmigo"><input id="amigo" placeholder="Cole o código do amigo" aria-label="Código do amigo" autocomplete="off"><button>Adicionar</button></form>
+    <button type="button" class="ct-acao" id="ctGrupo"><span class="ct-ic">👥</span><span><strong>Novo grupo</strong><small>Converse com vários amigos de uma vez</small></span><b aria-hidden="true">›</b></button>
+    <p class="ct-tit">Seus contatos <span id="ctQtd"></span></p>
+    <div class="lista-conv" id="ctLista"></div>
   </div>
 </dialog>
 
@@ -908,6 +1073,7 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
 
 <dialog id="dConv" aria-labelledby="dcNome"><div class="folha"><h2 id="dcNome"></h2>
   <button type="button" class="linha-btn" id="dcFix"></button><button type="button" class="linha-btn" id="dcMud"></button>
+  <button type="button" class="linha-btn perigo" id="dcDel">🗑️ Excluir conversa</button>
   <button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
 
 <dialog id="dConvJ" aria-labelledby="cjTit"><div class="folha"><h2 id="cjTit">Convidar para jogar</h2><p class="muted" id="cjJogo"></p>
@@ -919,6 +1085,7 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
   <button type="button" class="linha-btn" id="cmEditar" hidden>✏️ Nome, foto e cor do grupo</button>
   <button type="button" class="linha-btn" id="cmAdd" hidden>➕ Adicionar pessoas</button>
   <button type="button" class="linha-btn" id="cmLimpar">🧹 Limpar conversa</button>
+  <button type="button" class="linha-btn perigo" id="cmExcluir" hidden>🗑️ Excluir conversa</button>
   <button type="button" class="linha-btn perigo" id="cmSair" hidden>🚪 Sair do grupo</button>
   <button type="button" class="linha-btn" id="cmMax">⛶ Maximizar chat</button>
   <button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
@@ -1043,9 +1210,15 @@ img.jqi{width:1.9em;height:1.9em;object-fit:contain!important;vertical-align:mid
   <input class="enqO" maxlength="40" placeholder="Opção 1" aria-label="Opção 1"><input class="enqO" maxlength="40" placeholder="Opção 2" aria-label="Opção 2"><input class="enqO" maxlength="40" placeholder="Opção 3 (opcional)" aria-label="Opção 3"><input class="enqO" maxlength="40" placeholder="Opção 4 (opcional)" aria-label="Opção 4">
   <div class="row" style="margin-top:14px"><button>Enviar</button><button type="button" class="sec" data-fechar>Cancelar</button></div></form></dialog>
 <dialog id="dStory" aria-label="Story"><div class="st-prog" id="stProg"></div><div class="st-top"><span id="stAv"></span><b id="stNome"></b><small id="stHora"></small><button type="button" class="ib" id="stAdd" aria-label="Novo story"><svg><use href="#i-plus"/></svg></button><button type="button" class="ib" id="stDel" aria-label="Apagar story"><svg><use href="#i-trash"/></svg></button><button type="button" class="ib" id="stX" aria-label="Fechar"><svg><use href="#i-close"/></svg></button></div><div id="stCorpo"></div></dialog>
-<dialog id="dGrupo" aria-labelledby="tGrupo"><form class="folha" id="fGrupo"><h2 id="tGrupo"><img class="jqi" data-ic="grupo" alt=""> Novo grupo</h2>
-  <label>Nome do grupo<input id="grNome" maxlength="40" required></label><div id="grAmigos"></div>
-  <div class="row" style="margin-top:14px"><button>Criar</button><button type="button" class="sec" data-fechar>Cancelar</button></div></form></dialog>
+<dialog id="dGrupo" class="cheia" autofocus aria-labelledby="tGrupo"><form class="ct-form" id="fGrupo">
+  <div class="ct-topo"><button type="button" class="ib" data-fechar aria-label="Voltar"><svg><use href="#i-back"/></svg></button><h2 id="tGrupo">Novo grupo</h2></div>
+  <div class="ct-corpo">
+    <label class="gr-nome">Nome do grupo<input id="grNome" maxlength="40" required placeholder="Ex.: Galera do K.O Dojo" autocomplete="off"></label>
+    <p class="ct-tit">Escolha os participantes</p>
+    <div class="lista-conv" id="grAmigos"></div>
+  </div>
+  <div class="ct-rod"><button>Criar grupo</button></div>
+</form></dialog>
 <dialog id="dGrpEd" aria-labelledby="geTit"><form class="folha" id="fGrpEd"><h2 id="geTit">Editar grupo</h2>
   <div class="ge-foto"><span id="geAv"></span><div><button type="button" class="sec" id="geEscolher">Escolher foto</button><button type="button" class="sec" id="geRemover">Remover foto</button></div></div>
   <label>Nome do grupo<input id="geNome" maxlength="40" required></label>
@@ -1369,10 +1542,10 @@ document.addEventListener("fullscreenchange",()=>{
 function rolarChat(){$("msgs").scrollTop=$("msgs").scrollHeight}
 function tudo(){config();atualizar()}
 function rota(){
-  const ids=["inicio","jogos","chat","perfil","configuracao"];
+  const ids=["inicio","areas","jogos","chat","perfil","configuracao"];
   let h=location.hash.slice(1);if(h==="app"||h==="jogo")h="jogos";if(!ids.includes(h))h="inicio";
   ids.forEach(i=>$(i).hidden=i!==h);
-  document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+(h==="jogos"?"areas":h)?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   document.querySelectorAll(".corpo").forEach(c=>c.scrollTop=0);
   if(h!=="jogos")jogoParar();
   const mx=h==="chat"&&s.maxChat==="1";
@@ -1417,7 +1590,7 @@ document.querySelectorAll("#rkEsc button").forEach(b=>b.onclick=()=>{rankAm=b.da
 /* tempo de uso (fica só neste aparelho) e tela inicial */
 let uso={dias:{},ultimo:""};
 try{Object.assign(uso,JSON.parse(localStorage.getItem("jq_uso"))||{})}catch(e){}
-const NOMES={inicio:"Início",jogos:"Menu de jogos",chat:"Chat",perfil:"Perfil",configuracao:"Ajustes"};
+const NOMES={inicio:"Início",areas:"+",jogos:"Menu de jogos",chat:"Chat",perfil:"Perfil",configuracao:"Ajustes"};
 const diaDe=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const ondeEstou=()=>$("jogos").classList.contains("jogando")?$("jogoFrame").title:NOMES[location.hash.slice(1)]||"Início";
 const duracao=seg=>seg<60?Math.round(seg)+" s":seg<3600?Math.floor(seg/60)+" min":Math.floor(seg/3600)+" h "+Math.floor(seg%3600/60)+" min";
@@ -1439,11 +1612,13 @@ function painel(){
   for(const k in uso.dias){if(k<min){delete uso.dias[k];continue}for(const n in uso.dias[k])total[n]=(total[n]||0)+uso.dias[k][n]}
   document.querySelectorAll("[data-fav]").forEach(b=>{const i=b.closest(".jogo-card").querySelector(".info"),g=i.querySelector(".tags");let t=i.querySelector(".tj");if(!t){t=el("p","","muted tj");g.after(t)}
     const v=total[b.dataset.fav]||0;t.textContent=v>=1?"⏱ "+duracao(v)+" nos últimos 7 dias":"⏱ Sem tempo de jogo nos últimos 7 dias"});
-  const L=Object.entries(total).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,3),max=L.length?L[0][1]:1,soma=Object.values(total).reduce((a,b)=>a+b,0)||1;
-  $("grafico").replaceChildren(...(L.length?L.map(([n,v])=>{
-    const l=el("div","","barra-uso"),c=el("div","","rotulo"),t=el("div","","trilho"),f=el("i");
-    c.append(el("span",n),el("b",duracao(v)+" · "+Math.round(v/soma*100)+"%"));f.style.width=Math.max(3,v/max*100)+"%";t.append(f);l.append(c,t);return l})
-    :[el("p","Use o site um pouco e o gráfico aparece aqui.","muted")]))}
+  const L=Object.entries(total).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,4),soma=Object.values(total).reduce((a,b)=>a+b,0)||1,COR=["var(--accent)","#ffc24b","#22c55e","#a855f7"];
+  $("grafico").replaceChildren(...(L.length?(()=>{
+    const topo=el("div","","uso-topo");topo.append(el("b",duracao(soma)),el("small","em 7 dias"));
+    const seg=el("div","","uso-seg"),lst=el("div","","uso-lista");
+    L.forEach(([n,v],i)=>{const f=el("i");f.style.flex=String(v);f.style.background=COR[i];seg.append(f);
+      const r=el("div","","uso-l"),d=el("i");d.style.background=COR[i];r.append(d,el("span",n),el("b",duracao(v)),el("em",Math.round(v/soma*100)+"%"));lst.append(r)});
+    return [topo,seg,lst]})():[el("p","Use o site um pouco e o gráfico aparece aqui.","muted")]))}
 setInterval(()=>{contar();guardarUso();if(!$("inicio").hidden)painel()},5000);
 addEventListener("hashchange",()=>{contar();guardarUso();painel()});
 document.addEventListener("visibilitychange",()=>{contar();guardarUso()});
@@ -1452,6 +1627,14 @@ $("jFechar").addEventListener("click",contar);
 addEventListener("amigos",painel);addEventListener("perfil-mudou",painel);
 const jogarDe=nome=>{location.hash="#jogos";setTimeout(()=>document.querySelector('[data-jogo="'+nome+'"]').click(),60)};
 document.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>jogarDe(b.dataset.ir));
+/* Área +: cartões, voltar e atalhos do Início */
+document.querySelectorAll("[data-area]").forEach(b=>b.onclick=()=>{const a=b.dataset.area;
+  if(a==="jogos"){location.hash="#jogos";return}
+  location.hash="#perfil";setTimeout(()=>{const x=document.querySelector('[data-aba="'+(a==="mural"?"feed":"medalhasBox")+'"]');if(x)x.click()},60)});
+$("jVoltarArea").onclick=()=>{location.hash="#areas"};
+document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.dataset.atalho;
+  if(a==="areas")location.hash="#areas";else if(a==="postar")$("novoPost").click();
+  else dispatchEvent(new CustomEvent(a==="global"?"abrir-global":"abrir-contatos"))});
 $("apagar").addEventListener("click",()=>{if(!confirmar){uso={dias:{},ultimo:""};guardarUso();painel()}});
 
 document.querySelectorAll("[data-abrir]").forEach(b=>b.onclick=()=>$(b.dataset.abrir).showModal());
@@ -1566,7 +1749,7 @@ const firebaseConfig = {
   addEventListener("perfil-mudou",sincFoto);
 
   /* ---------- posts, mural, curtidas ---------- */
-  let solic=[],pedVistos=null,pararFeed=[],pararAvisos=[],lerConversa=()=>{},novas={},previas={},base={},pararGlob=null,baseG;
+  let solic=[],pedVistos=null,pararFeed=[],pararAvisos=[],lerConversa=()=>{},novas={},previas={},base={},pararGlob=null,baseG,previaG=null,prontas=new Set();
   const lido=()=>s.lido||(s.lido={});
   addEventListener("post-novo",e=>{const p=e.detail;if(eu)db.ref("posts/"+eu.uid+"/"+p.d).set({t:p.t,img:p.img||"",cor:p.cor||"",d:p.d,nome:meuNome}).catch(falha)});
   addEventListener("post-apagar",e=>{if(eu)db.ref("posts/"+eu.uid+"/"+e.detail).remove().catch(()=>{})});
@@ -1683,11 +1866,18 @@ const firebaseConfig = {
     $("dcFix").textContent=f?"📌 Desafixar conversa":"📌 Fixar no topo";$("dcMud").textContent=m?"🔔 Reativar notificações":"🔕 Silenciar conversa";$("dConv").showModal()}
   const alt=k=>{if(!cvAtual)return;const o=s[k]||(s[k]={});if(o[cvAtual.id])delete o[cvAtual.id];else o[cvAtual.id]=1;salvar();$("dConv").close();lista()};
   $("dcFix").onclick=()=>alt("fixas");$("dcMud").onclick=()=>alt("mudas");
+  function excluirConv(c){if(!c||c.grupo)return;
+    if(!confirm("Excluir a conversa com "+c.nome+"? As mensagens somem só para você e "+c.nome.split(" ")[0]+" continua nos seus Contatos."))return;
+    if(!s.limpo)s.limpo={};s.limpo[c.id]=Date.now()+desvio;["fixas","mudas"].forEach(k=>{if(s[k])delete s[k][c.id]});
+    lido()[c.id]=Date.now();novas[c.id]=0;salvar();
+    if(aberto&&aberto.id===c.id)ir("privado");lista();caixa();toast("Conversa excluída")}
+  $("dcDel").onclick=()=>{const c=cvAtual;$("dConv").close();excluirConv(c)};
+  $("cmExcluir").onclick=()=>{const c=aberto;$("dChatMenu").close();excluirConv(c)};
   function lista(){
     if(!eu)return;
-    ouvirPres();
+    ouvirPres();listaG();
     const fx=c=>(s.fixas||{})[c.id]?1:0;
-    const L=conversas.slice().sort((a,b)=>(fx(b)-fx(a))||((previas[b.id]&&tempo(previas[b.id]))||0)-((previas[a.id]&&tempo(previas[a.id]))||0));
+    const L=conversas.filter(c=>previas[c.id]&&tempo(previas[c.id])>((s.limpo||{})[c.id]||0)).sort((a,b)=>(fx(b)-fx(a))||((previas[b.id]&&tempo(previas[b.id]))||0)-((previas[a.id]&&tempo(previas[a.id]))||0));
     $("amigos").replaceChildren(...(L.length?L.map(c=>{
       const m0=previas[c.id],m=(m0&&tempo(m0)<=((s.limpo||{})[c.id]||0))?null:m0,b=el("button","","conv");b.type="button";
       const info=el("div","","cinfo"),l1=el("div","","l1"),l2=el("div","","l2");
@@ -1702,9 +1892,9 @@ const firebaseConfig = {
       ["touchend","touchmove","touchcancel"].forEach(t=>b.addEventListener(t,()=>clearTimeout(tmr),{passive:true}));
       b.addEventListener("contextmenu",e=>{e.preventDefault();menu()});
       b.onclick=()=>{if(lp){lp=0;return}$("figPainel").hidden=true;aberto=c;tela();ouvir()};return b})
-      :[el("p","Nenhuma conversa ainda. Toque no botão quadrado para adicionar um amigo.","muted vazio-lista")]))}
+      :(prontas.size>=conversas.length?[el("p","Nenhuma conversa com amigos ainda. Toque em Contatos para começar uma.","muted vazio-lista")]:[])));if($("dAmigo").open)listaContatos()}
   function avisos(){
-    pararAvisos.forEach(f=>f());pararAvisos=[];novas={};previas={};
+    pararAvisos.forEach(f=>f());pararAvisos=[];novas={};previas={};prontas.clear();
     conversas.forEach(c=>{const q=db.ref("privados/"+c.id).limitToLast(10);
       const f=q.on("value",snap=>{const todas=[];snap.forEach(d=>{if(d.val().uid)todas.push({...d.val(),k:d.key})});
         const m=todas[todas.length-1]||null;
@@ -1717,7 +1907,7 @@ const firebaseConfig = {
           novas[c.id]=vendo?0:todas.filter(x=>x.uid!==eu.uid&&(x.em||0)>(lido()[c.id]||0)).length;
           if(vendo){lido()[c.id]=Date.now();salvar()}}
         else{delete previas[c.id];novas[c.id]=0}
-        caixa();lista()},()=>{});
+        prontas.add(c.id);caixa();lista()},()=>{});
       pararAvisos.push(()=>q.off("value",f))});
     caixa();
     return id=>{lido()[id]=Date.now();salvar();novas[id]=0;caixa();lista()}}
@@ -1740,7 +1930,7 @@ const firebaseConfig = {
       l.onclick=()=>dispatchEvent(new CustomEvent("abrir-amigo",{detail:c.id}));return l}));
     const resto=itens.length-2;
     const mais=el("a",resto>0?"Ver mais "+resto+" ›":"","muted");mais.href="#chat";
-    $("caixa").replaceChildren(...(itens.length?itens.slice(0,2).concat(resto>0?[mais]:[]):[el("p","Nenhuma mensagem nova.","muted")]));
+    $("caixa").replaceChildren(...(itens.length?itens.slice(0,2).concat(resto>0?[mais]:[]):[el("p","✅ Tudo em dia! Nenhuma mensagem nova.","vazio-msg")]));
     $("pedidosBox").replaceChildren(...solic.map((p,i)=>{
       const l=el("div","","aviso-l"),t=el("div");t.append(el("strong",p.nome),el("small","quer ser seu amigo"));
       const s1=el("button","Aceitar");s1.type="button";s1.onclick=()=>aceitar(p);
@@ -2107,17 +2297,37 @@ const firebaseConfig = {
     $("conversa").hidden=priv&&!aberto;$("topo").hidden=!conv;$("chat").classList.toggle("em-conversa",conv);
     if(glob){const sm=el("small","Mensagens somem em 24 h","pst");$("com").replaceChildren(document.createTextNode("Chat global"),sm);$("topoAv").replaceChildren(avGlobal());$("topo").classList.remove("on")}
     else if(aberto){$("com").textContent=aberto.nome;$("topoAv").replaceChildren(gr?avG(aberto):avUid(aberto.uid,aberto.nome));stTopo()}
-    $("ligar").hidden=!!(glob||gr);$("cmSair").hidden=!gr;$("cmEditar").hidden=!gr;$("cmAdd").hidden=!gr;
+    $("ligar").hidden=!!(glob||gr);$("cmExcluir").hidden=!(priv&&aberto&&!gr);$("cmSair").hidden=!gr;$("cmEditar").hidden=!gr;$("cmAdd").hidden=!gr;
     lista()}
-  const pintaG=()=>{$("globalN").hidden=!novasG;$("globalN").textContent=novasG?mais9(novasG):""};
+  const pintaG=()=>{if(eu)listaG()};
+  function listaG(){
+    const m=previaG,b=el("button","","conv conv-g"),info=el("div","","cinfo"),l1=el("div","","l1"),l2=el("div","","l2");b.type="button";
+    l1.append(el("strong","Chat global","cn"),el("span","todos","pst"));
+    if(m)l1.append(el("span",nomeDia(tempo(m))==="Hoje"?hhmm(tempo(m)):nomeDia(tempo(m)),"hora"+(novasG?" nova":"")));
+    l2.append(el("span",m?(m.uid===eu.uid?"Você: ":(m.nome?m.nome+": ":""))+(corpoDe(m)||""):"Converse com todo mundo · as mensagens somem em 24 h","prev"+(novasG?" nova":"")));
+    if(novasG)l2.append(el("span",mais9(novasG),"conta"));
+    info.append(l1,l2);b.append(avGlobal(),info);b.onclick=()=>{$("figPainel").hidden=true;ir("global")};
+    $("globalBox").replaceChildren(b)}
   const marcaG=()=>{if(!eu||aba!=="global"||location.hash!=="#chat"||document.visibilityState!=="visible")return;
     lido().global=Date.now();salvar();novasG=0;pintaG();caixa()};
   const ir=a=>{fechaFig();aba=a;aberto=null;aviso("");tela();ouvir();marcaG()};
-  $("abrirGlobal").onclick=()=>ir("global");
   addEventListener("hashchange",marcaG);document.addEventListener("visibilitychange",marcaG);
   $("voltar").onclick=()=>ir("privado");
   $("sair").onclick=()=>auth.signOut();
-  $("novoAmigo").onclick=()=>$("dAmigo").showModal();
+  function listaContatos(){
+    const L=conversas.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+    $("ctQtd").textContent=L.length?String(L.length):"";
+    $("ctLista").replaceChildren(...(L.length?L.map(c=>{
+      const b=el("button","","conv ct-it"),info=el("div","","cinfo"),l1=el("div","","l1"),l2=el("div","","l2"),on=!!(pres[c.uid]&&pres[c.uid].on);b.type="button";
+      l1.append(el("strong",c.nome,"cn"));l2.append(el("span",stTxt(c.uid),"prev"+(on?" on":"")));
+      info.append(l1,l2);b.append(avUid(c.uid,c.nome),info,el("span","💬","ct-go"));
+      b.onclick=()=>{$("dAmigo").close();dispatchEvent(new CustomEvent("abrir-amigo",{detail:c.id}))};return b})
+      :[el("p","Você ainda não tem contatos. Cole o código de um amigo acima para adicionar.","muted vazio-lista")]))}
+  const abrirContatos=()=>{if(!eu){location.hash="#chat";return}$("codigo").textContent=eu.uid;ouvirPres();listaContatos();$("dAmigo").showModal()};
+  $("novoAmigo").onclick=abrirContatos;
+  addEventListener("abrir-contatos",abrirContatos);
+  addEventListener("abrir-global",()=>{location.hash="#chat";if(eu)ir("global")});
+  $("ctShare").onclick=()=>{const x="Me adicione no chat! Meu código: "+eu.uid;if(navigator.share)navigator.share({text:x}).catch(()=>{});else $("copiar").click()};
   $("copiar").onclick=()=>{try{navigator.clipboard.writeText(eu.uid).then(()=>toast("Código copiado"),()=>toast("Toque e segure o código para copiar"))}catch(e){toast("Toque e segure o código para copiar")}};
   addEventListener("abrir-amigo",e=>{const c=conversas.find(x=>x.id===e.detail);if(!c)return;
     aba="privado";aberto=c;aviso("");location.hash="#chat";tela();ouvir()});
@@ -2238,12 +2448,12 @@ const firebaseConfig = {
   function listaGr(){$("gruposBox").replaceChildren(...grupos.map(g=>{const b=el("button","","conv"),info=el("div","","cinfo"),l1=el("div","","l1"),l2=el("div","","l2");b.type="button";
     l1.append(el("strong",g.nome,"cn"));l2.append(el("span",g.membros.length+" participantes","prev"));info.append(l1,l2);b.append(avG(g),info);
     b.onclick=()=>{$("figPainel").hidden=true;aberto=g;tela();ouvir()};return b}))}
-  $("novoGrupo").onclick=()=>{if(!conversas.length){toast("Adicione amigos antes de criar um grupo.");return}$("fGrupo").reset();
-    $("grAmigos").replaceChildren(...conversas.map(c=>{const l=el("label","","chk"),i=document.createElement("input");i.type="checkbox";i.value=c.uid;l.append(i,document.createTextNode(c.nome));return l}));$("dGrupo").showModal()};
+  $("ctGrupo").onclick=()=>{if(!conversas.length){toast("Adicione amigos antes de criar um grupo.");return}$("fGrupo").reset();
+    $("grAmigos").replaceChildren(...conversas.map(c=>{const l=el("label","","ct-sel"),i=document.createElement("input");i.type="checkbox";i.value=c.uid;l.append(avUid(c.uid,c.nome),el("span",c.nome,"cn"),i);return l}));$("dGrupo").showModal()};
   $("fGrupo").onsubmit=async e=>{e.preventDefault();const nome=$("grNome").value.trim().slice(0,40),us=[...$("grAmigos").querySelectorAll("input:checked")].map(i=>i.value);
     if(!nome||!us.length){toast("Dê um nome e escolha pelo menos 1 amigo.");return}
     const gid=db.ref("grupos").push().key,ms={[eu.uid]:true};us.forEach(u=>ms[u]=true);
-    try{await db.ref("grupos/"+gid).set({nome,dono:eu.uid,membros:ms});const up={};Object.keys(ms).forEach(u=>up["gruposDe/"+u+"/"+gid]=true);await db.ref().update(up);$("dGrupo").close();toast("Grupo criado")}catch(x){falhaPost(x)}};
+    try{await db.ref("grupos/"+gid).set({nome,dono:eu.uid,membros:ms});const up={};Object.keys(ms).forEach(u=>up["gruposDe/"+u+"/"+gid]=true);await db.ref().update(up);$("dGrupo").close();$("dAmigo").close();toast("Grupo criado")}catch(x){falhaPost(x)}};
   /* editar grupo: nome, foto e cor */
   const CORES=["#e8a33d","#2f8f9d","#6aa84f","#3b3bb3","#b03a6a","#8e44ad","#d9534f","#1f5eff"];
   let geCor="",geFoto;
@@ -2313,7 +2523,7 @@ const firebaseConfig = {
   auth.onAuthStateChanged(async u=>{
     fechaFig();fotoSync=null;pararSt.forEach(f=>f());pararSt=[];pararRec.forEach(f=>f());pararRec=[];pararAtv.forEach(f=>f());pararAtv=[];sts={};fimPar(true);pararFix();pararDig();pararGr();grupos=[];$("gruposBox").replaceChildren();$("stBar").hidden=true;$("atvCard").hidden=true;
     pararMeus();if($("dCom").open)$("dCom").close();pararComs();
-    encerrar(true);solic=[];pedVistos=null;$("pedidosBox").replaceChildren();$("caixaN").hidden=true;$("caixa").replaceChildren(el("p",u?"Nenhuma mensagem nova.":"Entre no Chat para ver suas mensagens.","muted"));
+    encerrar(true);solic=[];pedVistos=null;$("pedidosBox").replaceChildren();$("caixaN").hidden=true;$("caixa").replaceChildren(el("p",u?"✅ Tudo em dia! Nenhuma mensagem nova.":"Entre no Chat para ver suas mensagens.","vazio-msg"));
     eu=u;aberto=null;conversas=[];
     if(parar)parar();if(pararLista)pararLista();parar=pararLista=null;
     msgs.replaceChildren();dados={};linhas={};pararFeed.forEach(f=>f());pararAvisos.forEach(f=>f());pararFeed=[];pararAvisos=[];novas={};previas={};base={};baseG=undefined;if(pararGlob)pararGlob();pararGlob=null;
@@ -2407,13 +2617,13 @@ const firebaseConfig = {
     else if(s.notifSis==="1")sistema(i)}
   const tentouRem=new Set();
   function ouvirGlobal(){
-    if(pararGlob)pararGlob();
+    if(pararGlob)pararGlob();previaG=null;
     const q=db.ref("global").limitToLast(30);
     const f=q.on("value",snap=>{if(!eu)return;
       const L=[];snap.forEach(d=>{const v=d.val();L.push(v);
         /* mensagem do global some depois de 24 h */
         if(v&&expirou(v)&&!tentouRem.has(d.key)){tentouRem.add(d.key);db.ref("global/"+d.key).remove().catch(()=>{})}});
-      const vivas=L.filter(x=>x&&!expirou(x)),m=vivas[vivas.length-1];
+      const vivas=L.filter(x=>x&&!expirou(x)),m=vivas[vivas.length-1];previaG=m||null;
       if(lido().global===undefined){lido().global=Date.now();salvar()}
       const vendo=aba==="global"&&location.hash==="#chat"&&document.visibilityState==="visible";
       if(vendo){lido().global=Date.now();salvar()}
