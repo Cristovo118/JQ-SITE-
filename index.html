@@ -1183,6 +1183,80 @@ dialog#dApp::backdrop{background:rgba(3,6,16,.7);-webkit-backdrop-filter:blur(5p
 #jMusP #jmLista button[aria-current]{background:#6d28d9}
 #jMusP .jm-c .pi{width:18px;height:18px}
 </style>
+<style id="v8">
+/* ===== v8: Tocando agora, lista de músicas e barra do jogo ===== */
+/* --- tela Tocando agora (corrige: o CD sumia porque a tela não era flex) --- */
+#muV2:not([hidden]){display:flex}
+#muV2{flex-direction:column;gap:12px!important}
+#muV2::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,9,22,.10) 0%,rgba(5,9,22,.35) 45%,rgba(5,9,22,.78) 100%)}
+#muV2 .mu-pt{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;gap:10px}
+#muV2 .mu-pt .ib{width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:0;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 8px 20px rgba(0,0,0,.28);transition:transform .15s,background .15s}
+#muV2 .mu-pt .ib:active{transform:scale(.9);background:rgba(255,255,255,.28)}
+#muV2 .mu-pt .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#muV2 .mu-pt .mu-pt-t{justify-self:center;display:flex;align-items:center;gap:9px;padding:9px 16px;border-radius:99px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:.7rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:1;white-space:nowrap}
+.mu-eqb{display:flex;align-items:flex-end;gap:2px;height:13px}
+.mu-eqb b{display:block;width:3px;height:100%;border-radius:2px;background:var(--pop);transform-origin:bottom;transform:scaleY(.3);animation:eqb2 .9s ease-in-out infinite;animation-play-state:paused}
+.mu-eqb b:nth-child(2){animation-delay:.2s}.mu-eqb b:nth-child(3){animation-delay:.4s}.mu-eqb b:nth-child(4){animation-delay:.1s}
+@keyframes eqb2{50%{transform:scaleY(1)}}
+#muV2:has(.cd.rodando) .mu-eqb b{animation-play-state:running}
+.mu-palco{gap:16px;padding:4px 0}
+.cd-wrap{width:min(90cqw,96cqh,330px);transition:width .45s cubic-bezier(.4,.1,.2,1)}
+.cd-wrap::before{content:"";position:absolute;inset:-7%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 68%);filter:blur(10px)}
+.cd{box-shadow:0 28px 64px rgba(0,0,0,.65),0 0 0 3px rgba(255,255,255,.18)}
+.cd-capa{box-shadow:inset 0 0 0 3px rgba(0,0,0,.32),inset 0 0 0 11px rgba(255,255,255,.07)}
+#muV2.com-letra .cd-wrap{width:112px}
+#muV2.com-letra .cd-capa{font-size:2rem}
+#muV2 .mu-inf{padding:0 6px}
+#muV2 .mu-inf strong{font-size:1.6rem;text-shadow:0 2px 16px rgba(0,0,0,.5)}
+#muV2 .mu-inf small{font-size:1rem;opacity:.82}
+#muV2 #muBar{-webkit-appearance:none;appearance:none;height:24px;margin:0;background:transparent;--p:0%;cursor:pointer;touch-action:pan-y}
+#muV2 #muBar::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.24) var(--p))}
+#muV2 #muBar::-moz-range-track{height:6px;border-radius:99px;background:rgba(255,255,255,.24)}
+#muV2 #muBar::-moz-range-progress{height:6px;border-radius:99px;background:#fff}
+#muV2 #muBar::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.55),0 0 0 5px rgba(255,255,255,.2)}
+#muV2 #muBar::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.55),0 0 0 5px rgba(255,255,255,.2)}
+#muV2 .mu-ctl{gap:18px}
+#muV2 .mu-ctl .ib{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .12s,background .15s}
+#muV2 .mu-ctl .ib:active{transform:scale(.9);background:rgba(255,255,255,.22)}
+#muV2 .mu-ctl .redondo{width:84px;height:84px;background:linear-gradient(145deg,#fff,#d9dff4);border:0;box-shadow:0 16px 36px rgba(0,0,0,.5),0 0 0 8px rgba(255,255,255,.13)}
+#muV2 .mu-ctl .redondo:active{background:linear-gradient(145deg,#fff,#cdd5f0)}
+#muV2 .mu-opc{flex-wrap:nowrap;gap:8px}
+#muV2 .mu-opc .sec{flex:1 1 0;min-width:0;max-width:140px;display:flex;align-items:center;justify-content:center;gap:5px;padding:11px 6px;border-radius:16px;font-size:.82rem;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .12s}
+#muV2 .mu-opc .sec:active{transform:scale(.95)}
+#muV2 .mu-opc .sec .ps{margin:0;flex:none}
+#muV2 .mu-opc .sec[aria-pressed="true"]{background:var(--pop);color:var(--pop-fg);border-color:transparent;box-shadow:0 8px 22px rgba(255,194,75,.35)}
+/* --- lista de músicas --- */
+#muM .mu-busca{gap:10px;margin-bottom:12px}
+#muM .mu-busca input{height:48px;border-radius:16px;padding-left:42px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393a7d0' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center/20px;border:1px solid var(--line)}
+#muM #muAdd{height:48px;padding:0 16px;border-radius:16px;font-weight:800;box-shadow:0 8px 20px rgba(255,159,28,.28)}
+.mu-it{position:relative;padding:9px 8px 9px 9px!important;gap:13px!important;border-radius:22px!important;background:linear-gradient(135deg,color-mix(in srgb,var(--card) 90%,#fff),var(--card))!important;border:1px solid var(--line)!important;box-shadow:0 6px 16px rgba(0,0,0,.12);transition:transform .15s,box-shadow .2s,border-color .2s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mu-it:active{transform:scale(.985)}
+.mu-cap{width:62px!important;height:62px!important;border-radius:18px!important;box-shadow:0 8px 18px rgba(0,0,0,.35)!important}
+.mu-it.on{border-color:var(--accent)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 10px 26px color-mix(in srgb,var(--accent) 22%,transparent)}
+.mu-it.on::before{content:"";position:absolute;left:0;top:24%;bottom:24%;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+.mu-main span{font-weight:800}
+.mu-it>.ib{width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--fg);font-size:1.1rem;letter-spacing:1px}
+.mu-it.arrastando{z-index:20;transition:none!important;box-shadow:0 22px 44px rgba(0,0,0,.55)!important;border-color:var(--pop)!important}
+.ordenando{touch-action:none}
+.mu-dica{display:flex;align-items:center;gap:7px;margin:-2px 4px 10px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.mu-dica svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round}
+.mu-dica[hidden]{display:none}
+/* --- barra lateral do jogo --- */
+#palco .barra,#palco.cheio .barra{width:54px;padding:8px 6px;gap:9px;border-radius:20px;background:linear-gradient(180deg,rgba(26,38,78,.95),rgba(10,16,40,.95));border:1px solid rgba(120,150,255,.3);box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.09);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#palco .barra .jb{position:relative;width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center;padding:0;font-size:0;background:rgba(255,255,255,.07)!important;color:#dbe6ff!important;border:1px solid rgba(255,255,255,.11)!important;box-shadow:none;transition:transform .12s,background .15s}
+#palco .barra .jb:active{transform:scale(.88)}
+#palco .barra .jb svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round}
+#palco .barra #jFechar{color:#ffb4b4!important;background:rgba(255,90,90,.15)!important;border-color:rgba(255,120,120,.3)!important}
+#palco .barra #jTela{color:#a5d3ff!important}
+#palco .barra #jAba{color:#b9f1cb!important}
+#palco .barra #jInst{color:#ffe38f!important}
+#palco .barra #jMus{color:#e5bdff!important;background:rgba(168,85,247,.17)!important;border-color:rgba(190,120,255,.32)!important}
+#palco .barra #jChat{color:#a6c9ff!important;background:rgba(59,130,246,.17)!important;border-color:rgba(110,160,255,.32)!important}
+#palco .barra #jConvidar{color:#8ff0c2!important;background:rgba(34,197,94,.17)!important;border-color:rgba(80,220,140,.32)!important}
+#palco .barra #jEsconder{color:#9fabcc!important;margin-top:auto;font-size:0}
+#palco .barra .jb[hidden]{display:none}
+@media (max-height:500px){#palco .barra,#palco.cheio .barra{width:48px;padding:6px 5px;gap:7px}#palco .barra .jb{width:36px;height:36px;border-radius:12px}#palco .barra .jb svg{width:19px;height:19px}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1262,7 +1336,7 @@ dialog#dApp::backdrop{background:rgba(3,6,16,.7);-webkit-backdrop-filter:blur(5p
     <input type="file" id="muIn" accept="audio/*" multiple hidden>
     <div id="muM">
       <div class="row mu-busca"><input id="muQ" type="search" placeholder="Buscar música" autocomplete="off"><button type="button" id="muAdd">+ Adicionar</button></div>
-      <div id="muLista"></div>
+      <p class="mu-dica" id="muDica" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/></svg>Segure uma música e arraste para mudar a ordem</p><div id="muLista"></div>
     </div>
     <div id="muP" hidden>
       <div id="muPLista">
@@ -1279,7 +1353,7 @@ dialog#dApp::backdrop{background:rgba(3,6,16,.7);-webkit-backdrop-filter:blur(5p
   </div>
   <div class="corpo mu-full" id="muV2" hidden>
     <div class="mu-fundo" id="muFundo"></div>
-    <div class="mu-pt"><button type="button" class="ib" id="muFecha" aria-label="Voltar à lista">⌄</button><span>Tocando agora</span><button type="button" class="ib" id="muPlP" aria-label="Adicionar à playlist">＋</button></div>
+    <div class="mu-pt"><button type="button" class="ib" id="muFecha" aria-label="Voltar à lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="mu-pt-t"><i class="mu-eqb" aria-hidden="true"><b></b><b></b><b></b><b></b></i>Tocando agora</span><button type="button" class="ib" id="muPlP" aria-label="Adicionar à playlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h6M17 13v7M13.5 16.5h7"/></svg></button></div>
     <div class="mu-palco" id="muPalco">
       <div class="cd-wrap" id="muCdW"><div class="cd" id="muCd"><div class="cd-capa" id="muCapa"></div><div class="cd-anel"></div><div class="cd-furo"></div></div><div class="cd-brilho"></div></div>
       <div class="mu-letra" id="muLetra" hidden><div class="ml-rol" id="muLRol"></div></div>
@@ -1410,11 +1484,12 @@ dialog#dApp::backdrop{background:rgba(3,6,16,.7);-webkit-backdrop-filter:blur(5p
       <button type="button" class="sec jb" id="jFechar" aria-label="Sair do jogo" title="Sair do jogo"><svg><use href="#i-back"/></svg></button>
       <div class="jtit"><img class="jqi" data-ic="jogos" alt=""><strong id="jNome">K.O Dojo</strong></div>
       <button type="button" class="sec jb" id="jTela" aria-label="Tela cheia" title="Tela cheia"><svg><use href="#i-expand"/></svg></button>
-      <a class="jb" id="jAba" href="https://cristovo118.github.io/K.O-Dojo/" target="_blank" rel="noopener" aria-label="Abrir em nova aba" title="Abrir em nova aba">↗</a>
+      <a class="jb" id="jAba" href="https://cristovo118.github.io/K.O-Dojo/" target="_blank" rel="noopener" aria-label="Abrir em nova aba" title="Abrir em nova aba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
       <button type="button" class="sec jb" id="jInst" aria-label="Instalar app" title="Instalar app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
-      <button type="button" class="sec jb" id="jMus" aria-label="Músicas" title="Músicas">♫</button>
-      <button type="button" class="sec jb" id="jChat" aria-label="Chat" title="Chat"><svg style="width:22px;height:22px;fill:currentColor"><use href="#i-chat"/></svg><i class="badge" id="jBadge" hidden></i></button>
-      <button type="button" class="sec jb jfim" id="jEsconder" aria-label="Esconder menu" title="Esconder menu">‹</button>
+      <button type="button" class="sec jb" id="jMus" aria-label="Músicas" title="Músicas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button>
+      <button type="button" class="sec jb" id="jChat" aria-label="Chat" title="Chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg><i class="badge" id="jBadge" hidden></i></button>
+      <button type="button" class="sec jb" id="jConvidar" data-convidar aria-label="Convidar amigo para jogar" title="Convidar amigo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.4-3.5 3-5.6 6.2-5.6s5.8 2.1 6.2 5.6"/><path d="M19 7.5v6M16 10.5h6"/></svg></button>
+      <button type="button" class="sec jb jfim" id="jEsconder" aria-label="Esconder menu" title="Esconder menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     </div>
     <div id="jMusP" hidden><div class="jm-l"><span class="jm-cap" id="jmCap" hidden></span><span class="jm-tx2"><strong id="jmTit"></strong><small id="jmSub"></small></span><button type="button" id="jmX" aria-label="Fechar">✕</button></div>
       <div class="jm-l jm-c"><button type="button" id="jmAnt" aria-label="Anterior"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="2.6" height="14" rx="1.2"/><path d="M19 6.2v11.6a1 1 0 0 1-1.55.84l-8.3-5.8a1 1 0 0 1 0-1.68l8.3-5.8A1 1 0 0 1 19 6.2z"/></svg></button><button type="button" id="jmPlay" aria-label="Tocar ou pausar"></button><button type="button" id="jmProx" aria-label="Próxima"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><rect x="16.4" y="5" width="2.6" height="14" rx="1.2"/><path d="M5 6.2v11.6a1 1 0 0 0 1.55.84l8.3-5.8a1 1 0 0 0 0-1.68l-8.3-5.8A1 1 0 0 0 5 6.2z"/></svg></button></div>
@@ -2272,6 +2347,59 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     b.type="button";{const d=dados(m);b.append(el("span",d.t),el("small",d.a||"Artista desconhecido"))}
     const abre=()=>{muTela="p";if(i===atual){fil=ctx||null;pintaMu()}else tocar(i,ctx)};b.onclick=abre;cap.onclick=abre;
     r.append(cap,b,ib("⋯","Mais opções",()=>acoes(m,acs)));return r}
+
+  /* ---- v8: barra de progresso preenchida, ordem salva e arrastar para reordenar ---- */
+  function pBar(){const b=$("muBar");if(b)b.style.setProperty("--p",(b.value/10)+"%")}
+  function aplicaOrdem(){const o=Array.isArray(s.mOrd)?s.mOrd:[];if(!o.length)return;const cur=fila[atual];
+    fila.sort((a,b)=>{const x=o.indexOf(a.k),y=o.indexOf(b.k);return (x<0?1e9:x)-(y<0?1e9:y)});atual=cur?fila.indexOf(cur):atual}
+  function ligaOrdem(V,pl){pBar();const q=muBusca.trim(),d=$("muDica");d.hidden=fila.length<2||!!q||s.mDica==="1"||muAba!=="m";
+    if(!q)ligaArrasto($("muLista"),V.map(x=>x[0]),L=>{const cur=fila[atual];fila.splice(0,fila.length,...L);atual=cur?fila.indexOf(cur):-1;
+      s.mOrd=fila.map(m=>m.k).filter(k=>k!=null);s.mDica="1";salvar();pintaMu()});
+    else $("muLista")._ord=null;
+    if(pl)ligaArrasto($("pdLista"),itensPl(pl),L=>{pl.k=L.map(m=>m.k).concat(pl.k.filter(k=>!L.some(m=>m.k===k)));s.mDica="1";salvar();pintaMu()});
+    else $("pdLista")._ord=null}
+  function ligaArrasto(cont,itens,aplica){
+    const rows=[...cont.children];
+    if(rows.length<2||rows.length!==itens.length||rows.some(r=>!r.classList.contains("mu-it"))){cont._ord=null;return}
+    rows.forEach((r,i)=>{r._m=itens[i]});cont._ord={aplica,itens};
+    if(cont._lig)return;cont._lig=true;
+    const rol=cont.closest(".corpo");let st=null,bloq=0;
+    cont.addEventListener("click",e=>{if(performance.now()<bloq){e.stopPropagation();e.preventDefault()}},true);
+    cont.addEventListener("contextmenu",e=>{if(e.target.closest(".mu-it"))e.preventDefault()});
+    cont.addEventListener("touchmove",e=>{if(st&&st.on)e.preventDefault()},{passive:false});
+    const poe=(r,y)=>{r.style.transform="translateY("+y+"px) scale(1.03)"};
+    const pos=()=>{const r=st.row;r.style.transform="none";
+      const nat=r.getBoundingClientRect().top,h=r.getBoundingClientRect().height,alvo=st.y-st.dy;poe(r,alvo-nat);const c=alvo+h/2;
+      for(let g=0;g<4;g++){const p=r.previousElementSibling,n=r.nextElementSibling;let sib=null,depois=false;
+        if(p){const b=p.getBoundingClientRect();if(c<b.top+b.height/2)sib=p}
+        if(!sib&&n){const b=n.getBoundingClientRect();if(c>b.top+b.height/2){sib=n;depois=true}}
+        if(!sib)break;
+        const t0=sib.getBoundingClientRect().top;depois?sib.after(r):sib.before(r);const t1=sib.getBoundingClientRect().top;
+        r.style.transform="none";const n2=r.getBoundingClientRect().top;poe(r,alvo-n2);
+        if(t0!==t1&&sib.animate)sib.animate([{transform:"translateY("+(t0-t1)+"px)"},{transform:"none"}],{duration:170,easing:"ease-out"})}};
+    const tick=()=>{if(!st||!st.on)return;
+      if(rol){const b=rol.getBoundingClientRect(),z=80;let v=0;if(st.y<b.top+z)v=-Math.ceil((b.top+z-st.y)/5);else if(st.y>b.bottom-z)v=Math.ceil((st.y-(b.bottom-z))/5);
+        if(v){rol.scrollTop+=Math.max(-20,Math.min(20,v));pos()}}
+      st.raf=requestAnimationFrame(tick)};
+    cont.addEventListener("pointerdown",e=>{
+      if(!cont._ord||st||(e.pointerType==="mouse"&&e.button!==0))return;
+      const row=e.target.closest(".mu-it");if(!row||!cont.contains(row)||e.target.closest(".ib"))return;
+      st={row,x:e.clientX,y:e.clientY,id:e.pointerId,on:false};
+      st.t=setTimeout(()=>{if(!st)return;st.on=true;st.dy=st.y-row.getBoundingClientRect().top;
+        row.classList.add("arrastando");cont.classList.add("ordenando");
+        try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}
+        try{row.setPointerCapture(st.id)}catch(_){}
+        pos();st.raf=requestAnimationFrame(tick)},380)});
+    cont.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;st.y=e.clientY;
+      if(!st.on){if(Math.hypot(e.clientX-st.x,e.clientY-(st.y))>9&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>9){clearTimeout(st.t);st=null}return}
+      e.preventDefault();pos()});
+    const solta=e=>{if(!st||e.pointerId!==st.id)return;clearTimeout(st.t);cancelAnimationFrame(st.raf);
+      const x=st;st=null;if(!x.on)return;bloq=performance.now()+450;
+      const cur=x.row.style.transform;x.row.classList.remove("arrastando");cont.classList.remove("ordenando");x.row.style.transform="";
+      if(x.row.animate)x.row.animate([{transform:cur},{transform:"none"}],{duration:160,easing:"ease-out"});
+      const nova=[...cont.children].map(r=>r._m),velha=cont._ord?cont._ord.itens:[];
+      if(e.type!=="pointercancel"&&cont._ord&&nova.some((m,i)=>m!==velha[i]))cont._ord.aplica(nova)};
+    cont.addEventListener("pointerup",solta);cont.addEventListener("pointercancel",solta)}
   function pintaMu(){const f=fila[atual];if(!f)muTela="l";
     $("muV1").hidden=muTela!=="l";$("muV2").hidden=muTela!=="p";$("musicas").classList.toggle("pl",muTela==="p");
     {const d=f?dados(f):null;$("muTit").textContent=d?d.t:"Nenhuma música";$("muSub").textContent=d?(d.a||"Artista desconhecido"):""}
@@ -2289,7 +2417,7 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
       c.append(el("strong",p.n),el("small",n+(n===1?" música":" músicas")));c.onclick=()=>{plAb=p.id;pintaMu()};return c}):[el("p","Nenhuma playlist ainda. Crie a primeira acima.","vazio-msg")]));
     else{$("pdNome").textContent=pl.n;const L=itensPl(pl);$("pdQtd").textContent=L.length+(L.length===1?" música":" músicas");$("pdCap").replaceChildren(mosaico(L,"mosaico"));
       $("pdLista").replaceChildren(...(L.length?L.map(m=>linhaMu(m,fila.indexOf(m),L,[["＋  Adicionar a outra playlist",()=>abrePl(m,"m")],["✕  Tirar desta playlist",()=>{pl.k=pl.k.filter(k=>k!==m.k);salvar();pintaMu()}]])):[el("p","Playlist vazia. Toque em “+ Músicas”.","vazio-msg")]))}
-    pintaMini();
+    ligaOrdem(V,pl);pintaMini();
     if("mediaSession" in navigator&&f)try{navigator.mediaSession.metadata=new MediaMetadata({title:dados(f).t,artist:dados(f).a||"Músicas",artwork:f.capU?[{src:f.capU}]:[]})}catch(e){}}
   function tocar(i,c){if(!fila[i])return;fil=c||null;atual=i;miniOff=false;au.src=fila[i].url;au.play().catch(()=>{});pintaMu()}
   function prox(d){const L=filaDe();if(!L.length)return;const p=L.indexOf(fila[atual]);let n;
@@ -2409,8 +2537,8 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
   au.addEventListener("play",()=>{miniOff=false;pintaMu()});au.addEventListener("pause",pintaMu);
   au.addEventListener("ended",()=>{if(rep){au.currentTime=0;au.play().catch(()=>{})}else{const L=filaDe();if(aleat||L.indexOf(fila[atual])<L.length-1)prox(1);else pintaMu()}});
   au.addEventListener("loadedmetadata",()=>{$("muT1").textContent=fmt(au.duration)});
-  au.addEventListener("timeupdate",()=>{letraTick();$("muT0").textContent=fmt(au.currentTime);if(!arrasta&&au.duration)$("muBar").value=Math.round(au.currentTime/au.duration*1000)});
-  $("muBar").addEventListener("input",()=>{arrasta=true;if(au.duration)au.currentTime=$("muBar").value/1000*au.duration});
+  au.addEventListener("timeupdate",()=>{letraTick();$("muT0").textContent=fmt(au.currentTime);if(!arrasta&&au.duration)$("muBar").value=Math.round(au.currentTime/au.duration*1000);pBar()});
+  $("muBar").addEventListener("input",()=>{arrasta=true;pBar();if(au.duration)au.currentTime=$("muBar").value/1000*au.duration});
   $("muBar").addEventListener("change",()=>{arrasta=false});
   if("mediaSession" in navigator)try{navigator.mediaSession.setActionHandler("nexttrack",()=>prox(1));navigator.mediaSession.setActionHandler("previoustrack",()=>prox(-1))}catch(e){}
 
@@ -2421,7 +2549,7 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
   function apagaMu(m){Promise.all([banco,m.id]).then(([d,id])=>d.transaction("m","readwrite").objectStore("m").delete(id)).catch(()=>{})}
   banco.then(d=>{d.transaction("m").objectStore("m").openCursor().onsuccess=e=>{const c=e.target.result;
-    if(!c){pintaMu();return}const v=c.value,it={n:v.n,url:URL.createObjectURL(v.arq),id:Promise.resolve(c.key),k:c.key,art:v.art||"",cap:v.cap||null,capU:v.cap?URL.createObjectURL(v.cap):""};fila.push(it);if(!v.tag)aplicaTags(it,v.arq);c.continue()}}).catch(()=>{});
+    if(!c){aplicaOrdem();pintaMu();return}const v=c.value,it={n:v.n,url:URL.createObjectURL(v.arq),id:Promise.resolve(c.key),k:c.key,art:v.art||"",cap:v.cap||null,capU:v.cap?URL.createObjectURL(v.cap):""};fila.push(it);if(!v.tag)aplicaTags(it,v.arq);c.continue()}}).catch(()=>{});
 
   /* ---------- Escola ---------- */
   const E=()=>{if(!s.esc)s.esc={t:[],n:[]};return s.esc};
@@ -3177,7 +3305,10 @@ const firebaseConfig = {
     if(resp){resp=null;$("respBar").hidden=true}
     return caminho().push({uid:eu.uid,nome:meuNome,em:agora,...rr,...obj}).catch(e=>{falha(e);toast("Não enviou: "+(e.code==="PERMISSION_DENIED"?"as regras do Firebase bloquearam":(e.message||"erro")))})};
   document.addEventListener("click",e=>{const b=e.target.closest("[data-convidar]");if(!b)return;
-    const j=b.closest(".botoes").querySelector("[data-jogo]"),nome=j.dataset.jogo,url=j.dataset.url,dois=/2 jogadores/i.test(b.closest(".jogo-card").textContent);
+    let j,dois;
+    if(b.id==="jConvidar"){j=[...document.querySelectorAll("[data-jogo]")].find(x=>x.dataset.jogo===$("jNome").textContent);if(!j)return;dois=/2 jogadores/i.test((j.closest(".jogo-card")||{textContent:""}).textContent)}
+    else{j=b.closest(".botoes").querySelector("[data-jogo]");dois=/2 jogadores/i.test(b.closest(".jogo-card").textContent)}
+    const nome=j.dataset.jogo,url=j.dataset.url;
     if(!eu){toast("Entre no chat para convidar amigos.");return}
     $("cjJogo").textContent=nome;
     $("cjLista").replaceChildren(...(conversas.length?conversas.map(c=>{
