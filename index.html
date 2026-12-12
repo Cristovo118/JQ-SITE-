@@ -3282,12 +3282,12 @@ const firebaseConfig = {
     if(l.musOn){l.musOn=false;if(l.ref)l.ref.child("musica").set(null).catch(()=>{})}
     l.sMus=null;
     const pc=l.pc=new RTCPeerConnection(ICE);
-    l.micS=l.mic.getTracks().map(t=>pc.addTrack(t,l.mic));l.nAud=0;l.mT=null;falaReg("eu",l.mic,$("ligMudo"));
+    l.micS=l.mic.getTracks().map(t=>pc.addTrack(t,l.mic));l.nAud=0;l.mT=null;falaReg("eu","eu",$("ligMudo"));
     /* 2ª linha de áudio reservada para a música: assim ela entra sem renegociar a conexão */
     if(of){try{l.mT=pc.addTransceiver("audio",{direction:"sendrecv"})}catch(e){}}
     pc.ontrack=e=>{if(e.track.kind==="video"){const v=$("ligVideo");v.srcObject=new MediaStream([e.track]);v.hidden=false;$("dLig").classList.add("com-tela");v.play().catch(()=>{});return}
       if(l.nAud++>0){const ma=$("ligMusAudio");ma.srcObject=new MediaStream([e.track]);ma.play().catch(()=>{});altoRotas();return}
-      $("ligAudio").srcObject=e.streams[0]||new MediaStream([e.track]);$("ligAudio").play().catch(()=>{});altoRotas();falaReg("r",$("ligAudio").srcObject,$("ligAv"))};
+      $("ligAudio").srcObject=e.streams[0]||new MediaStream([e.track]);$("ligAudio").play().catch(()=>{});altoRotas();l.rxV=e.receiver;falaReg("r",e.receiver,$("ligAv"))};
     /* renegociação (compartilhar tela): offer/answer extra pelo Firebase */
     l.negIn=l.ref.child("neg/"+eu.uid);
     l.negFn=l.negIn.on("child_added",async sn=>{const m=sn.val();sn.ref.remove().catch(()=>{});if(lig!==l||!l.pc)return;
@@ -3441,21 +3441,20 @@ const firebaseConfig = {
     $("dLigAdd").showModal()};
 
   /* ---- alto-falante: aumenta o volume da ligação acima do normal ---- */
-  /* indicador de quem está falando (mede o volume de cada áudio) */
-  function falaReg(key,stream,alvo){falaDel(key);if(oculto)return;const c=audioCtx();if(!c||!stream||!stream.getAudioTracks().length)return;
-    try{const src=c.createMediaStreamSource(stream),an=c.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.3;src.connect(an);
-      fala[key]={src,an,buf:new Uint8Array(an.fftSize),alvo,hold:0}}catch(e){return}
-    if(!falaT)falaT=setInterval(falaLoop,110)}
-  function falaDel(key){const f=fala[key];if(!f)return;try{f.src.disconnect()}catch(e){}
-    const e=typeof f.alvo==="function"?f.alvo():f.alvo;if(e)e.classList.remove("falando");delete fala[key];
+  /* indicador de quem está falando: usa só os dados da conexão (nenhum Web Audio mexe no áudio da ligação) */
+  let nivelEu=0;
+  function falaReg(key,fonte,alvo){falaDel(key);if(oculto||!fonte)return;fala[key]={fonte,alvo,hold:0};if(!falaT)falaT=setInterval(falaLoop,200)}
+  function falaDel(key){const f=fala[key];if(!f)return;const e=typeof f.alvo==="function"?f.alvo():f.alvo;if(e)e.classList.remove("falando");delete fala[key];
     if(falaT&&!Object.keys(fala).length){clearInterval(falaT);falaT=0}}
-  function falaLoop(){const t=Date.now();for(const k in fala){const f=fala[k];f.an.getByteTimeDomainData(f.buf);let m=0;
-      for(let i=0;i<f.buf.length;i++){const v=Math.abs(f.buf[i]-128);if(v>m)m=v}
-      if(m>11)f.hold=t+280;const e=typeof f.alvo==="function"?f.alvo():f.alvo;if(e)e.classList.toggle("falando",t<f.hold)}}
-  /* com a página em segundo plano nada de Web Audio: o áudio da ligação volta ao caminho simples e continua tocando */
+  async function nivelLocal(){const pc=lig&&lig.pc||(gc&&Object.values(gc.pares).map(p=>p.pc).find(x=>x.connectionState==="connected"));if(!pc)return;
+    try{(await pc.getStats()).forEach(r=>{if(r.type==="media-source"&&r.kind==="audio")nivelEu=r.audioLevel||0})}catch(e){}}
+  function nivelDe(f){if(f.fonte==="eu")return nivelEu;try{const x=f.fonte.getSynchronizationSources();return x.length?(x[0].audioLevel||0):0}catch(e){return 0}}
+  function falaLoop(){const t=Date.now();if(fala.eu)nivelLocal();
+    for(const k in fala){const f=fala[k];if(nivelDe(f)>0.02)f.hold=t+300;const e=typeof f.alvo==="function"?f.alvo():f.alvo;if(e)e.classList.toggle("falando",t<f.hold)}}
   function falaTudo(){if(oculto)return;
-    if(lig&&!lig.chegando){if(lig.mic)falaReg("eu",lig.mic,$("ligMudo"));const st=$("ligAudio").srcObject;if(st)falaReg("r",st,$("ligAv"))}
-    else if(gc){if(gc.mic)falaReg("eu",gc.mic,()=>tileGC(eu.uid));Object.entries(gc.pares).forEach(([u,p])=>{if(p.audio.srcObject)falaReg("p"+u,p.audio.srcObject,()=>tileGC(u))})}}
+    if(lig&&!lig.chegando){falaReg("eu","eu",$("ligMudo"));if(lig.rxV)falaReg("r",lig.rxV,$("ligAv"))}
+    else if(gc){falaReg("eu","eu",()=>tileGC(eu.uid));Object.entries(gc.pares).forEach(([u,p])=>{if(p.rx)falaReg("p"+u,p.rx,()=>tileGC(u))})}}
+  /* em segundo plano: sem indicador e sem Web Audio, o áudio da ligação segue o caminho simples */
   document.addEventListener("visibilitychange",()=>{oculto=document.visibilityState==="hidden";
     if(oculto){Object.keys(fala).forEach(falaDel);altoRotas();if(ac&&!(window.jqMus&&window.jqMus._src)){try{ac.close()}catch(e){}ac=null;gAlto=null}}
     else{altoRotas();falaTudo()}});
@@ -4047,7 +4046,7 @@ const firebaseConfig = {
     pc.ontrack=e=>{
       if(e.track.kind==="video"){p.vtrack=e.track;e.track.onended=()=>{if(p.vtrack===e.track)p.vtrack=null;gcVideo(c)};gcVideo(c);return}
       if(p.nAud++>0){if(!p.mA){p.mA=document.createElement("audio");p.mA.autoplay=true;document.body.append(p.mA)}p.mA.srcObject=new MediaStream([e.track]);p.mA.play().catch(()=>{});altoRotas();return}
-      audio.srcObject=e.streams[0];audio.play().catch(()=>{});altoRotas();falaReg("p"+u,audio.srcObject,()=>tileGC(u))};
+      audio.srcObject=e.streams[0];audio.play().catch(()=>{});altoRotas();p.rx=e.receiver;falaReg("p"+u,e.receiver,()=>tileGC(u))};
     pc.onnegotiationneeded=()=>{if(p.ok&&gc===c&&c.pares[u]===p)oferecer(c,u,p)};
     pc.onicecandidate=e=>{if(e.candidate&&gc===c)sinal(c,u,p,"ice",e.candidate.toJSON())};
     pc.onconnectionstatechange=()=>{if(gc!==c||c.pares[u]!==p)return;if(pc.connectionState==="connected")p.ok=true;
@@ -4072,7 +4071,7 @@ const firebaseConfig = {
     pintaGC();
     try{c.mic=await microfone()}catch(e){if(gc===c){sairGC();if(!silencio)semMic()}return}
     if(gc!==c){c.mic.getTracks().forEach(t=>t.stop());return}
-    falaReg("eu",c.mic,()=>tileGC(eu.uid));
+    falaReg("eu","eu",()=>tileGC(eu.uid));
     try{
       const atual=(await gcRef(g.gid,"p").get()).val()||{};
       if(gc!==c)return;
