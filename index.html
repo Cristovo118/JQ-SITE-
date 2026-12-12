@@ -1573,6 +1573,7 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
       <div class="topo" id="topo" hidden><button type="button" class="sec redondo" id="voltar" aria-label="Voltar"><svg><use href="#i-back"/></svg></button><span id="topoAv"></span><h2 id="com"></h2><button type="button" class="ib" id="buscaBtn" aria-label="Buscar na conversa"><img class="jqi" data-ic="busca" alt=""></button><button type="button" class="ib" id="ligar" aria-label="Ligar por voz"><img class="jqi" data-ic="ligar" alt=""></button><button type="button" class="ib" id="menuChat" aria-label="Mais opções da conversa">⋯</button><button type="button" class="ib js-max" aria-label="Maximizar chat"><svg><use href="#i-expand"/></svg></button></div>
       <div class="busca" id="buscaBar" hidden><input id="buscaTxt" type="search" placeholder="Buscar na conversa" aria-label="Buscar na conversa" autocomplete="off"><span class="muted" id="buscaN"></span></div>
       <div class="fix-bar" id="fixBar" hidden><button type="button" id="fixIr"><span id="fixT"></span></button><button type="button" class="ib" id="fixX" aria-label="Desafixar">✕</button></div>
+      <div id="gcBar" hidden><span id="gcBarT"></span><button type="button" id="gcEntrar">Entrar</button></div>
       <div id="msgs" aria-live="polite"></div>
       <div class="figs" id="figPainel" hidden><div class="figs-cab"><strong>Figurinhas</strong><button type="button" class="sec" id="figApagar">Remover</button></div><div class="figs-grade" id="figGrade"></div></div>
       <div class="resp-bar" id="respBar" hidden><div><b id="respN"></b><span id="respT"></span></div><button type="button" class="ib" id="respX" aria-label="Cancelar resposta"><svg><use href="#i-close"/></svg></button></div>
@@ -1792,6 +1793,23 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
   </div>
 </dialog>
 <audio id="ligAudio" autoplay playsinline></audio>
+<div id="gcPainel" popover="manual" role="group" aria-label="Chamada em grupo">
+  <div class="gc-topo"><b id="gcNome"></b><small id="gcEstado" role="status"></small></div>
+  <div id="gcGente"></div>
+  <div class="gc-bts"><button type="button" id="gcMudo" aria-pressed="false">🎙️ Silenciar</button><button type="button" id="gcSair">Sair da chamada</button></div>
+</div>
+<style>
+#gcBar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#14532d;color:#fff;font-size:.9rem}
+#gcBar[hidden]{display:none}#gcBar button{background:#fff;color:#14532d;border:0;border-radius:99px;padding:6px 16px;font-weight:700}
+#gcPainel{position:fixed;inset:auto 8px calc(8px + env(safe-area-inset-bottom,0px)) 8px;width:auto;max-width:420px;margin:0 auto;padding:12px;border:0;border-radius:18px;background:#1c2333;color:#fff;box-shadow:0 8px 30px #0008;z-index:9999;display:none}
+#gcPainel.on{display:block}
+.gc-topo{display:flex;justify-content:space-between;gap:10px}
+#gcGente{display:flex;gap:10px;overflow-x:auto;padding:10px 0}
+#gcGente>div{display:flex;flex-direction:column;align-items:center;font-size:.72rem;min-width:56px}
+#gcGente .espera{opacity:.45}
+.gc-bts{display:flex;gap:8px}.gc-bts button{flex:1;border:0;border-radius:99px;padding:10px;font-weight:700;background:#39435c;color:#fff}
+#gcMudo[aria-pressed=true]{background:#fff;color:#1c2333}#gcSair{background:#dc2626!important}
+</style>
 <div id="ligMini" popover="manual" role="group" aria-label="Ligação em andamento">
   <button type="button" id="ligMiniAbrir" aria-label="Abrir a ligação"><span id="ligMiniAv"></span><span class="lm-t"><b id="ligMiniNome"></b><small id="ligMiniEstado"></small></span></button>
   <button type="button" class="lm-b" id="ligMiniMudo" aria-pressed="false" aria-label="Silenciar o microfone">🎙️</button>
@@ -3116,7 +3134,7 @@ const firebaseConfig = {
     const a=e.target.closest(".av[data-uid],.quem[data-uid]");if(a){e.stopPropagation();abrirPessoa(a.dataset.uid,a.dataset.n)}},true));
 
   /* ---------- ligação de voz (WebRTC; o Firebase só combina a conexão) ---------- */
-  let lig=null,desvio=0;const jaTocou=new Set();
+  let lig=null,gc=null,desvio=0;const jaTocou=new Set();
   try{db.ref(".info/serverTimeOffset").on("value",s=>{desvio=s.val()||0})}catch(e){}
   const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};
   const estadoLig=t=>{$("ligEstado").textContent=t;$("ligMiniEstado").textContent=t};
@@ -3163,6 +3181,8 @@ const firebaseConfig = {
     if(l.ref)try{l.ref.child("fim").onDisconnect().cancel()}catch(e){}
     $("dLig").close();miniEsconder()}
   $("ligar").onclick=async()=>{
+    if(aberto&&aberto.grupo){entrarGC(aberto);return}
+    if(gc){toast("Saia da chamada em grupo primeiro.");return}
     if(lig){telaLig(lig);return}
     if(!aberto)return;const l=lig={c:aberto,chegando:false};telaLig(l);estadoLig("Chamando…");
     try{l.mic=await microfone()}catch(e){if(lig===l)encerrar(false);semMic(e);return}
@@ -3183,7 +3203,7 @@ const firebaseConfig = {
     if(!lig){jaTocou.delete(k);tocar(aberto,{...m,k})}else telaLig(lig);
     if(lig&&lig.chegando)$("ligAtender").click()}
   function tocar(c,m){
-    if(m.uid===eu.uid||m.fim||m.answer||!m.offer||jaTocou.has(m.k)||lig||(s.bloq||[]).includes(m.uid))return;
+    if(m.uid===eu.uid||m.fim||m.answer||!m.offer||jaTocou.has(m.k)||lig||gc||(s.bloq||[]).includes(m.uid))return;
     const resta=TOQUE-(Date.now()+desvio-tempo(m));if(resta<=0)return;
     jaTocou.add(m.k);
     const l=lig={c,chegando:true,recebida:true,offer:m.offer,ref:db.ref("privados/"+c.id+"/"+m.k)};
@@ -3483,7 +3503,7 @@ const firebaseConfig = {
     $("conversa").hidden=priv&&!aberto;$("topo").hidden=!conv;$("chat").classList.toggle("em-conversa",conv);
     if(glob){$("com").replaceChildren(document.createTextNode("Chat global"));$("topoAv").replaceChildren(avGlobal());$("topo").classList.remove("on")}
     else if(aberto){$("com").textContent=aberto.nome;$("topoAv").replaceChildren(gr?avG(aberto):avUid(aberto.uid,aberto.nome));stTopo()}
-    $("ligar").hidden=!!(glob||gr);$("cmExcluir").hidden=!(priv&&aberto&&!gr);$("cmSair").hidden=!gr;$("cmEditar").hidden=!gr;$("cmAdd").hidden=!gr;
+    $("ligar").hidden=!!glob;pintaGC();$("cmExcluir").hidden=!(priv&&aberto&&!gr);$("cmSair").hidden=!gr;$("cmEditar").hidden=!gr;$("cmAdd").hidden=!gr;
     abas();lista()}
   const pintaG=()=>{if(eu)listaG()};
   function listaG(){
@@ -3501,7 +3521,7 @@ const firebaseConfig = {
   $("voltar").onclick=()=>ir("privado");
   /* abas Global / Privados: dá para trocar de chat até de dentro de uma conversa privada (e dentro do jogo) */
   function abas(){}
-  $("sair").onclick=()=>auth.signOut();
+  $("sair").onclick=()=>{sairGC();auth.signOut()};
   function listaContatos(){
     const L=conversas.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
     $("ctQtd").textContent=L.length?String(L.length):"";
@@ -3629,8 +3649,9 @@ const firebaseConfig = {
     const refaz=()=>{grupos=Object.values(gs).filter(g=>g&&g.nome).map(mk);listaGr();
       if(aberto&&aberto.grupo){const n=grupos.find(x=>x.gid===aberto.gid);if(n){aberto=n;tela()}}};
     const f=r.on("value",sn=>{const ids=Object.keys(sn.val()||{});
+      if(gc&&!ids.includes(gc.g.gid))sairGC();
       Object.keys(ofs).forEach(g=>{if(!ids.includes(g)){ofs[g]();delete ofs[g];delete gs[g]}});
-      ids.forEach(g=>{if(ofs[g])return;const gr=db.ref("grupos/"+g),ff=gr.on("value",x=>{gs[g]=x.exists()?{gid:g,...x.val()}:null;refaz()},()=>{});ofs[g]=()=>gr.off("value",ff)});
+      ids.forEach(g=>{if(ofs[g])return;const gr=db.ref("grupos/"+g),ff=gr.on("value",x=>{gs[g]=x.exists()?{gid:g,...x.val()}:null;refaz()},()=>{});const pararC=vigiarGC(g,()=>gs[g]);ofs[g]=()=>{gr.off("value",ff);pararC()}});
       refaz()},()=>{});
     pararGr=()=>{r.off("value",f);Object.values(ofs).forEach(o=>o());pararGr=()=>{}}}
   function listaGr(){$("gruposBox").replaceChildren(...grupos.map(g=>{const b=el("button","","conv"),info=el("div","","cinfo"),l1=el("div","","l1"),l2=el("div","","l2");b.type="button";
@@ -3672,6 +3693,87 @@ const firebaseConfig = {
     const us=[...$("gaLista").querySelectorAll("input:checked")].map(i=>i.value);if(!us.length){toast("Escolha pelo menos uma pessoa.");return}
     const up={};us.forEach(u=>{up["grupos/"+g.gid+"/membros/"+u]=true;up["gruposDe/"+u+"/"+g.gid]=true});
     try{await db.ref().update(up);$("dGrpAdd").close();toast("Pessoas adicionadas")}catch(x){falhaPost(x)}};
+  /* ---------- chamada em grupo: cada pessoa conecta direto com as outras (até 6) ---------- */
+  const GC_MAX=6,gcAtivas={};
+  const gcRef=(gid,c)=>db.ref("gchamadas/"+gid+"/"+c);
+  function pintaGC(){
+    const g=aberto&&aberto.grupo&&aba==="privado"?aberto:null,l=g&&gcAtivas[g.gid]||{},n=Object.keys(l).length;
+    $("gcBar").hidden=!n||!!(gc&&g&&gc.g.gid===g.gid);
+    if(n)$("gcBarT").textContent="📞 Chamada em andamento: "+n+(n>1?" pessoas":" pessoa")}
+  function vigiarGC(gid,grupo){
+    const r=gcRef(gid,"p");
+    const f=r.on("value",sn=>{const v=sn.val()||{},antes=Object.keys(gcAtivas[gid]||{}).length;gcAtivas[gid]=v;pintaGC();
+      const x=Object.entries(v).find(([u])=>u!==eu.uid),g=grupo();
+      if(!antes&&x&&g&&!gc&&!lig&&!(s.bloq||[]).includes(x[0])&&Date.now()+desvio-x[1].em<60000){
+        toast(x[1].nome+" iniciou uma chamada em "+g.nome);bip();
+        if(document.visibilityState!=="visible"&&s.notifSis==="1")sistema({titulo:g.nome,corpo:"📞 "+x[1].nome+" iniciou uma chamada",tag:"gc"+gid})}},()=>{});
+    return()=>{r.off("value",f);delete gcAtivas[gid]}}
+  function pintaGente(){const c=gc;if(!c)return;
+    const um=(u,n,ok)=>{const d=el("div","",ok?"":"espera");d.append(avUid(u,n),el("span",u===eu.uid?"Você":n.split(" ")[0]));return d};
+    $("gcGente").replaceChildren(um(eu.uid,meuNome,true),...Object.entries(c.pares).map(([u,p])=>um(u,p.nome,p.pc.connectionState==="connected")));
+    const n=Object.keys(c.pares).length;$("gcEstado").textContent=n?(n+1)+" na chamada":"Aguardando o grupo…"}
+  function fechaPar(c,u){const p=c.pares[u];if(!p)return;delete c.pares[u];p.pc.close();p.audio.remove()}
+  const sinal=(c,u,p,tipo,d)=>gcRef(c.g.gid,"sig/"+u).push({de:eu.uid,s:c.s,para:p.s,tipo,d:JSON.stringify(d)}).catch(()=>{});
+  function parGC(c,u,sessao,nome){
+    if(c.pares[u]){if(c.pares[u].s===sessao)return c.pares[u];fechaPar(c,u)}
+    const pc=new RTCPeerConnection(ICE),audio=document.createElement("audio"),p=c.pares[u]={pc,audio,s:sessao,nome:nome||"Pessoa",fila:[]};
+    audio.autoplay=true;document.body.append(audio);
+    c.mic.getTracks().forEach(t=>pc.addTrack(t,c.mic));
+    pc.ontrack=e=>{audio.srcObject=e.streams[0];audio.play().catch(()=>{})};
+    pc.onicecandidate=e=>{if(e.candidate&&gc===c)sinal(c,u,p,"ice",e.candidate.toJSON())};
+    pc.onconnectionstatechange=()=>{if(gc!==c||c.pares[u]!==p)return;if(pc.connectionState==="failed")toast("Não deu para conectar com "+p.nome+" nesta rede.");pintaGente()};
+    return p}
+  async function oferecer(c,u,p){try{await p.pc.setLocalDescription(await p.pc.createOffer());sinal(c,u,p,"offer",p.pc.localDescription)}catch(e){}}
+  async function recebeSinal(c,m){
+    if(gc!==c||m.para!==c.s)return;
+    const p=parGC(c,m.de,m.s,((gcAtivas[c.g.gid]||{})[m.de]||{}).nome),d=JSON.parse(m.d);
+    if(m.tipo==="ice"){if(p.pc.remoteDescription)await p.pc.addIceCandidate(d);else p.fila.push(d);return}
+    await p.pc.setRemoteDescription(d);
+    for(const x of p.fila.splice(0))await p.pc.addIceCandidate(x).catch(()=>{});
+    if(m.tipo==="offer"){await p.pc.setLocalDescription(await p.pc.createAnswer());sinal(c,m.de,p,"answer",p.pc.localDescription)}}
+  async function entrarGC(g){
+    if(!eu)return;if(lig){toast("Termine a ligação atual primeiro.");return}
+    if(gc){if(gc.g.gid!==g.gid)toast("Você já está em outra chamada.");return}
+    const c=gc={g,pares:{},s:db.ref().push().key,offs:[]};
+    $("gcNome").textContent=g.nome;$("gcGente").replaceChildren();$("gcEstado").textContent="Entrando…";$("gcMudo").setAttribute("aria-pressed","false");
+    const el_=$("gcPainel");el_.classList.add("on");try{el_.showPopover()}catch(e){}
+    pintaGC();
+    try{c.mic=await microfone()}catch(e){if(gc===c){sairGC();semMic()}return}
+    if(gc!==c){c.mic.getTracks().forEach(t=>t.stop());return}
+    try{
+      const atual=(await gcRef(g.gid,"p").get()).val()||{};
+      if(gc!==c)return;
+      if(!atual[eu.uid]&&Object.keys(atual).length>=GC_MAX){sairGC();toast("A chamada está cheia (máx. "+GC_MAX+").");return}
+      const meu=c.meu=gcRef(g.gid,"p/"+eu.uid),caixaS=gcRef(g.gid,"sig/"+eu.uid);
+      await caixaS.remove();await meu.onDisconnect().remove();caixaS.onDisconnect().remove();
+      if(gc!==c)return;
+      await meu.set({nome:meuNome,em:agora,s:c.s});
+      if(gc!==c){meu.remove().catch(()=>{});return}
+      let fila=Promise.resolve();
+      const fs=caixaS.on("child_added",sn=>{const m=sn.val();sn.ref.remove().catch(()=>{});fila=fila.then(()=>recebeSinal(c,m)).catch(()=>{})});
+      c.offs.push(()=>caixaS.off("child_added",fs));
+      const rp=gcRef(g.gid,"p"),fp=rp.on("value",sn=>{if(gc!==c)return;const v=sn.val()||{},eumesmo=v[eu.uid];
+        if(!eumesmo||eumesmo.s!==c.s){sairGC();toast("Você saiu da chamada (conexão perdida ou outro aparelho).");return}
+        Object.keys(c.pares).forEach(u=>{if(!v[u])fechaPar(c,u)});
+        Object.entries(v).forEach(([u,x])=>{if(u===eu.uid||(c.pares[u]&&c.pares[u].s===x.s))return;
+          const p=parGC(c,u,x.s,x.nome);
+          /* quem entrou depois faz a oferta */
+          if(eumesmo.em>x.em||(eumesmo.em===x.em&&eu.uid>u))oferecer(c,u,p)});
+        pintaGente()},()=>{sairGC()});
+      c.offs.push(()=>rp.off("value",fp));
+      if(!Object.keys(atual).length)db.ref("gmsg/"+g.gid).push({uid:eu.uid,nome:meuNome,em:agora,tipo:"txt",t:"📞 Iniciei uma chamada em grupo"}).catch(()=>{});
+    }catch(e){falhaPost(e);if(gc===c)sairGC()}}
+  function sairGC(){
+    const c=gc;if(!c)return;gc=null;
+    c.offs.forEach(f=>f());Object.keys(c.pares).forEach(u=>fechaPar(c,u));
+    if(c.mic)c.mic.getTracks().forEach(t=>t.stop());
+    if(c.meu){c.meu.onDisconnect().cancel();c.meu.remove().catch(()=>{});gcRef(c.g.gid,"sig/"+eu.uid).remove().catch(()=>{})}
+    const e=$("gcPainel");e.classList.remove("on");try{e.hidePopover()}catch(x){}
+    pintaGC()}
+  $("gcSair").onclick=sairGC;
+  $("gcEntrar").onclick=()=>{if(aberto&&aberto.grupo)entrarGC(aberto)};
+  $("gcMudo").onclick=()=>{const t=gc&&gc.mic&&gc.mic.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$("gcMudo").setAttribute("aria-pressed",String(!t.enabled))};
+
   /* limpar conversa (só para você) */
   $("cmLimpar").onclick=async()=>{const k=chaveConv();$("dChatMenu").close();if(!k)return;
     if(!await appC("Limpar esta conversa? As mensagens somem só para você."))return;
@@ -3754,7 +3856,7 @@ const firebaseConfig = {
   auth.onAuthStateChanged(async u=>{
     fechaFig();fotoSync=null;pararSt.forEach(f=>f());pararSt=[];pararRec.forEach(f=>f());pararRec=[];pararAtv.forEach(f=>f());pararAtv=[];sts={};fimPar(true);pararFix();pararDig();pararGr();grupos=[];$("gruposBox").replaceChildren();$("stBar").hidden=true;$("atvCard").hidden=true;
     pararMeus();if($("dCom").open)$("dCom").close();pararComs();
-    encerrar(true);solic=[];pedVistos=null;$("pedidosBox").replaceChildren();$("caixaN").hidden=true;$("caixa").replaceChildren(el("p",u?"✅ Tudo em dia! Nenhuma mensagem nova.":"Entre no Chat para ver suas mensagens.","vazio-msg"));
+    encerrar(true);sairGC();solic=[];pedVistos=null;$("pedidosBox").replaceChildren();$("caixaN").hidden=true;$("caixa").replaceChildren(el("p",u?"✅ Tudo em dia! Nenhuma mensagem nova.":"Entre no Chat para ver suas mensagens.","vazio-msg"));
     eu=u;aberto=null;conversas=[];
     if(parar)parar();if(pararLista)pararLista();parar=pararLista=null;
     msgs.replaceChildren();dados={};linhas={};pararFeed.forEach(f=>f());pararAvisos.forEach(f=>f());pararFeed=[];pararAvisos=[];novas={};previas={};base={};baseG=undefined;if(pararGlob)pararGlob();pararGlob=null;
