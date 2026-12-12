@@ -1342,6 +1342,24 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
 .redonda .corte{display:none}.redonda[aria-pressed="true"] .corte{display:block}
 .redonda.vermelha svg{transform:rotate(135deg)}
 .redonda.verde{animation:ligV 1.8s ease-out infinite}@keyframes ligV{to{box-shadow:0 0 0 22px rgba(34,197,94,0)}}
+.redonda svg{stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.redonda.verde svg,.redonda.vermelha svg{fill:currentColor;stroke-width:1.3}
+.redonda[hidden]{display:none}
+.redonda[aria-pressed="true"]{box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.lig-botoes{flex-wrap:wrap}
+#ligMenuBtn{position:absolute;top:0;right:0;width:48px;height:48px;background:rgba(255,255,255,.14);color:#fff}
+#ligMenuBtn svg{width:26px;height:26px;stroke-width:2.4}
+#ligMenuBtn[hidden],#ligMenu[hidden],#ligMusChip[hidden]{display:none}
+#ligMenu{position:absolute;top:56px;right:0;z-index:5;min-width:190px;padding:6px;border-radius:18px;background:rgba(14,20,45,.97);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 40px rgba(0,0,0,.55);text-align:left}
+.lig-item{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:12px;background:transparent;color:#fff;font-weight:700;font-size:1rem;text-align:left}
+.lig-item svg{width:22px;height:22px;stroke-width:2}
+.lig-item:active,.lig-item[aria-pressed="true"]{background:rgba(255,255,255,.16)}
+.lig-item[aria-pressed="true"]{color:#86efac}
+#ligMusChip{display:inline-flex;align-items:center;gap:8px;max-width:92%;margin-top:12px;padding:8px 14px;border-radius:999px;background:rgba(168,85,247,.28);border:1px solid rgba(216,180,254,.5);color:#f3e8ff;font-weight:700;font-size:.9rem}
+#ligMusChip svg{width:18px;height:18px;flex:none}#ligMusChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lmCtl{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#lmLista{max-height:46vh;overflow:auto}
+#lmLista .linha-btn{justify-content:flex-start;gap:12px}#lmLista .linha-btn span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-cap{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-weight:800;flex:none;color:#fff}
 #ligMini{background:linear-gradient(135deg,hsl(var(--lh,220) 60% 24% / .96),rgba(6,11,29,.96));border-color:hsl(var(--lh,220) 80% 72% / .4)}
 #ligMini.conectada{border-color:rgba(74,222,128,.6)}#ligMiniEstado{font-variant-numeric:tabular-nums}
 /* chamada em grupo */
@@ -1833,21 +1851,27 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
 
 <dialog id="dLig" aria-labelledby="ligNome">
   <div class="lig">
-    <div class="lig-topo"><button type="button" class="ib" id="ligMin" aria-label="Minimizar: continuar usando o site com a ligação ativa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="lig-tipo">Ligação de voz</span></div>
-    <div class="lig-meio"><span id="ligAv" class="lig-av"></span><h2 id="ligNome"></h2><p id="ligEstado" role="status"></p></div>
+    <div class="lig-topo"><button type="button" class="ib" id="ligMin" aria-label="Minimizar: continuar usando o site com a ligação ativa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="lig-tipo">Ligação de voz</span>
+      <button type="button" class="ib" id="ligMenuBtn" aria-label="Mais opções da ligação" aria-expanded="false" aria-haspopup="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div id="ligMenu" role="menu" hidden>
+        <button type="button" id="ligMusBtn" class="lig-item" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Músicas</span></button>
+        <button type="button" id="ligTela" class="lig-item" role="menuitem" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg><span>Tela</span></button>
+      </div></div>
+    <div class="lig-meio"><span id="ligAv" class="lig-av"></span><h2 id="ligNome"></h2><p id="ligEstado" role="status"></p><button type="button" id="ligMusChip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span id="ligMusTxt"></span></button></div>
     <video id="ligVideo" autoplay playsinline muted hidden></video>
     <p class="lig-dica">Ela continua enquanto você usa o site, joga ou recarrega a página.</p><button type="button" id="ligLink" class="sec" hidden>Copiar link do site</button>
     <div class="lig-botoes">
-      <button type="button" id="ligMudo" class="redonda cinza" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="corte" d="M4 4l16 16"/></svg><small>Mudo</small></button>
-      <button type="button" id="ligTela" class="redonda cinza" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><small>Tela</small></button>
-      <button type="button" id="ligAdd" class="redonda cinza"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg><small>Adicionar</small></button>
+      <button type="button" id="ligMudo" class="redonda cinza" aria-pressed="false" aria-label="Mudo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8.5 22h7"/><path class="corte" d="M3.5 3.5l17 17"/></svg><small>Mudo</small></button>
+      <button type="button" id="ligAlto" class="redonda cinza" aria-pressed="false" aria-label="Alto-falante" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.4 6.2a8.2 8.2 0 0 1 0 11.6"/></svg><small>Alto-falante</small></button>
+      <button type="button" id="ligAdd" class="redonda cinza" aria-label="Adicionar pessoa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="8" r="3.8"/><path d="M2.5 20.5c.6-4.2 3.6-6 7-6s6.4 1.8 7 6M19 7.5v6M16 10.5h6"/></svg><small>Adicionar</small></button>
       <button type="button" id="ligAtender" class="redonda verde"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><small>Atender</small></button>
       <button type="button" id="ligDesligar" class="redonda vermelha"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><small id="ligDesTxt">Desligar</small></button>
     </div>
   </div>
 </dialog>
 <dialog id="dLigAdd" aria-label="Adicionar pessoa à chamada"><div class="folha"><h2>Adicionar à chamada</h2><p class="muted">A ligação vira uma chamada em grupo (até 6 pessoas). A pessoa recebe um convite no chat.</p><div id="laLista"></div><button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button></div></dialog>
-<audio id="ligAudio" autoplay playsinline></audio>
+<audio id="ligAudio" autoplay playsinline></audio><audio id="ligMusAudio" autoplay playsinline></audio>
+<dialog id="dLigMu" aria-label="Compartilhar música na ligação"><div class="folha"><h2>Músicas na ligação</h2><p class="muted" id="lmEstado"></p><div id="lmCtl"></div><div id="lmLista"></div><button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
 <div id="gcPainel" popover="manual" role="group" aria-label="Chamada em grupo">
   <div class="gc-topo"><b id="gcNome"></b><small id="gcEstado" role="status"></small></div>
   <div id="gcGente"></div>
@@ -2552,6 +2576,7 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     ligaOrdem(V,pl);pintaMini();
     if("mediaSession" in navigator&&f)try{navigator.mediaSession.metadata=new MediaMetadata({title:dados(f).t,artist:dados(f).a||"Músicas",artwork:f.capU?[{src:f.capU}]:[]})}catch(e){}}
   function tocar(i,c){if(!fila[i])return;fil=c||null;atual=i;miniOff=false;au.src=fila[i].url;au.play().catch(()=>{});pintaMu()}
+  window.jqMus={au,atual:()=>atual,tocar:i=>{if(fila[i])tocar(i)},capa,titulo:()=>{const f=fila[atual];return f?dados(f).t:""},lista:()=>fila.map((m,i)=>{const d=dados(m);return{i,m,t:d.t,a:d.a}})};
   function prox(d){const L=filaDe();if(!L.length)return;const p=L.indexOf(fila[atual]);let n;
     if(aleat&&L.length>1){do{n=Math.floor(Math.random()*L.length)}while(n===p)}else n=((p<0?0:p)+d+L.length)%L.length;tocar(fila.indexOf(L[n]),fil)}
   async function remover(i){const m=fila[i];if(!await appC("Remover esta música do aparelho?"))return;i=fila.indexOf(m);if(i<0)return;apagaMu(m);URL.revokeObjectURL(m.url);P().forEach(p=>{p.k=p.k.filter(k=>k!==m.k)});salvar();fila.splice(i,1);
@@ -3196,7 +3221,7 @@ const firebaseConfig = {
     const a=e.target.closest(".av[data-uid],.quem[data-uid]");if(a){e.stopPropagation();abrirPessoa(a.dataset.uid,a.dataset.n)}},true));
 
   /* ---------- ligação de voz (WebRTC; o Firebase só combina a conexão) ---------- */
-  let lig=null,gc=null,desvio=0;const jaTocou=new Set();
+  let lig=null,gc=null,desvio=0,ac=null,altoOn=false,gAlto=null;const jaTocou=new Set();
   try{db.ref(".info/serverTimeOffset").on("value",s=>{desvio=s.val()||0})}catch(e){}
   const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};
   const estadoLig=t=>{$("ligEstado").textContent=t;$("ligMiniEstado").textContent=t};
@@ -3207,7 +3232,7 @@ const firebaseConfig = {
   const presenca=l=>{l.ses=db.ref().push().key;l.ref.update({["ses/"+eu.uid]:l.ses}).catch(()=>{});l.ref.child("off/"+eu.uid).onDisconnect().set(l.ses)};
   function telaLig(l){
     root.style.setProperty("--lh",matiz(l.c.nome));$("ligAv").replaceChildren(avUid(l.c.uid,l.c.nome));$("ligNome").textContent=l.c.nome;
-    $("ligAtender").hidden=!l.chegando;$("ligMudo").hidden=l.chegando;$("ligDesTxt").textContent=l.chegando?"Recusar":"Desligar";
+    $("ligAtender").hidden=!l.chegando;$("ligMudo").hidden=l.chegando;$("ligAlto").hidden=$("ligMenuBtn").hidden=l.chegando;$("ligMenu").hidden=true;$("ligAlto").setAttribute("aria-pressed",String(altoOn));$("ligDesTxt").textContent=l.chegando?"Recusar":"Desligar";
     mudoUI(false);$("ligLink").hidden=true;$("ligTela").hidden=$("ligAdd").hidden=l.chegando;$("ligTela").setAttribute("aria-pressed","false");$("dLig").classList.remove("on-call","com-tela");
     l.mini=false;miniEsconder();
     if(!$("dLig").open)$("dLig").showModal()}
@@ -3222,10 +3247,14 @@ const firebaseConfig = {
   $("lfCopiar").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>toast("Link copiado! Cole no Chrome."),()=>toast(location.href))};
   function conexao(l){
     if(l.negFn){l.negIn.off("child_added",l.negFn);l.negFn=null}
+    if(l.musOn){l.musOn=false;if(l.ref)l.ref.child("musica").set(null).catch(()=>{})}
+    l.vozId=null;l.sMus=null;
     const pc=l.pc=new RTCPeerConnection(ICE);
     l.mic.getTracks().forEach(t=>pc.addTrack(t,l.mic));
     pc.ontrack=e=>{if(e.track.kind==="video"){const v=$("ligVideo");v.srcObject=new MediaStream([e.track]);v.hidden=false;$("dLig").classList.add("com-tela");v.play().catch(()=>{});return}
-      $("ligAudio").srcObject=e.streams[0];$("ligAudio").play().catch(()=>{})};
+      const sid=e.streams[0]&&e.streams[0].id;
+      if(l.vozId&&sid&&sid!==l.vozId){const ma=$("ligMusAudio");ma.srcObject=e.streams[0];ma.play().catch(()=>{});altoRotas();return}
+      l.vozId=sid;$("ligAudio").srcObject=e.streams[0];$("ligAudio").play().catch(()=>{});altoRotas()};
     /* renegociação (compartilhar tela): offer/answer extra pelo Firebase */
     l.negIn=l.ref.child("neg/"+eu.uid);
     l.negFn=l.negIn.on("child_added",async sn=>{const m=sn.val();sn.ref.remove().catch(()=>{});if(lig!==l||!l.pc)return;
@@ -3250,7 +3279,7 @@ const firebaseConfig = {
       if(!some&&l.offT){clearTimeout(l.offT);l.offT=0}
       const rj=v.rj;
       if(rj&&rj.by!==eu.uid&&rj.n!==l.rjVisto&&rj.offer&&l.mic){l.rjVisto=rj.n;await responder(l,rj);return}
-      l.remTela=!!v.tela&&v.tela!==eu.uid;if(!l.remTela){$("ligVideo").hidden=true;$("ligVideo").srcObject=null;$("dLig").classList.remove("com-tela")}
+      l.remMus=!!v.musica&&v.musica.u!==eu.uid;musChip(l,v.musica);l.remTela=!!v.tela&&v.tela!==eu.uid;if(!l.remTela){$("ligVideo").hidden=true;$("ligVideo").srcObject=null;$("dLig").classList.remove("com-tela")}
       if(!l.pc)return;
       try{
         if(rj&&rj.by===eu.uid&&rj.n===l.rjN&&rj.answer&&!l.rjOk){l.rjOk=true;await l.pc.setRemoteDescription(rj.answer)}
@@ -3261,7 +3290,7 @@ const firebaseConfig = {
     const l=lig;if(!l)return;lig=null;
     clearTimeout(l.limite);clearTimeout(l.offT);clearInterval(l.relogio);clearInterval(l.toque);svGrava("jq_lig",null);
     if(l.fn)l.ref.off("value",l.fn);if(l.negFn)l.negIn.off("child_added",l.negFn);if(l.tela)l.tela.getTracks().forEach(t=>t.stop());$("ligVideo").hidden=true;$("ligVideo").srcObject=null;$("dLig").classList.remove("on-call","com-tela");
-    if(l.pc)l.pc.close();if(l.mic)l.mic.getTracks().forEach(t=>t.stop());$("ligAudio").srcObject=null;
+    if(l.pc)l.pc.close();if(l.mic)l.mic.getTracks().forEach(t=>t.stop());$("ligAudio").srcObject=null;$("ligMusAudio").srcObject=null;$("ligMusChip").hidden=true;$("ligMenu").hidden=true;altoOn=false;altoRotas();
     if(avisar&&l.ref){const dur=l.t0?Math.round((Date.now()-l.t0)/1000):0;
       l.ref.update({fim:true,dur,offer:null,answer:null,ice:null,rj:null}).catch(()=>{})}
     if(l.ref)try{l.ref.child("off/"+eu.uid).onDisconnect().cancel()}catch(e){}
@@ -3291,7 +3320,7 @@ const firebaseConfig = {
     }catch(e){toast("A ligação caiu.");encerrar(true)}}
   async function reentrar(l){
     l.t0Salvo=l.t0||l.t0Salvo;l.t0=null;l.rjN=db.ref().push().key;l.ses=db.ref().push().key;
-    await l.ref.update({ice:null,tela:null,["off/"+eu.uid]:null,["ses/"+eu.uid]:l.ses});
+    await l.ref.update({ice:null,tela:null,musica:null,["off/"+eu.uid]:null,["ses/"+eu.uid]:l.ses});
     l.ref.child("off/"+eu.uid).onDisconnect().set(l.ses);
     const velho=l.pc,pc=conexao(l);if(velho)velho.close();
     await pc.setLocalDescription(await pc.createOffer());
@@ -3333,7 +3362,7 @@ const firebaseConfig = {
       estadoLig("Este app não liberou o microfone.");$("ligLink").hidden=false;semMic()}return}
     if(lig!==l){l.mic.getTracks().forEach(t=>t.stop());return}
     try{
-      estadoLig("Conectando…");clearTimeout(l.limite);l.chegando=false;$("ligMudo").hidden=$("ligTela").hidden=$("ligAdd").hidden=false;$("ligDesTxt").textContent="Desligar";if(l.mini)miniMostrar();
+      estadoLig("Conectando…");clearTimeout(l.limite);l.chegando=false;$("ligMudo").hidden=$("ligTela").hidden=$("ligAdd").hidden=$("ligAlto").hidden=$("ligMenuBtn").hidden=false;$("ligDesTxt").textContent="Desligar";if(l.mini)miniMostrar();
       const pc=conexao(l);await pc.setRemoteDescription(l.offer);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
       await l.ref.update({answer:{type:answer.type,sdp:answer.sdp}});presenca(l);
       l.ref.off("value",l.fn);acompanhar(l);
@@ -3360,6 +3389,47 @@ const firebaseConfig = {
           $("dLigAdd").close();if(lig===l)await l.ref.update({sala});toast("Convite enviado para "+c.nome)}catch(x){b.disabled=false;falhaPost(x)}};return b}));
     $("dLigAdd").showModal()};
 
+  /* ---- alto-falante: aumenta o volume da ligação acima do normal ---- */
+  function audioCtx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();ac.onstatechange=()=>{if(ac.state==="suspended"&&window.jqMus&&window.jqMus._src)ac.resume().catch(()=>{})}}
+    if(ac.state==="suspended")ac.resume().catch(()=>{});return ac}
+  function altoRotas(){const c=altoOn?audioCtx():null;
+    if(c&&!gAlto){gAlto=c.createGain();gAlto.gain.value=3;const k=c.createDynamicsCompressor();gAlto.connect(k);k.connect(c.destination)}
+    [$("ligAudio"),$("ligMusAudio")].forEach(a=>{const st=a.srcObject;
+      if(c&&st){a.muted=true;try{if(a._rs&&a._rst!==st){a._rs.disconnect();a._rs=null}if(!a._rs){a._rs=c.createMediaStreamSource(st);a._rst=st}a._rs.connect(gAlto)}catch(e){a.muted=false}}
+      else{a.muted=false;if(a._rs)try{a._rs.disconnect()}catch(e){}}})}
+  $("ligAlto").onclick=()=>{if(!lig||lig.chegando)return;if(!audioCtx()){toast("Este navegador não permite aumentar o volume.");return}
+    altoOn=!altoOn;$("ligAlto").setAttribute("aria-pressed",String(altoOn));altoRotas();toast(altoOn?"Alto-falante ligado: volume mais alto":"Volume normal")};
+  /* ---- menu das três barras ---- */
+  $("ligMenuBtn").onclick=e=>{e.stopPropagation();const m=$("ligMenu");m.hidden=!m.hidden;$("ligMenuBtn").setAttribute("aria-expanded",String(!m.hidden))};
+  $("ligMenu").addEventListener("click",()=>{$("ligMenu").hidden=true;$("ligMenuBtn").setAttribute("aria-expanded","false")});
+  $("dLig").addEventListener("click",e=>{if(!e.target.closest("#ligMenu,#ligMenuBtn")){$("ligMenu").hidden=true;$("ligMenuBtn").setAttribute("aria-expanded","false")}});
+  /* ---- música na ligação: o áudio do player vai pela mesma conexão ---- */
+  function destMus(){const c=audioCtx(),M=window.jqMus;if(!c||!M)return null;
+    if(!M._src){try{M._src=c.createMediaElementSource(M.au);M._src.connect(c.destination);M._dst=c.createMediaStreamDestination();M._src.connect(M._dst);
+      M.au.addEventListener("play",()=>{const l=lig;if(l&&l.musOn&&l.ref)l.ref.child("musica").update({t:M.titulo()}).catch(()=>{})})}catch(e){M._src=null;return null}}
+    return M._dst}
+  function musChip(l,m){const c=$("ligMusChip");
+    if(!m||!m.u){c.hidden=true;$("ligMusBtn").removeAttribute("aria-pressed");return}
+    const meu=m.u===eu.uid;$("ligMusTxt").textContent=(meu?"Você compartilha: ":l.c.nome+" compartilha: ")+(m.t||"música");c.hidden=false;$("ligMusBtn").setAttribute("aria-pressed",String(meu))}
+  function pararMus(l){if(!l)return;try{if(l.sMus)l.sMus.replaceTrack(null)}catch(e){}l.musOn=false;if(l.ref)l.ref.child("musica").set(null).catch(()=>{})}
+  async function iniciarMus(l,i){const M=window.jqMus;
+    if(!l||l!==lig||l.chegando||!l.pc||!l.t0){toast("Espere a ligação conectar.");return false}
+    if(l.remMus){toast("A outra pessoa já está compartilhando música.");return false}
+    const d=destMus();if(!d){toast("Este navegador não permite compartilhar música na ligação.");return false}
+    if(i!=null&&(i!==M.atual()||M.au.paused)){if(i!==M.atual())M.tocar(i);else M.au.play().catch(()=>{})}
+    const tr=d.stream.getAudioTracks()[0];
+    try{if(l.sMus)await l.sMus.replaceTrack(tr);else l.sMus=l.pc.addTrack(tr,d.stream)}catch(e){toast("Não deu para compartilhar a música.");return false}
+    l.musOn=true;l.ref.child("musica").set({u:eu.uid,t:M.titulo()}).catch(()=>{});return true}
+  function pintaLM(){const l=lig,M=window.jqMus;if(!M||!l)return;const L=M.lista(),on=!!l.musOn;
+    $("lmEstado").textContent=on?"Compartilhando: "+M.titulo():(L.length?"Escolha uma música. A outra pessoa escuta junto com você.":"");
+    const ctl=[];if(on){const p=el("button",M.au.paused?"▶ Continuar":"⏸ Pausar","sec");p.type="button";p.onclick=()=>{if(M.au.paused)M.au.play().catch(()=>{});else M.au.pause();setTimeout(pintaLM,120)};
+      const x=el("button","⏹ Parar de compartilhar","sec");x.type="button";x.onclick=()=>{pararMus(l);pintaLM()};ctl.push(p,x)}
+    $("lmCtl").replaceChildren(...ctl);
+    $("lmLista").replaceChildren(...(L.length?L.map(it=>{const b=el("button","","linha-btn"),c=el("span","","lm-cap");M.capa(c,it.m);b.type="button";
+      b.append(c,el("span",it.t),el("span",on&&it.i===M.atual()?"♪":"▶"));
+      b.onclick=async()=>{b.disabled=true;if(await iniciarMus(l,it.i)){$("dLigMu").close();toast("Compartilhando: "+it.t)}else b.disabled=false};return b}):[el("p","Você ainda não tem músicas. Adicione na área Músicas.","muted")]))}
+  $("ligMusBtn").onclick=()=>{const l=lig;if(!l||l.chegando)return;if(!window.jqMus){toast("Player de músicas indisponível.");return}pintaLM();$("dLigMu").showModal()};
+  $("ligMusChip").onclick=()=>$("ligMusBtn").click();
   $("ligLink").onclick=()=>copiarLink(location.origin+location.pathname);
   function copiarLink(t){
     const ok=()=>toast("Link copiado. Cole no Chrome."),nao=()=>estadoLig("Abra no Chrome: "+t);
