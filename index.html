@@ -3400,7 +3400,7 @@ const firebaseConfig = {
   /* compartilhar tela (1:1) */
   function pararTela(l){if(!l.tela)return;l.tela.getTracks().forEach(t=>t.stop());l.tela=null;
     try{if(l.sender)l.pc.removeTrack(l.sender)}catch(e){}l.sender=null;if(lig===l)l.ref.child("tela").set(null).catch(()=>{});$("ligTela").setAttribute("aria-pressed","false")}
-  $("ligTela").onclick=async()=>{const l=lig;if(!l||l.chegando)return;if(!l.pc||!l.t0){toast("Espere a ligação conectar.");return}
+  $("ligTela").onclick=async()=>{if(gc&&!lig){telaGCtoggle();return}const l=lig;if(!l||l.chegando)return;if(!l.pc||!l.t0){toast("Espere a ligação conectar.");return}
     if(l.tela){pararTela(l);return}
     if(l.remTela){toast("A outra pessoa já está compartilhando a tela.");return}
     if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast("Este navegador não permite compartilhar a tela (no celular o Chrome não oferece). No computador funciona.");return}
@@ -3430,7 +3430,7 @@ const firebaseConfig = {
     if(ac.state==="suspended")ac.resume().catch(()=>{});return ac}
   function altoRotas(){const c=altoOn?audioCtx():null;
     if(c&&!gAlto){gAlto=c.createGain();gAlto.gain.value=3;const k=c.createDynamicsCompressor();gAlto.connect(k);k.connect(c.destination)}
-    [$("ligAudio"),$("ligMusAudio"),...(gc?Object.values(gc.pares).map(p=>p.audio):[])].forEach(a=>{const st=a.srcObject;
+    [$("ligAudio"),$("ligMusAudio"),...(gc?Object.values(gc.pares).flatMap(p=>[p.audio,p.mA].filter(Boolean)):[])].forEach(a=>{const st=a.srcObject;
       if(c&&st){a.muted=true;try{if(a._rs&&a._rst!==st){a._rs.disconnect();a._rs=null}if(!a._rs){a._rs=c.createMediaStreamSource(st);a._rst=st}a._rs.connect(gAlto)}catch(e){a.muted=false}}
       else{a.muted=false;if(a._rs)try{a._rs.disconnect()}catch(e){}}})}
   $("ligAlto").onclick=()=>{if(!gc&&(!lig||lig.chegando))return;if(!audioCtx()){toast("Este navegador não permite aumentar o volume.");return}
@@ -3442,14 +3442,14 @@ const firebaseConfig = {
   /* ---- música na ligação: o áudio do player vai pela mesma conexão ---- */
   function destMus(){const c=audioCtx(),M=window.jqMus;if(!c||!M)return null;
     if(!M._src){try{M._src=c.createMediaElementSource(M.au);M._src.connect(c.destination);M._dst=c.createMediaStreamDestination();M._src.connect(M._dst);
-      M.au.addEventListener("play",()=>{const l=lig;if(l&&l.musOn&&l.ref)l.ref.child("musica").update({t:M.titulo()}).catch(()=>{})})}catch(e){M._src=null;return null}}
+      M.au.addEventListener("play",()=>{const l=lig;if(l&&l.musOn&&l.ref)l.ref.child("musica").update({t:M.titulo()}).catch(()=>{});else if(!l&&gc&&gc.musOn&&gc.meu)gc.meu.update({mu:M.titulo()}).catch(()=>{})})}catch(e){M._src=null;return null}}
     return M._dst}
   function musChip(l,m){const c=$("ligMusChip");
     if(!m||!m.u){c.hidden=true;$("ligMusBtn").removeAttribute("aria-pressed");return}
     const meu=m.u===eu.uid;$("ligMusTxt").textContent=(meu?"Você compartilha: ":l.c.nome+" compartilha: ")+(m.t||"música");c.hidden=false;$("ligMusBtn").setAttribute("aria-pressed",String(meu))}
   function ligaMT(l){try{const ms=(l.micS||[])[0];l.mT=l.pc.getTransceivers().find(t=>t.receiver.track&&t.receiver.track.kind==="audio"&&t.sender!==ms&&t.mid!==null)||null;if(l.mT)l.mT.direction="sendrecv"}catch(e){l.mT=null}}
-  function pararMus(l){if(!l)return;try{const sn=l.mT?l.mT.sender:l.sMus;if(sn)sn.replaceTrack(null)}catch(e){}l.musOn=false;if(l.ref)l.ref.child("musica").set(null).catch(()=>{})}
-  async function iniciarMus(l,i){const M=window.jqMus;
+  function pararMus(l){if(!l)return;if(l===gc&&!lig){pararMusGC(l);return}try{const sn=l.mT?l.mT.sender:l.sMus;if(sn)sn.replaceTrack(null)}catch(e){}l.musOn=false;if(l.ref)l.ref.child("musica").set(null).catch(()=>{})}
+  async function iniciarMus(l,i){const M=window.jqMus;if(l&&l===gc&&!lig)return iniciarMusGC(l,i);
     if(!l||l!==lig||l.chegando||!l.pc||!l.t0){toast("Espere a ligação conectar.");return false}
     if(l.remMus){toast("A outra pessoa já está compartilhando música.");return false}
     const d=destMus();if(!d){toast("Este navegador não permite compartilhar música na ligação.");return false}
@@ -3457,7 +3457,7 @@ const firebaseConfig = {
     const tr=d.stream.getAudioTracks()[0];
     try{const sn=l.mT?l.mT.sender:l.sMus;if(sn)await sn.replaceTrack(tr);else l.sMus=l.pc.addTrack(tr,d.stream)}catch(e){toast("Não deu para compartilhar a música.");return false}
     l.musOn=true;l.ref.child("musica").set({u:eu.uid,t:M.titulo()}).catch(()=>{});return true}
-  function pintaLM(){const l=lig,M=window.jqMus;if(!M||!l)return;const L=M.lista(),on=!!l.musOn;
+  function pintaLM(){const l=lig||gc,M=window.jqMus;if(!M||!l)return;const L=M.lista(),on=!!l.musOn;
     $("lmEstado").textContent=on?"Compartilhando: "+M.titulo():(L.length?"Escolha uma música. A outra pessoa escuta junto com você.":"");
     const ctl=[];if(on){const p=el("button",M.au.paused?"▶ Continuar":"⏸ Pausar","sec");p.type="button";p.onclick=()=>{if(M.au.paused)M.au.play().catch(()=>{});else M.au.pause();setTimeout(pintaLM,120)};
       const x=el("button","⏹ Parar de compartilhar","sec");x.type="button";x.onclick=()=>{pararMus(l);pintaLM()};ctl.push(p,x)}
@@ -3465,7 +3465,7 @@ const firebaseConfig = {
     $("lmLista").replaceChildren(...(L.length?L.map(it=>{const b=el("button","","linha-btn"),c=el("span","","lm-cap");M.capa(c,it.m);b.type="button";
       b.append(c,el("span",it.t),el("span",on&&it.i===M.atual()?"♪":"▶"));
       b.onclick=async()=>{b.disabled=true;if(await iniciarMus(l,it.i)){$("dLigMu").close();toast("Compartilhando: "+it.t)}else b.disabled=false};return b}):[el("p","Você ainda não tem músicas. Adicione na área Músicas.","muted")]))}
-  $("ligMusBtn").onclick=()=>{const l=lig;if(!l||l.chegando)return;if(!window.jqMus){toast("Player de músicas indisponível.");return}pintaLM();$("dLigMu").showModal()};
+  $("ligMusBtn").onclick=()=>{const l=lig||gc;if(!l||l.chegando)return;if(!window.jqMus){toast("Player de músicas indisponível.");return}pintaLM();$("dLigMu").showModal()};
   $("ligMusChip").onclick=()=>$("ligMusBtn").click();
   $("ligLink").onclick=()=>copiarLink(location.origin+location.pathname);
   function copiarLink(t){
@@ -3957,10 +3957,39 @@ const firebaseConfig = {
         toast(x[1].nome+" iniciou uma chamada em "+g.nome);bip();
         if(document.visibilityState!=="visible"&&s.notifSis==="1")sistema({titulo:g.nome,corpo:"📞 "+x[1].nome+" iniciou uma chamada",tag:"gc"+gid})}},()=>{});
     return()=>{r.off("value",f);delete gcAtivas[gid]}}
+  function gcVideo(c){const u=c.remTv,pp=u&&u!==eu.uid&&c.pares[u],trk=pp&&pp.vtrack||null,key=trk?trk.id:"";
+    if(c.vKey===key)return;c.vKey=key;const v=$("ligVideo");
+    if(trk){v.srcObject=new MediaStream([trk]);v.hidden=false;$("dLig").classList.add("com-tela");v.play().catch(()=>{})}
+    else{v.hidden=true;v.srcObject=null;$("dLig").classList.remove("com-tela")}}
+  function gcMidia(c,v){
+    const tv=Object.entries(v).find(([u,x])=>x&&x.tv);c.remTv=tv?tv[0]:null;gcVideo(c);
+    const mu=Object.entries(v).find(([u,x])=>x&&x.mu);c.remMu=mu?mu[0]:null;
+    if(mu)musChip({c:{nome:mu[1].nome}},{u:mu[0],t:mu[1].mu});else musChip(c.m,null)}
+  async function telaGCtoggle(){const c=gc;if(!c)return;
+    if(c.tela){pararTelaGC(c);return}
+    if(c.remTv&&c.remTv!==eu.uid){toast("Outra pessoa já está compartilhando a tela.");return}
+    if(!Object.values(c.pares).some(p=>p.ok)){toast("Espere a chamada conectar.");return}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast("Este navegador não permite compartilhar a tela (no celular o Chrome não oferece). No computador funciona.");return}
+    try{const st=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:15},audio:false});if(gc!==c){st.getTracks().forEach(t=>t.stop());return}
+      c.tela=st;const tr=st.getVideoTracks()[0];tr.onended=()=>pararTelaGC(c);
+      Object.values(c.pares).forEach(p=>{p.sTv=p.pc.addTrack(tr,st)});
+      c.meu.update({tv:true}).catch(()=>{});$("ligTela").setAttribute("aria-pressed","true")}catch(e){}}
+  function pararTelaGC(c){if(!c.tela)return;c.tela.getTracks().forEach(t=>t.stop());c.tela=null;
+    Object.values(c.pares).forEach(p=>{try{if(p.sTv)p.pc.removeTrack(p.sTv)}catch(e){}p.sTv=null});
+    if(c.meu)c.meu.update({tv:null}).catch(()=>{});$("ligTela").setAttribute("aria-pressed","false")}
+  async function iniciarMusGC(c,i){const M=window.jqMus;
+    if(c.remMu&&c.remMu!==eu.uid){toast("Outra pessoa já está compartilhando música.");return false}
+    if(!Object.values(c.pares).some(p=>p.ok)){toast("Espere a chamada conectar.");return false}
+    const d=destMus();if(!d){toast("Este navegador não permite compartilhar música na ligação.");return false}
+    if(i!=null&&(i!==M.atual()||M.au.paused)){if(i!==M.atual())M.tocar(i);else M.au.play().catch(()=>{})}
+    const tr=d.stream.getAudioTracks()[0];c.mTr=tr;c.mStr=d.stream;
+    try{for(const p of Object.values(c.pares)){if(p.sMus)await p.sMus.replaceTrack(tr);else p.sMus=p.pc.addTrack(tr,d.stream)}}catch(e){toast("Não deu para compartilhar a música.");return false}
+    c.musOn=true;if(c.meu)c.meu.update({mu:M.titulo()}).catch(()=>{});return true}
+  function pararMusGC(c){Object.values(c.pares).forEach(p=>{try{if(p.sMus)p.sMus.replaceTrack(null)}catch(e){}});c.musOn=false;if(c.meu)c.meu.update({mu:null}).catch(()=>{})}
   function telaGC(c){const d=$("dLig");d.classList.add("gc");d.classList.remove("on-call","com-tela");
     root.style.setProperty("--lh",matiz(c.g.nome));document.querySelector("#dLig .lig-tipo").textContent="Chamada em grupo";
     $("ligNome").textContent=c.g.nome;$("ligGrade").hidden=false;$("ligLink").hidden=true;
-    $("ligAtender").hidden=true;$("ligMudo").hidden=$("ligAlto").hidden=$("ligAdd").hidden=false;$("ligMenuBtn").hidden=true;$("ligMenu").hidden=true;$("ligMusChip").hidden=true;
+    $("ligAtender").hidden=true;$("ligMudo").hidden=$("ligAlto").hidden=$("ligAdd").hidden=$("ligMenuBtn").hidden=$("ligTela").hidden=false;$("ligTela").setAttribute("aria-pressed","false");$("ligMenu").hidden=true;$("ligMusChip").hidden=true;
     $("ligDesTxt").textContent="Sair";$("ligAlto").setAttribute("aria-pressed",String(altoOn));
     mudoUI(false);estadoLig("Entrando…");miniEsconder();if(!d.open)d.showModal();pintaGente()}
   function pintaGente(){const c=gc;if(!c)return;
@@ -3972,16 +4001,22 @@ const firebaseConfig = {
     $("dLig").classList.toggle("on-call",on);$("ligMini").classList.toggle("conectada",on);
     if(on&&!c.relogio)c.relogio=setInterval(()=>{if(gc===c)estadoLig((Object.keys(c.pares).length+1)+" na chamada · "+fmt((Date.now()-c.t0)/1000))},500);
     if(!on)estadoLig(n?"Conectando…":"Aguardando o grupo…")}
-  function fechaPar(c,u){const p=c.pares[u];if(!p)return;delete c.pares[u];p.pc.close();p.audio.remove()}
+  function fechaPar(c,u){const p=c.pares[u];if(!p)return;delete c.pares[u];p.pc.close();p.audio.remove();if(p.mA)p.mA.remove();gcVideo(c)}
   const sinal=(c,u,p,tipo,d)=>gcRef(c.g.gid,"sig/"+u).push({de:eu.uid,s:c.s,para:p.s,tipo,d:JSON.stringify(d)}).catch(()=>{});
   function parGC(c,u,sessao,nome){
     if(c.pares[u]){if(c.pares[u].s===sessao)return c.pares[u];fechaPar(c,u)}
-    const pc=new RTCPeerConnection(ICE),audio=document.createElement("audio"),p=c.pares[u]={pc,audio,s:sessao,nome:nome||"Pessoa",fila:[]};
+    const pc=new RTCPeerConnection(ICE),audio=document.createElement("audio"),p=c.pares[u]={pc,audio,s:sessao,nome:nome||"Pessoa",fila:[],nAud:0};
     audio.autoplay=true;document.body.append(audio);
     c.mic.getTracks().forEach(t=>pc.addTrack(t,c.mic));
-    pc.ontrack=e=>{audio.srcObject=e.streams[0];audio.play().catch(()=>{});altoRotas()};
+    if(c.musOn&&c.mTr)p.sMus=pc.addTrack(c.mTr,c.mStr);
+    if(c.tela)p.sTv=pc.addTrack(c.tela.getVideoTracks()[0],c.tela);
+    pc.ontrack=e=>{
+      if(e.track.kind==="video"){p.vtrack=e.track;e.track.onended=()=>{if(p.vtrack===e.track)p.vtrack=null;gcVideo(c)};gcVideo(c);return}
+      if(p.nAud++>0){if(!p.mA){p.mA=document.createElement("audio");p.mA.autoplay=true;document.body.append(p.mA)}p.mA.srcObject=new MediaStream([e.track]);p.mA.play().catch(()=>{});altoRotas();return}
+      audio.srcObject=e.streams[0];audio.play().catch(()=>{});altoRotas()};
+    pc.onnegotiationneeded=()=>{if(p.ok&&gc===c&&c.pares[u]===p)oferecer(c,u,p)};
     pc.onicecandidate=e=>{if(e.candidate&&gc===c)sinal(c,u,p,"ice",e.candidate.toJSON())};
-    pc.onconnectionstatechange=()=>{if(gc!==c||c.pares[u]!==p)return;if(pc.connectionState==="failed")toast("Não deu para conectar com "+p.nome+" nesta rede.");pintaGente()};
+    pc.onconnectionstatechange=()=>{if(gc!==c||c.pares[u]!==p)return;if(pc.connectionState==="connected")p.ok=true;if(pc.connectionState==="failed")toast("Não deu para conectar com "+p.nome+" nesta rede.");pintaGente()};
     return p}
   async function oferecer(c,u,p){try{await p.pc.setLocalDescription(await p.pc.createOffer());sinal(c,u,p,"offer",p.pc.localDescription)}catch(e){}}
   async function recebeSinal(c,m){
@@ -4018,7 +4053,7 @@ const firebaseConfig = {
           const p=parGC(c,u,x.s,x.nome);
           /* quem entrou depois faz a oferta */
           if(eumesmo.em>x.em||(eumesmo.em===x.em&&eu.uid>u))oferecer(c,u,p)});
-        pintaGente()},()=>{sairGC()});
+        gcMidia(c,v);pintaGente()},()=>{sairGC()});
       c.offs.push(()=>rp.off("value",fp));
       if(!Object.keys(atual).length)db.ref("gmsg/"+g.gid).push({uid:eu.uid,nome:meuNome,em:agora,tipo:"txt",t:"📞 Iniciei uma chamada em grupo"}).catch(()=>{});
     }catch(e){falhaPost(e);if(gc===c)sairGC()}}
@@ -4027,6 +4062,7 @@ const firebaseConfig = {
     c.offs.forEach(f=>f());Object.keys(c.pares).forEach(u=>fechaPar(c,u));
     if(c.mic)c.mic.getTracks().forEach(t=>t.stop());
     if(c.meu){c.meu.onDisconnect().cancel();c.meu.remove().catch(()=>{});gcRef(c.g.gid,"sig/"+eu.uid).remove().catch(()=>{})}
+    if(c.tela)c.tela.getTracks().forEach(t=>t.stop());$("ligVideo").hidden=true;$("ligVideo").srcObject=null;$("dLig").classList.remove("com-tela");$("ligMusChip").hidden=true;
     if(c.relogio)clearInterval(c.relogio);altoOn=false;$("ligAlto").setAttribute("aria-pressed","false");altoRotas();
     $("dLig").classList.remove("gc","on-call");$("ligGrade").hidden=true;miniEsconder();$("ligMini").classList.remove("conectada");$("dLig").close();
     pintaGC()}
