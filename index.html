@@ -3252,7 +3252,7 @@ const firebaseConfig = {
     const a=e.target.closest(".av[data-uid],.quem[data-uid]");if(a){e.stopPropagation();abrirPessoa(a.dataset.uid,a.dataset.n)}},true));
 
   /* ---------- ligação de voz (WebRTC; o Firebase só combina a conexão) ---------- */
-  let lig=null,gc=null,desvio=0,ac=null,altoOn=false,gAlto=null,fala={},falaT=0;const jaTocou=new Set();
+  let lig=null,gc=null,desvio=0,ac=null,altoOn=false,gAlto=null,fala={},falaT=0,oculto=document.visibilityState==="hidden";const jaTocou=new Set();
   try{db.ref(".info/serverTimeOffset").on("value",s=>{desvio=s.val()||0})}catch(e){}
   const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};
   const estadoLig=t=>{$("ligEstado").textContent=t;$("ligMiniEstado").textContent=t};
@@ -3442,7 +3442,7 @@ const firebaseConfig = {
 
   /* ---- alto-falante: aumenta o volume da ligação acima do normal ---- */
   /* indicador de quem está falando (mede o volume de cada áudio) */
-  function falaReg(key,stream,alvo){falaDel(key);const c=audioCtx();if(!c||!stream||!stream.getAudioTracks().length)return;
+  function falaReg(key,stream,alvo){falaDel(key);if(oculto)return;const c=audioCtx();if(!c||!stream||!stream.getAudioTracks().length)return;
     try{const src=c.createMediaStreamSource(stream),an=c.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.3;src.connect(an);
       fala[key]={src,an,buf:new Uint8Array(an.fftSize),alvo,hold:0}}catch(e){return}
     if(!falaT)falaT=setInterval(falaLoop,110)}
@@ -3452,14 +3452,21 @@ const firebaseConfig = {
   function falaLoop(){const t=Date.now();for(const k in fala){const f=fala[k];f.an.getByteTimeDomainData(f.buf);let m=0;
       for(let i=0;i<f.buf.length;i++){const v=Math.abs(f.buf[i]-128);if(v>m)m=v}
       if(m>11)f.hold=t+280;const e=typeof f.alvo==="function"?f.alvo():f.alvo;if(e)e.classList.toggle("falando",t<f.hold)}}
+  /* com a página em segundo plano nada de Web Audio: o áudio da ligação volta ao caminho simples e continua tocando */
+  function falaTudo(){if(oculto)return;
+    if(lig&&!lig.chegando){if(lig.mic)falaReg("eu",lig.mic,$("ligMudo"));const st=$("ligAudio").srcObject;if(st)falaReg("r",st,$("ligAv"))}
+    else if(gc){if(gc.mic)falaReg("eu",gc.mic,()=>tileGC(eu.uid));Object.entries(gc.pares).forEach(([u,p])=>{if(p.audio.srcObject)falaReg("p"+u,p.audio.srcObject,()=>tileGC(u))})}}
+  document.addEventListener("visibilitychange",()=>{oculto=document.visibilityState==="hidden";
+    if(oculto){Object.keys(fala).forEach(falaDel);altoRotas();if(ac&&!(window.jqMus&&window.jqMus._src)){try{ac.close()}catch(e){}ac=null;gAlto=null}}
+    else{altoRotas();falaTudo()}});
   const tileGC=u=>document.querySelector('#ligGrade .gt[data-u="'+u+'"]');
   function audioCtx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();ac.onstatechange=()=>{if(ac.state==="suspended"&&window.jqMus&&window.jqMus._src)ac.resume().catch(()=>{})}}
     if(ac.state==="suspended")ac.resume().catch(()=>{});return ac}
-  function altoRotas(){const c=altoOn?audioCtx():null;
+  function altoRotas(){const c=(altoOn&&!oculto)?audioCtx():null;
     if(c&&!gAlto){gAlto=c.createGain();gAlto.gain.value=3;const k=c.createDynamicsCompressor();gAlto.connect(k);k.connect(c.destination)}
     [$("ligAudio"),$("ligMusAudio"),...(gc?Object.values(gc.pares).flatMap(p=>[p.audio,p.mA].filter(Boolean)):[])].forEach(a=>{const st=a.srcObject;
       if(c&&st){a.muted=true;try{if(a._rs&&a._rst!==st){a._rs.disconnect();a._rs=null}if(!a._rs){a._rs=c.createMediaStreamSource(st);a._rst=st}a._rs.connect(gAlto)}catch(e){a.muted=false}}
-      else{a.muted=false;if(a._rs)try{a._rs.disconnect()}catch(e){}}})}
+      else{a.muted=false;if(a._rs){try{a._rs.disconnect()}catch(e){}a._rs=null}}})}
   $("ligAlto").onclick=()=>{if(!gc&&(!lig||lig.chegando))return;if(!audioCtx()){toast("Este navegador não permite aumentar o volume.");return}
     altoOn=!altoOn;$("ligAlto").setAttribute("aria-pressed",String(altoOn));altoRotas();toast(altoOn?"Alto-falante ligado: volume mais alto":"Volume normal")};
   /* ---- menu das três barras ---- */
@@ -4342,7 +4349,7 @@ const firebaseConfig = {
 (()=>{const ptr=document.getElementById("ptr"),LIM=90;let y0=null,dy=0,alvo=null;
   const rolavel=el=>{for(;el&&el!==document.body;el=el.parentElement){const o=getComputedStyle(el).overflowY;if((o==="auto"||o==="scroll")&&el.scrollHeight>el.clientHeight)return el}return null};
   const pos=()=>{const d=Math.min(dy,140);ptr.style.opacity=Math.min(1,d/60);ptr.style.transform="translateY("+(d*.6-20)+"px)";ptr.style.rotate=(d*3)+"deg";ptr.classList.toggle("pronto",dy>=LIM)};
-  document.addEventListener("touchstart",e=>{if(e.touches.length!==1||document.querySelector("dialog[open]")){y0=null;return}
+  document.addEventListener("touchstart",e=>{if(e.touches.length!==1||document.querySelector("dialog[open]")||document.querySelector("#ligMini.on,#gcPainel.on")||(e.target.closest&&e.target.closest("#ligMini"))){y0=null;return}
     alvo=rolavel(e.target);y0=(!alvo||alvo.scrollTop<=0)?e.touches[0].clientY:null;dy=0},{passive:true});
   document.addEventListener("touchmove",e=>{if(y0===null)return;if(alvo&&alvo.scrollTop>0){y0=null;return}
     dy=e.touches[0].clientY-y0;if(dy<=0){dy=0}pos()},{passive:true});
