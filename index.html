@@ -3177,7 +3177,7 @@ const firebaseConfig = {
       const f=q.on("value",snap=>{const todas=[];snap.forEach(d=>{if(d.val().uid)todas.push({...d.val(),k:d.key})});
         const m=todas[todas.length-1]||null;
         const vendo=aberto&&aberto.id===c.id&&chatVisivel()&&document.visibilityState==="visible";
-        todas.forEach(x=>{if(x.tipo==="call")tocar(c,x)});
+        todas.forEach(x=>{if(x.tipo==="call")tocar(c,x);else if(x.tipo==="sala")tocarSala(c,x)});
         if(m){const em=tempo(m),ant=base[c.id];base[c.id]=Math.max(ant||0,em);
           if(ant!==undefined&&m.uid!==eu.uid&&em>ant&&!vendo&&m.tipo!=="call")
             if(!(s.mudas||{})[c.id])notificar({titulo:c.nome,corpo:corpoDe(m),uid:m.uid,nome:c.nome,id:c.id,tag:"p"+c.id});
@@ -3309,7 +3309,7 @@ const firebaseConfig = {
     clearTimeout(l.limite);clearTimeout(l.offT);clearInterval(l.relogio);clearInterval(l.toque);svGrava("jq_lig",null);
     if(l.fn)l.ref.off("value",l.fn);if(l.negFn)l.negIn.off("child_added",l.negFn);if(l.tela)l.tela.getTracks().forEach(t=>t.stop());$("ligVideo").hidden=true;$("ligVideo").srcObject=null;$("dLig").classList.remove("on-call","com-tela");
     if(l.pc)l.pc.close();if(l.mic)l.mic.getTracks().forEach(t=>t.stop());$("ligAudio").srcObject=null;$("ligMusAudio").srcObject=null;$("ligMusChip").hidden=true;$("ligMenu").hidden=true;altoOn=false;altoRotas();
-    if(avisar&&l.ref){const dur=l.t0?Math.round((Date.now()-l.t0)/1000):0;
+    if(avisar&&l.ref&&!l.sala){const dur=l.t0?Math.round((Date.now()-l.t0)/1000):0;
       l.ref.update({fim:true,dur,offer:null,answer:null,ice:null,rj:null}).catch(()=>{})}
     if(l.ref)try{l.ref.child("off/"+eu.uid).onDisconnect().cancel()}catch(e){}
     $("dLig").close();miniEsconder()}
@@ -3374,7 +3374,17 @@ const firebaseConfig = {
     telaLig(l);estadoLig("Ligação de voz recebida");acompanhar(l);bip();l.toque=setInterval(bip,2000);
     l.limite=setTimeout(()=>{if(lig===l)encerrar(false)},resta);
     if(document.visibilityState!=="visible"&&s.notifSis==="1")sistema({titulo:c.nome,corpo:"📞 Está ligando para você",id:c.id,tag:"lig"+c.id})}
-  $("ligAtender").onclick=async()=>{if(lig&&lig.precisaToque){voltar(lig);return}
+  /* convite para chamada em grupo: toca como uma ligação normal, dá para atender ou recusar */
+  function tocarSala(c,m){
+    if(m.uid===eu.uid||!m.sala||jaTocou.has(m.k)||lig||gc||(s.bloq||[]).includes(m.uid))return;
+    const resta=TOQUE-(Date.now()+desvio-tempo(m));if(resta<=0)return;
+    jaTocou.add(m.k);
+    const l=lig={c,chegando:true,recebida:true,sala:m.sala,ref:db.ref("privados/"+c.id+"/"+m.k)};
+    telaLig(l);document.querySelector("#dLig .lig-tipo").textContent="Chamada em grupo";estadoLig("Convite para chamada em grupo");bip();l.toque=setInterval(bip,2000);
+    l.limite=setTimeout(()=>{if(lig===l)encerrar(false)},resta);
+    if(document.visibilityState!=="visible"&&s.notifSis==="1")sistema({titulo:c.nome,corpo:"📞 Está convidando você para uma chamada",id:c.id,tag:"lig"+c.id})}
+  function aceitaSala(l){const g={gid:l.sala,nome:"Chamada com "+l.c.nome},mi=l.mini;encerrar(false);entrarGC(g,false,mi)}
+  $("ligAtender").onclick=async()=>{if(lig&&lig.sala){aceitaSala(lig);return}if(lig&&lig.precisaToque){voltar(lig);return}
     const l=lig;if(!l||!l.chegando||l.mic||l.atendendo)return;l.atendendo=true;clearInterval(l.toque);estadoLig("Aguardando o microfone…");$("ligAtender").hidden=true;$("ligLink").hidden=true;
     try{l.mic=await microfone()}catch(e){if(lig===l){l.atendendo=false;$("ligAtender").hidden=false;if(l.mini)expandir();
       estadoLig("Este app não liberou o microfone.");$("ligLink").hidden=false;semMic()}return}
