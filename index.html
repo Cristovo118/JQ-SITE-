@@ -1346,6 +1346,21 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
 .redonda.verde svg,.redonda.vermelha svg{fill:currentColor;stroke-width:1.3}
 .redonda[hidden]{display:none}
 #ligGrade[hidden]{display:none}
+.eq{display:inline-flex;align-items:flex-end;justify-content:center;gap:3px;height:20px}
+.eq b{width:4px;height:4px;border-radius:2px;background:#4ade80}
+#ligEq{margin:-2px 0 6px;opacity:0;transition:opacity .15s}
+#ligAv.falando ~ #ligEq{opacity:1}
+#ligAv.falando ~ #ligEq b,.gt.falando .eq b{animation:eqb .7s ease-in-out infinite}
+.eq b:nth-child(2){animation-delay:.12s!important}.eq b:nth-child(3){animation-delay:.24s!important}.eq b:nth-child(4){animation-delay:.36s!important}
+@keyframes eqb{0%,100%{height:4px}50%{height:19px}}
+#ligAv.falando .av{box-shadow:0 0 0 6px rgba(74,222,128,.6),0 0 0 18px rgba(74,222,128,.22),0 20px 50px rgba(0,0,0,.55)!important;transition:box-shadow .15s}
+#dLig.gc #ligEq{display:none}
+#ligGrade .gt{position:relative;transition:box-shadow .15s,background .15s,border-color .15s}
+#ligGrade .gt .eq{visibility:hidden;height:20px}
+#ligGrade .gt.falando{border-color:#4ade80;background:rgba(34,197,94,.16);box-shadow:0 0 0 3px rgba(74,222,128,.35),0 0 30px rgba(74,222,128,.45)}
+#ligGrade .gt.falando .eq{visibility:visible}
+#ligGrade .gt.falando .av{box-shadow:0 0 0 6px rgba(74,222,128,.55),0 0 0 14px rgba(74,222,128,.2)}
+#ligMudo.falando:not([aria-pressed="true"]){box-shadow:0 0 0 4px rgba(74,222,128,.6)}
 #dLig.gc .lig-av{display:none}
 #dLig.gc .lig-meio{justify-content:flex-start;gap:4px}
 #dLig.gc #ligGrade{order:3;flex:1;min-height:0;width:100%;display:grid;gap:10px;margin-top:8px}
@@ -1873,7 +1888,7 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
         <button type="button" id="ligMusBtn" class="lig-item" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Músicas</span></button>
         <button type="button" id="ligTela" class="lig-item" role="menuitem" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg><span>Tela</span></button>
       </div></div>
-    <div class="lig-meio"><div id="ligGrade" hidden></div><span id="ligAv" class="lig-av"></span><h2 id="ligNome"></h2><p id="ligEstado" role="status"></p><button type="button" id="ligMusChip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span id="ligMusTxt"></span></button></div>
+    <div class="lig-meio"><div id="ligGrade" hidden></div><span id="ligAv" class="lig-av"></span><h2 id="ligNome"></h2><i class="eq" id="ligEq" aria-hidden="true"><b></b><b></b><b></b><b></b></i><p id="ligEstado" role="status"></p><button type="button" id="ligMusChip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span id="ligMusTxt"></span></button></div>
     <video id="ligVideo" autoplay playsinline muted hidden></video>
     <p class="lig-dica">Ela continua enquanto você usa o site, joga ou recarrega a página.</p><button type="button" id="ligLink" class="sec" hidden>Copiar link do site</button>
     <div class="lig-botoes">
@@ -3237,7 +3252,7 @@ const firebaseConfig = {
     const a=e.target.closest(".av[data-uid],.quem[data-uid]");if(a){e.stopPropagation();abrirPessoa(a.dataset.uid,a.dataset.n)}},true));
 
   /* ---------- ligação de voz (WebRTC; o Firebase só combina a conexão) ---------- */
-  let lig=null,gc=null,desvio=0,ac=null,altoOn=false,gAlto=null;const jaTocou=new Set();
+  let lig=null,gc=null,desvio=0,ac=null,altoOn=false,gAlto=null,fala={},falaT=0;const jaTocou=new Set();
   try{db.ref(".info/serverTimeOffset").on("value",s=>{desvio=s.val()||0})}catch(e){}
   const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};
   const estadoLig=t=>{$("ligEstado").textContent=t;$("ligMiniEstado").textContent=t};
@@ -3267,12 +3282,12 @@ const firebaseConfig = {
     if(l.musOn){l.musOn=false;if(l.ref)l.ref.child("musica").set(null).catch(()=>{})}
     l.sMus=null;
     const pc=l.pc=new RTCPeerConnection(ICE);
-    l.micS=l.mic.getTracks().map(t=>pc.addTrack(t,l.mic));l.nAud=0;l.mT=null;
+    l.micS=l.mic.getTracks().map(t=>pc.addTrack(t,l.mic));l.nAud=0;l.mT=null;falaReg("eu",l.mic,$("ligMudo"));
     /* 2ª linha de áudio reservada para a música: assim ela entra sem renegociar a conexão */
     if(of){try{l.mT=pc.addTransceiver("audio",{direction:"sendrecv"})}catch(e){}}
     pc.ontrack=e=>{if(e.track.kind==="video"){const v=$("ligVideo");v.srcObject=new MediaStream([e.track]);v.hidden=false;$("dLig").classList.add("com-tela");v.play().catch(()=>{});return}
       if(l.nAud++>0){const ma=$("ligMusAudio");ma.srcObject=new MediaStream([e.track]);ma.play().catch(()=>{});altoRotas();return}
-      $("ligAudio").srcObject=e.streams[0]||new MediaStream([e.track]);$("ligAudio").play().catch(()=>{});altoRotas()};
+      $("ligAudio").srcObject=e.streams[0]||new MediaStream([e.track]);$("ligAudio").play().catch(()=>{});altoRotas();falaReg("r",$("ligAudio").srcObject,$("ligAv"))};
     /* renegociação (compartilhar tela): offer/answer extra pelo Firebase */
     l.negIn=l.ref.child("neg/"+eu.uid);
     l.negFn=l.negIn.on("child_added",async sn=>{const m=sn.val();sn.ref.remove().catch(()=>{});if(lig!==l||!l.pc)return;
@@ -3308,7 +3323,7 @@ const firebaseConfig = {
     const l=lig;if(!l)return;lig=null;
     clearTimeout(l.limite);clearTimeout(l.offT);clearInterval(l.relogio);clearInterval(l.toque);svGrava("jq_lig",null);
     if(l.fn)l.ref.off("value",l.fn);if(l.negFn)l.negIn.off("child_added",l.negFn);if(l.tela)l.tela.getTracks().forEach(t=>t.stop());$("ligVideo").hidden=true;$("ligVideo").srcObject=null;$("dLig").classList.remove("on-call","com-tela");
-    if(l.pc)l.pc.close();if(l.mic)l.mic.getTracks().forEach(t=>t.stop());$("ligAudio").srcObject=null;$("ligMusAudio").srcObject=null;$("ligMusChip").hidden=true;$("ligMenu").hidden=true;altoOn=false;altoRotas();
+    if(l.pc)l.pc.close();if(l.mic)l.mic.getTracks().forEach(t=>t.stop());$("ligAudio").srcObject=null;$("ligMusAudio").srcObject=null;falaDel("r");falaDel("eu");$("ligAv").classList.remove("falando");$("ligMudo").classList.remove("falando");$("ligMusChip").hidden=true;$("ligMenu").hidden=true;altoOn=false;altoRotas();
     if(avisar&&l.ref&&!l.sala){const dur=l.t0?Math.round((Date.now()-l.t0)/1000):0;
       l.ref.update({fim:true,dur,offer:null,answer:null,ice:null,rj:null}).catch(()=>{})}
     if(l.ref)try{l.ref.child("off/"+eu.uid).onDisconnect().cancel()}catch(e){}
@@ -3426,6 +3441,18 @@ const firebaseConfig = {
     $("dLigAdd").showModal()};
 
   /* ---- alto-falante: aumenta o volume da ligação acima do normal ---- */
+  /* indicador de quem está falando (mede o volume de cada áudio) */
+  function falaReg(key,stream,alvo){falaDel(key);const c=audioCtx();if(!c||!stream||!stream.getAudioTracks().length)return;
+    try{const src=c.createMediaStreamSource(stream),an=c.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.3;src.connect(an);
+      fala[key]={src,an,buf:new Uint8Array(an.fftSize),alvo,hold:0}}catch(e){return}
+    if(!falaT)falaT=setInterval(falaLoop,110)}
+  function falaDel(key){const f=fala[key];if(!f)return;try{f.src.disconnect()}catch(e){}
+    const e=typeof f.alvo==="function"?f.alvo():f.alvo;if(e)e.classList.remove("falando");delete fala[key];
+    if(falaT&&!Object.keys(fala).length){clearInterval(falaT);falaT=0}}
+  function falaLoop(){const t=Date.now();for(const k in fala){const f=fala[k];f.an.getByteTimeDomainData(f.buf);let m=0;
+      for(let i=0;i<f.buf.length;i++){const v=Math.abs(f.buf[i]-128);if(v>m)m=v}
+      if(m>11)f.hold=t+280;const e=typeof f.alvo==="function"?f.alvo():f.alvo;if(e)e.classList.toggle("falando",t<f.hold)}}
+  const tileGC=u=>document.querySelector('#ligGrade .gt[data-u="'+u+'"]');
   function audioCtx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();ac.onstatechange=()=>{if(ac.state==="suspended"&&window.jqMus&&window.jqMus._src)ac.resume().catch(()=>{})}}
     if(ac.state==="suspended")ac.resume().catch(()=>{});return ac}
   function altoRotas(){const c=altoOn?audioCtx():null;
@@ -3993,7 +4020,7 @@ const firebaseConfig = {
     $("ligDesTxt").textContent="Sair";$("ligAlto").setAttribute("aria-pressed",String(altoOn));
     mudoUI(false);estadoLig("Entrando…");miniEsconder();if(!d.open)d.showModal();pintaGente()}
   function pintaGente(){const c=gc;if(!c)return;
-    const um=(u,n,ok)=>{const d=el("div","","gt"+(ok?"":" espera"));d.append(avUid(u,n),el("span",u===eu.uid?"Você":n));return d};
+    const um=(u,n,ok)=>{const d=el("div","","gt"+(ok?"":" espera"));d.dataset.u=u;const q=document.createElement("i");q.className="eq";q.innerHTML="<b></b><b></b><b></b><b></b>";d.append(avUid(u,n),el("span",u===eu.uid?"Você":n),q);return d};
     const L=[um(eu.uid,meuNome,true),...Object.entries(c.pares).map(([u,p])=>um(u,p.nome,p.pc.connectionState==="connected"))];
     const g=$("ligGrade");g.className="g"+(L.length<=2?2:L.length<=4?4:6);g.replaceChildren(...L);
     const n=Object.keys(c.pares).length,on=Object.values(c.pares).some(p=>p.pc.connectionState==="connected");
@@ -4001,7 +4028,7 @@ const firebaseConfig = {
     $("dLig").classList.toggle("on-call",on);$("ligMini").classList.toggle("conectada",on);
     if(on&&!c.relogio)c.relogio=setInterval(()=>{if(gc===c)estadoLig((Object.keys(c.pares).length+1)+" na chamada · "+fmt((Date.now()-c.t0)/1000))},500);
     if(!on)estadoLig(n?"Conectando…":"Aguardando o grupo…")}
-  function fechaPar(c,u){const p=c.pares[u];if(!p)return;delete c.pares[u];p.pc.close();p.audio.remove();if(p.mA)p.mA.remove();gcVideo(c)}
+  function fechaPar(c,u){const p=c.pares[u];if(!p)return;delete c.pares[u];falaDel("p"+u);p.pc.close();p.audio.remove();if(p.mA)p.mA.remove();gcVideo(c)}
   const sinal=(c,u,p,tipo,d)=>gcRef(c.g.gid,"sig/"+u).push({de:eu.uid,s:c.s,para:p.s,tipo,d:JSON.stringify(d)}).catch(()=>{});
   function parGC(c,u,sessao,nome){
     if(c.pares[u]){if(c.pares[u].s===sessao)return c.pares[u];fechaPar(c,u)}
@@ -4013,14 +4040,18 @@ const firebaseConfig = {
     pc.ontrack=e=>{
       if(e.track.kind==="video"){p.vtrack=e.track;e.track.onended=()=>{if(p.vtrack===e.track)p.vtrack=null;gcVideo(c)};gcVideo(c);return}
       if(p.nAud++>0){if(!p.mA){p.mA=document.createElement("audio");p.mA.autoplay=true;document.body.append(p.mA)}p.mA.srcObject=new MediaStream([e.track]);p.mA.play().catch(()=>{});altoRotas();return}
-      audio.srcObject=e.streams[0];audio.play().catch(()=>{});altoRotas()};
+      audio.srcObject=e.streams[0];audio.play().catch(()=>{});altoRotas();falaReg("p"+u,audio.srcObject,()=>tileGC(u))};
     pc.onnegotiationneeded=()=>{if(p.ok&&gc===c&&c.pares[u]===p)oferecer(c,u,p)};
     pc.onicecandidate=e=>{if(e.candidate&&gc===c)sinal(c,u,p,"ice",e.candidate.toJSON())};
-    pc.onconnectionstatechange=()=>{if(gc!==c||c.pares[u]!==p)return;if(pc.connectionState==="connected")p.ok=true;if(pc.connectionState==="failed")toast("Não deu para conectar com "+p.nome+" nesta rede.");pintaGente()};
+    pc.onconnectionstatechange=()=>{if(gc!==c||c.pares[u]!==p)return;if(pc.connectionState==="connected")p.ok=true;
+      if(p.gone){const st=pc.connectionState;if(st==="failed"||st==="closed"){fechaPar(c,u);pintaGente();return}
+        if(st==="disconnected"){clearTimeout(p.gT);p.gT=setTimeout(()=>{if(c.pares[u]===p&&p.gone&&pc.connectionState!=="connected"){fechaPar(c,u);pintaGente()}},8000)}}
+      if(pc.connectionState==="failed")toast("Não deu para conectar com "+p.nome+" nesta rede.");pintaGente()};
     return p}
   async function oferecer(c,u,p){try{await p.pc.setLocalDescription(await p.pc.createOffer());sinal(c,u,p,"offer",p.pc.localDescription)}catch(e){}}
   async function recebeSinal(c,m){
     if(gc!==c||m.para!==c.s)return;
+    if(m.tipo==="bye"){const q=c.pares[m.de];if(q&&q.s===m.s){fechaPar(c,m.de);pintaGente()}return}
     const p=parGC(c,m.de,m.s,((gcAtivas[c.g.gid]||{})[m.de]||{}).nome),d=JSON.parse(m.d);
     if(m.tipo==="ice"){if(p.pc.remoteDescription)await p.pc.addIceCandidate(d);else p.fila.push(d);return}
     await p.pc.setRemoteDescription(d);
@@ -4034,6 +4065,7 @@ const firebaseConfig = {
     pintaGC();
     try{c.mic=await microfone()}catch(e){if(gc===c){sairGC();if(!silencio)semMic()}return}
     if(gc!==c){c.mic.getTracks().forEach(t=>t.stop());return}
+    falaReg("eu",c.mic,()=>tileGC(eu.uid));
     try{
       const atual=(await gcRef(g.gid,"p").get()).val()||{};
       if(gc!==c)return;
@@ -4047,8 +4079,12 @@ const firebaseConfig = {
       const fs=caixaS.on("child_added",sn=>{const m=sn.val();sn.ref.remove().catch(()=>{});fila=fila.then(()=>recebeSinal(c,m)).catch(()=>{})});
       c.offs.push(()=>caixaS.off("child_added",fs));
       const rp=gcRef(g.gid,"p"),fp=rp.on("value",sn=>{if(gc!==c)return;const v=sn.val()||{},eumesmo=v[eu.uid];
-        if(!eumesmo||eumesmo.s!==c.s){sairGC();toast("Você saiu da chamada (conexão perdida ou outro aparelho).");return}
-        Object.keys(c.pares).forEach(u=>{if(!v[u])fechaPar(c,u)});
+        if(eumesmo&&!c.em0)c.em0=eumesmo.em;
+        if(eumesmo&&eumesmo.s!==c.s){sairGC();toast("Você saiu da chamada (entrou em outro aparelho).");return}
+        if(!eumesmo){/* a conexão com o servidor caiu (app em segundo plano, rede): volta para a chamada sem derrubar ninguém */
+          const dd={nome:meuNome,em:c.em0||agora,s:c.s};if(c.tela)dd.tv=true;if(c.musOn&&window.jqMus)dd.mu=window.jqMus.titulo();
+          meu.set(dd).catch(()=>{});meu.onDisconnect().remove();caixaS.onDisconnect().remove();return}
+        Object.keys(c.pares).forEach(u=>{const q=c.pares[u];if(v[u]){if(q.gone){q.gone=false;clearTimeout(q.gT)}}else if(q.pc.connectionState==="connected")q.gone=true;else fechaPar(c,u)});
         Object.entries(v).forEach(([u,x])=>{if(u===eu.uid||(c.pares[u]&&c.pares[u].s===x.s))return;
           const p=parGC(c,u,x.s,x.nome);
           /* quem entrou depois faz a oferta */
@@ -4059,6 +4095,8 @@ const firebaseConfig = {
     }catch(e){falhaPost(e);if(gc===c)sairGC()}}
   function sairGC(){
     const c=gc;if(!c)return;gc=null;svGrava("jq_gc",null);
+    Object.entries(c.pares).forEach(([u,p])=>{try{sinal(c,u,p,"bye",{})}catch(e){}});
+    Object.keys(fala).forEach(falaDel);
     c.offs.forEach(f=>f());Object.keys(c.pares).forEach(u=>fechaPar(c,u));
     if(c.mic)c.mic.getTracks().forEach(t=>t.stop());
     if(c.meu){c.meu.onDisconnect().cancel();c.meu.remove().catch(()=>{});gcRef(c.g.gid,"sig/"+eu.uid).remove().catch(()=>{})}
