@@ -10,7 +10,13 @@
 <meta name="theme-color" content="#0a2870">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>[hidden]{display:none!important}</style>
+<style>[hidden]{display:none!important}.conv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#amigos .conv.marcada{background:rgba(47,109,255,.28)}
+.sel-barra{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:var(--card);border-bottom:1px solid var(--line);color:var(--fg)}
+.sel-barra[hidden]{display:none}
+.sel-barra strong{flex:1;font-size:1.1rem}
+.sel-barra button{width:auto;margin:0;padding:8px 10px}
+</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
 <style>
 /* Tela fixa: o corpo nunca rola; só a área .corpo de cada tela rola. */
@@ -3166,11 +3172,35 @@ const firebaseConfig = {
     if(aberto&&aberto.id===c.id)ir("privado");lista();caixa();toast("Conversa excluída")}
   $("dcDel").onclick=()=>{const c=cvAtual;$("dConv").close();excluirConv(c)};
   $("cmExcluir").onclick=()=>{const c=aberto;$("dChatMenu").close();excluirConv(c)};
+  /* ---------- selecionar várias conversas (segurar) ---------- */
+  const convSel=new Set();let barra=null,visiveisSel=[];
+  const marcadas=()=>conversas.filter(c=>convSel.has(c.id));
+  function sairSel(){if(!convSel.size)return;convSel.clear();pintaSel();lista()}
+  function marcar(c,so){if(c.grupo){toast("Grupos não entram na seleção.");return}
+    if(!so&&convSel.has(c.id))convSel.delete(c.id);else convSel.add(c.id);pintaSel();lista()}
+  function pintaSel(){
+    if(!barra){barra=el("div","","sel-barra");
+      const bt=(t,rot,fn)=>{const b=el("button",t,"sec");b.type="button";b.setAttribute("aria-label",rot);b.title=rot;b.onclick=fn;return b};
+      const marca=(k)=>{const L=marcadas(),o=s[k]||(s[k]={}),tira=L.every(c=>o[c.id]);L.forEach(c=>{if(tira)delete o[c.id];else o[c.id]=1});salvar();sairSel()};
+      barra.append(bt("✕","Cancelar seleção",sairSel),el("strong",""),
+        bt("Todas","Selecionar todas",()=>{visiveisSel.forEach(c=>convSel.add(c.id));pintaSel();lista()}),
+        bt("📌","Fixar ou desafixar",()=>marca("fixas")),bt("🔕","Silenciar ou reativar",()=>marca("mudas")),
+        bt("🗑️","Excluir selecionadas",excluirSel));
+      document.body.append(barra)}
+    barra.hidden=!convSel.size;barra.querySelector("strong").textContent=convSel.size}
+  async function excluirSel(){const L=marcadas();if(!L.length)return;
+    if(!await appC("Excluir "+(L.length>1?L.length+" conversas":"a conversa com "+L[0].nome)+"? As mensagens somem só para você e as pessoas continuam nos seus Contatos."))return;
+    if(!s.limpo)s.limpo={};
+    L.forEach(c=>{s.limpo[c.id]=Date.now()+desvio;["fixas","mudas"].forEach(k=>{if(s[k])delete s[k][c.id]});lido()[c.id]=Date.now();novas[c.id]=0});
+    salvar();sairSel();caixa();toast(L.length>1?"Conversas excluídas":"Conversa excluída")}
+  addEventListener("hashchange",sairSel);
+  document.addEventListener("click",e=>{if(convSel.size&&!e.target.closest(".sel-barra,#amigos,dialog"))sairSel()},true);
   function lista(){
     if(!eu)return;
     ouvirPres();listaG();
     const fx=c=>(s.fixas||{})[c.id]?1:0;
     const L=conversas.filter(c=>previas[c.id]&&tempo(previas[c.id])>((s.limpo||{})[c.id]||0)).sort((a,b)=>(fx(b)-fx(a))||((previas[b.id]&&tempo(previas[b.id]))||0)-((previas[a.id]&&tempo(previas[a.id]))||0));
+    visiveisSel=L.filter(c=>!c.grupo);
     $("amigos").replaceChildren(...(L.length?L.map(c=>{
       const m0=previas[c.id],m=(m0&&tempo(m0)<=((s.limpo||{})[c.id]||0))?null:m0,b=el("button","","conv");b.type="button";
       const info=el("div","","cinfo"),l1=el("div","","l1"),l2=el("div","","l2");
@@ -3180,11 +3210,13 @@ const firebaseConfig = {
       if(novas[c.id])l2.append(el("span",mais9(novas[c.id]),"conta"));
       {const ic=(fx(c)?"📌":"")+((s.mudas||{})[c.id]?"🔕":"");if(ic)l1.append(el("span",ic,"cic"))}
       info.append(l1,l2);b.append(avUid(c.uid,c.nome),info);
-      let lp=0,tmr;const menu=()=>{lp=1;abrirConv(c)};
-      b.addEventListener("touchstart",()=>{lp=0;tmr=setTimeout(menu,500)},{passive:true});
-      ["touchend","touchmove","touchcancel"].forEach(t=>b.addEventListener(t,()=>clearTimeout(tmr),{passive:true}));
-      b.addEventListener("contextmenu",e=>{e.preventDefault();menu()});
-      b.onclick=()=>{if(lp){lp=0;return}$("figPainel").hidden=true;aberto=c;tela();ouvir()};return b})
+      if(convSel.has(c.id)){b.classList.add("marcada");b.setAttribute("aria-pressed","true")}
+      let lp=0,tmr,x0=0,y0=0;const segurou=()=>{clearTimeout(tmr);lp=1;marcar(c,true)},solta=()=>clearTimeout(tmr);
+      b.addEventListener("touchstart",e=>{lp=0;x0=e.touches[0].clientX;y0=e.touches[0].clientY;tmr=setTimeout(segurou,450)},{passive:true});
+      b.addEventListener("touchmove",e=>{if(Math.hypot(e.touches[0].clientX-x0,e.touches[0].clientY-y0)>12)solta()},{passive:true});
+      ["touchend","touchcancel"].forEach(t=>b.addEventListener(t,solta,{passive:true}));
+      b.addEventListener("contextmenu",e=>{e.preventDefault();segurou()});
+      b.onclick=()=>{if(lp){lp=0;return}if(convSel.size){marcar(c);return}$("figPainel").hidden=true;aberto=c;tela();ouvir()};return b})
       :(prontas.size>=conversas.length?[el("p","Nenhuma conversa com amigos ainda. Toque em Contatos para começar uma.","muted vazio-lista")]:[])));if($("dAmigo").open)listaContatos()}
   function avisos(){
     pararAvisos.forEach(f=>f());pararAvisos=[];novas={};previas={};prontas.clear();
@@ -3261,6 +3293,8 @@ const firebaseConfig = {
   const salvaLig=l=>svGrava("jq_lig",l&&l.ligou&&l.ref?{id:l.c.id,uid:l.c.uid,nome:l.c.nome,k:l.ref.key,t0:l.t0||l.t0Salvo,mini:!!l.mini,eu:eu.uid}:null);
   /* "off" só vale se for da sessão atual daquela pessoa: quem recarrega a página troca de sessão e não derruba a ligação */
   const presenca=l=>{l.ses=db.ref().push().key;l.ref.update({["ses/"+eu.uid]:l.ses}).catch(()=>{});l.ref.child("off/"+eu.uid).onDisconnect().set(l.ses)};
+  try{db.ref(".info/connected").on("value",sn=>{const l=lig;if(sn.val()!==true||!l||!l.ses||!l.ref)return;
+    const r=l.ref.child("off/"+eu.uid);r.onDisconnect().set(l.ses).then(()=>{if(lig===l)return r.remove()}).catch(()=>{})})}catch(e){}
   function telaLig(l){
     $("dLig").classList.remove("gc");$("ligGrade").hidden=true;document.querySelector("#dLig .lig-tipo").textContent="Ligação de voz";
     root.style.setProperty("--lh",matiz(l.c.nome));$("ligAv").replaceChildren(avUid(l.c.uid,l.c.nome));$("ligNome").textContent=l.c.nome;
