@@ -1257,6 +1257,52 @@ dialog#dApp::backdrop{background:rgba(3,6,16,.7);-webkit-backdrop-filter:blur(5p
 #palco .barra .jb[hidden]{display:none}
 @media (max-height:500px){#palco .barra,#palco.cheio .barra{width:48px;padding:6px 5px;gap:7px}#palco .barra .jb{width:36px;height:36px;border-radius:12px}#palco .barra .jb svg{width:19px;height:19px}}
 </style>
+<style>
+/* ===== v7: chat no jogo, abas Global/Privados e ligação em segundo plano ===== */
+/* conserto: dentro do jogo a lista do chat sumia, porque "#jogos.jogando .corpo" era escondido */
+#jogos.jogando #chat .corpo:not([hidden]){display:block}
+/* abas Global / Privados */
+.abas-chat{flex:none;display:flex;gap:4px;margin:6px max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px));padding:4px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.abas-chat button{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;padding:8px 10px;border-radius:999px;background:transparent;color:var(--muted);font-weight:800;font-size:.88rem;border:0;box-shadow:none;transition:background .18s,color .18s}
+.abas-chat button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.abas-chat button[aria-selected="true"]{background:linear-gradient(135deg,#1f5eff,#4b3fd6);color:#fff;box-shadow:0 4px 14px rgba(31,94,255,.38)}
+.abas-chat .ab-n{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:.7rem;font-weight:800;line-height:18px;text-align:center;font-style:normal}
+.abas-chat .ab-n[hidden]{display:none}
+/* chat por cima do jogo: painel mais bonito */
+body.chat-jogo #palco>#chat{width:min(400px,92%);padding:max(8px,env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) 0;border-radius:24px 0 0 24px;border-left:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 92%,#2f6dff),var(--bg) 38%);box-shadow:-12px 0 36px rgba(0,0,0,.55);font-size:.94rem;overflow:hidden}
+body.chat-jogo #chat .abas-chat{margin-right:60px}
+body.chat-jogo #jChatX{top:max(8px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));width:40px;height:40px;padding:0;border-radius:50%;font-size:0;display:grid;place-items:center;background:var(--soft);color:var(--fg);border:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+body.chat-jogo #jChatX::before{content:"✕";font-size:1.05rem;line-height:1}
+body.chat-jogo #chat .js-max{display:none}
+body.chat-jogo #chat #conversa{padding:0 10px 8px}
+body.chat-jogo #chat #conversa .topo{padding:6px 8px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+body.chat-jogo #chat #msgs{border-radius:18px;padding:10px 8px}
+body.chat-jogo #chat .msg{max-width:88%;font-size:.92rem}
+body.chat-jogo #chat .conv,body.chat-jogo #chat #globalBox .conv{border-radius:18px;padding:10px 12px;margin-bottom:6px;background:var(--card);border:1px solid var(--line)}
+body.chat-jogo #chat #amigosBox{padding-left:12px;padding-right:12px}
+body.chat-jogo #chat #fabs{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px;border-radius:24px;font-size:.88rem}
+/* ligação em segundo plano */
+#ligMin{position:absolute;top:max(14px,env(safe-area-inset-top,0px));left:14px;width:48px;height:48px;background:rgba(255,255,255,.14);color:#fff}
+#ligMin svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.lig{position:relative}
+.lig-dica{margin-top:6px;max-width:260px;opacity:.7;font-size:.78rem;line-height:1.35}
+#ligMini{position:fixed;inset:auto;top:max(8px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);margin:0;padding:5px;width:max-content;max-width:min(94vw,380px);height:auto;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(9,18,46,.94);color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:2147483000;display:none;align-items:center;gap:6px;overflow:visible;touch-action:none;-webkit-user-select:none;user-select:none}
+#ligMini.on{display:flex}
+#ligMini button{margin:0}
+#ligMiniAbrir{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:0 10px 0 0;border-radius:999px;background:transparent;color:#fff;text-align:left}
+#ligMiniAv .av{width:38px;height:38px;font-size:1.05rem}
+#ligMiniAbrir .lm-t{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+#ligMiniNome{font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}
+#ligMiniEstado{font-size:.74rem;opacity:.8;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ligMini.conectada #ligMiniEstado::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#22c55e;animation:ligp 1.4s ease-in-out infinite}
+@keyframes ligp{50%{opacity:.25}}
+#ligMini .lm-b{flex:none;width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:1.05rem;color:#fff;background:rgba(255,255,255,.16)}
+#ligMini .lm-b[hidden]{display:none}
+#ligMini .lm-b[aria-pressed="true"]{background:#fff;color:#000}
+#ligMini #ligMiniAtender{background:#17a34a}
+#ligMini #ligMiniDes{background:#d92d3a}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1514,6 +1560,10 @@ dialog#dApp::backdrop{background:rgba(3,6,16,.7);-webkit-backdrop-filter:blur(5p
     </form>
   </div>
   <div id="area" hidden>
+    <div class="abas-chat" id="chatAbas" role="tablist" aria-label="Tipo de chat">
+      <button type="button" role="tab" id="abaG" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9S14.600 18.300 12 21c-2.600-2.700-3.900-5.700-3.900-9S9.400 5.700 12 3z"/></svg><span>Global</span><i class="ab-n" hidden></i></button>
+      <button type="button" role="tab" id="abaP" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20.500l1.500-4.600A8 8 0 1 1 21 12z"/></svg><span>Privados</span><i class="ab-n" hidden></i></button>
+    </div>
     <div class="corpo" id="amigosBox" hidden>
       <div id="pedidosBox"></div>
       <div class="lista-conv" id="globalBox"></div>
@@ -1737,15 +1787,21 @@ dialog#dApp::backdrop{background:rgba(3,6,16,.7);-webkit-backdrop-filter:blur(5p
 </dialog>
 
 <dialog id="dLig" aria-labelledby="ligNome">
-  <div class="lig"><span id="ligAv"></span><h2 id="ligNome"></h2><p id="ligEstado" role="status"></p><button type="button" id="ligLink" class="sec" hidden>Copiar link do site</button>
+  <div class="lig"><button type="button" class="ib" id="ligMin" aria-label="Minimizar: continuar usando o site com a ligação ativa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span id="ligAv"></span><h2 id="ligNome"></h2><p id="ligEstado" role="status"></p><p class="lig-dica">Toque na seta ⌄ para minimizar. A ligação continua enquanto você usa o site ou joga.</p><button type="button" id="ligLink" class="sec" hidden>Copiar link do site</button>
     <div class="lig-botoes">
       <button type="button" id="ligMudo" class="redonda cinza" aria-pressed="false">🎙️<small>Mudo</small></button>
       <button type="button" id="ligAtender" class="redonda verde">📞<small>Atender</small></button>
       <button type="button" id="ligDesligar" class="redonda vermelha">✖<small id="ligDesTxt">Desligar</small></button>
     </div>
   </div>
-  <audio id="ligAudio" autoplay></audio>
 </dialog>
+<audio id="ligAudio" autoplay playsinline></audio>
+<div id="ligMini" popover="manual" role="group" aria-label="Ligação em andamento">
+  <button type="button" id="ligMiniAbrir" aria-label="Abrir a ligação"><span id="ligMiniAv"></span><span class="lm-t"><b id="ligMiniNome"></b><small id="ligMiniEstado"></small></span></button>
+  <button type="button" class="lm-b" id="ligMiniMudo" aria-pressed="false" aria-label="Silenciar o microfone">🎙️</button>
+  <button type="button" class="lm-b" id="ligMiniAtender" aria-label="Atender" hidden>📞</button>
+  <button type="button" class="lm-b" id="ligMiniDes" aria-label="Desligar">✖</button>
+</div>
 
 <dialog id="dMsg" aria-label="Opções da mensagem">
   <div class="folha">
@@ -3011,7 +3067,7 @@ const firebaseConfig = {
   /* aviso de mensagens novas: número no menu e caixa no Início */
   const mais9=n=>n>9?"9+":String(n);
   function caixa(){
-    if(!eu)return;
+    if(!eu)return;abas();
     const total=Object.values(novas).reduce((a,b)=>a+(b||0),0)+solic.length+novasG;
     $("badge").hidden=!total;$("badge").textContent=total?mais9(total):"";
     $("caixaN").hidden=!total;$("caixaN").textContent=mais9(total);
@@ -3058,11 +3114,12 @@ const firebaseConfig = {
   let lig=null,desvio=0;const jaTocou=new Set();
   try{db.ref(".info/serverTimeOffset").on("value",s=>{desvio=s.val()||0})}catch(e){}
   const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};
-  const estadoLig=t=>{$("ligEstado").textContent=t};
+  const estadoLig=t=>{$("ligEstado").textContent=t;$("ligMiniEstado").textContent=t};
   function telaLig(l){
     $("ligAv").replaceChildren(avUid(l.c.uid,l.c.nome));$("ligNome").textContent=l.c.nome;
     $("ligAtender").hidden=!l.chegando;$("ligMudo").hidden=l.chegando;$("ligDesTxt").textContent=l.chegando?"Recusar":"Desligar";
-    $("ligMudo").setAttribute("aria-pressed","false");$("ligLink").hidden=true;
+    mudoUI(false);$("ligLink").hidden=true;
+    l.mini=false;miniEsconder();
     if(!$("dLig").open)$("dLig").showModal()}
   async function microfone(){
     if(!window.RTCPeerConnection||!navigator.mediaDevices)throw new Error("sem suporte");
@@ -3079,7 +3136,7 @@ const firebaseConfig = {
     pc.ontrack=e=>{$("ligAudio").srcObject=e.streams[0];$("ligAudio").play().catch(()=>{})};
     pc.onicecandidate=e=>{if(e.candidate&&lig===l)l.ref.child("ice/"+eu.uid).push(e.candidate.toJSON()).catch(()=>{})};
     pc.onconnectionstatechange=()=>{if(lig!==l)return;
-      if(pc.connectionState==="connected"&&!l.t0){l.t0=Date.now();clearTimeout(l.limite);l.relogio=setInterval(()=>estadoLig(fmt((Date.now()-l.t0)/1000)),500)}
+      if(pc.connectionState==="connected"&&!l.t0){l.t0=Date.now();$("ligMini").classList.add("conectada");clearTimeout(l.limite);l.relogio=setInterval(()=>estadoLig(fmt((Date.now()-l.t0)/1000)),500)}
       if(pc.connectionState==="failed"){toast("Não deu para conectar nesta rede.");encerrar(true)}};
     return pc}
   function acompanhar(l){
@@ -3099,9 +3156,10 @@ const firebaseConfig = {
     if(avisar&&l.ref){const dur=l.t0?Math.round((Date.now()-l.t0)/1000):0;
       l.ref.update({fim:true,dur,offer:null,answer:null,ice:null}).catch(()=>{})}
     if(l.ref)try{l.ref.child("fim").onDisconnect().cancel()}catch(e){}
-    $("dLig").close()}
+    $("dLig").close();miniEsconder()}
   $("ligar").onclick=async()=>{
-    if(lig||!aberto)return;const l=lig={c:aberto,chegando:false};telaLig(l);estadoLig("Chamando…");
+    if(lig){telaLig(lig);return}
+    if(!aberto)return;const l=lig={c:aberto,chegando:false};telaLig(l);estadoLig("Chamando…");
     try{l.mic=await microfone()}catch(e){if(lig===l)encerrar(false);semMic(e);return}
     if(lig!==l){l.mic.getTracks().forEach(t=>t.stop());return}
     try{
@@ -3129,11 +3187,11 @@ const firebaseConfig = {
     if(document.visibilityState!=="visible"&&s.notifSis==="1")sistema({titulo:c.nome,corpo:"📞 Está ligando para você",id:c.id,tag:"lig"+c.id})}
   $("ligAtender").onclick=async()=>{
     const l=lig;if(!l||!l.chegando||l.mic||l.atendendo)return;l.atendendo=true;clearInterval(l.toque);estadoLig("Aguardando o microfone…");$("ligAtender").hidden=true;$("ligLink").hidden=true;
-    try{l.mic=await microfone()}catch(e){if(lig===l){l.atendendo=false;$("ligAtender").hidden=false;
+    try{l.mic=await microfone()}catch(e){if(lig===l){l.atendendo=false;$("ligAtender").hidden=false;if(l.mini)expandir();
       estadoLig("Este app não liberou o microfone.");$("ligLink").hidden=false;semMic()}return}
     if(lig!==l){l.mic.getTracks().forEach(t=>t.stop());return}
     try{
-      estadoLig("Conectando…");clearTimeout(l.limite);l.chegando=false;$("ligMudo").hidden=false;$("ligDesTxt").textContent="Desligar";
+      estadoLig("Conectando…");clearTimeout(l.limite);l.chegando=false;$("ligMudo").hidden=false;$("ligDesTxt").textContent="Desligar";if(l.mini)miniMostrar();
       const pc=conexao(l);await pc.setRemoteDescription(l.offer);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
       await l.ref.update({answer:{type:answer.type,sdp:answer.sdp}});l.ref.child("fim").onDisconnect().set(true);
       l.ref.off("value",l.fn);acompanhar(l);
@@ -3144,9 +3202,33 @@ const firebaseConfig = {
   function copiarLink(t){
     const ok=()=>toast("Link copiado. Cole no Chrome."),nao=()=>estadoLig("Abra no Chrome: "+t);
     try{navigator.clipboard.writeText(t).then(ok,nao)}catch(e){nao()}}
-  $("ligMudo").onclick=()=>{if(!lig||!lig.mic)return;const t=lig.mic.getAudioTracks()[0];t.enabled=!t.enabled;$("ligMudo").setAttribute("aria-pressed",String(!t.enabled))};
+  function mudoUI(m){$("ligMudo").setAttribute("aria-pressed",String(m));$("ligMiniMudo").setAttribute("aria-pressed",String(m));$("ligMiniMudo").textContent=m?"🔇":"🎙️";$("ligMiniMudo").setAttribute("aria-label",m?"Ativar o microfone":"Silenciar o microfone")}
+  $("ligMudo").onclick=()=>{if(!lig||!lig.mic)return;const t=lig.mic.getAudioTracks()[0];t.enabled=!t.enabled;mudoUI(!t.enabled)};
   $("dLig").addEventListener("cancel",e=>e.preventDefault());
-  $("dLig").addEventListener("close",()=>{if(lig&&!$("dLig").open)$("dLig").showModal()});
+  $("dLig").addEventListener("close",()=>{if(lig&&!lig.mini&&!$("dLig").open)$("dLig").showModal()});
+  /* ligação em segundo plano: minimiza para uma pílula flutuante e a chamada continua por cima do site e dos jogos */
+  const miniEl=$("ligMini");let arrastouEm=0;
+  function miniMostrar(){const l=lig;if(!l)return;
+    $("ligMiniAv").replaceChildren(avUid(l.c.uid,l.c.nome));$("ligMiniNome").textContent=l.c.nome;
+    $("ligMiniAtender").hidden=!l.chegando;$("ligMiniMudo").hidden=!!l.chegando;
+    $("ligMiniDes").setAttribute("aria-label",l.chegando?"Recusar":"Desligar");
+    miniEl.classList.add("on");miniEl.classList.toggle("conectada",!!l.t0);
+    try{if(miniEl.showPopover&&!miniEl.matches(":popover-open"))miniEl.showPopover()}catch(e){}}
+  function miniEsconder(){miniEl.classList.remove("on","conectada");try{if(miniEl.matches(":popover-open"))miniEl.hidePopover()}catch(e){}}
+  function minimizar(){const l=lig;if(!l)return;l.mini=true;$("dLig").close();miniMostrar()}
+  function expandir(){const l=lig;if(!l)return;l.mini=false;miniEsconder();if(!$("dLig").open)$("dLig").showModal()}
+  $("ligMin").onclick=minimizar;
+  $("ligMiniAbrir").onclick=()=>{if(Date.now()-arrastouEm<400)return;expandir()};
+  $("ligMiniMudo").onclick=()=>$("ligMudo").click();
+  $("ligMiniAtender").onclick=()=>$("ligAtender").click();
+  $("ligMiniDes").onclick=()=>encerrar(true);
+  (()=>{let d=null,mv=false;
+    miniEl.addEventListener("pointerdown",e=>{if(e.target.closest(".lm-b"))return;const r=miniEl.getBoundingClientRect();d={x:e.clientX,y:e.clientY,l:r.left,t:r.top};mv=false});
+    addEventListener("pointermove",e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!mv&&Math.hypot(dx,dy)<8)return;mv=true;
+      const w=miniEl.offsetWidth,h=miniEl.offsetHeight;miniEl.style.transform="none";
+      miniEl.style.left=Math.max(4,Math.min(innerWidth-w-4,d.l+dx))+"px";miniEl.style.top=Math.max(4,Math.min(innerHeight-h-4,d.t+dy))+"px"});
+    const fim=()=>{if(mv)arrastouEm=Date.now();d=null;mv=false};
+    addEventListener("pointerup",fim);addEventListener("pointercancel",fim)})();
 
   /* ---------- mensagens ---------- */
   const msgs=$("msgs");
@@ -3397,7 +3479,7 @@ const firebaseConfig = {
     if(glob){$("com").replaceChildren(document.createTextNode("Chat global"));$("topoAv").replaceChildren(avGlobal());$("topo").classList.remove("on")}
     else if(aberto){$("com").textContent=aberto.nome;$("topoAv").replaceChildren(gr?avG(aberto):avUid(aberto.uid,aberto.nome));stTopo()}
     $("ligar").hidden=!!(glob||gr);$("cmExcluir").hidden=!(priv&&aberto&&!gr);$("cmSair").hidden=!gr;$("cmEditar").hidden=!gr;$("cmAdd").hidden=!gr;
-    lista()}
+    abas();lista()}
   const pintaG=()=>{if(eu)listaG()};
   function listaG(){
     const m=previaG,b=el("button","","conv conv-g"),info=el("div","","cinfo"),l1=el("div","","l1"),l2=el("div","","l2");b.type="button";
@@ -3412,6 +3494,13 @@ const firebaseConfig = {
   const ir=a=>{fechaFig();aba=a;aberto=null;aviso("");tela();ouvir();marcaG()};
   addEventListener("hashchange",marcaG);document.addEventListener("visibilitychange",marcaG);
   $("voltar").onclick=()=>ir("privado");
+  /* abas Global / Privados: dá para trocar de chat até de dentro de uma conversa privada (e dentro do jogo) */
+  function abas(){
+    const g=aba==="global",totP=Object.values(novas).reduce((a,b)=>a+(b||0),0)+solic.length,ng=$("abaG").querySelector(".ab-n"),np=$("abaP").querySelector(".ab-n");
+    $("abaG").setAttribute("aria-selected",String(g));$("abaP").setAttribute("aria-selected",String(!g));
+    ng.hidden=g||!novasG;ng.textContent=mais9(novasG);np.hidden=!g||!totP;np.textContent=mais9(totP)}
+  $("abaG").onclick=()=>{if(aba!=="global")ir("global")};
+  $("abaP").onclick=()=>{if(aba!=="privado"||aberto)ir("privado")};
   $("sair").onclick=()=>auth.signOut();
   function listaContatos(){
     const L=conversas.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
