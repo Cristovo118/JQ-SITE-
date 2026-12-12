@@ -417,6 +417,24 @@ nav .badge{width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99p
 .msg .lig-msg.entrar{background:#17a34a;color:#fff}
 .msg.chamada .mais{position:static!important;width:auto!important;height:auto!important;opacity:1!important}
 #ligEstado{max-width:320px}#ligLink{color:#fff;border-color:rgba(255,255,255,.4)}
+/* ligação v2 */
+#dLig{background:radial-gradient(120% 70% at 50% 0%,#1d4ed8 0%,#0c1f5c 40%,#050a1c 100%)}
+.lig{justify-content:flex-start;padding:11vh 20px calc(4vh + env(safe-area-inset-bottom,0px))}
+.lig-av{position:relative;display:grid;place-items:center;width:180px;height:180px;margin:2px 0 4px}
+.lig-av::before,.lig-av::after{content:"";position:absolute;inset:30px;border-radius:50%;border:2px solid rgba(130,175,255,.55);animation:ligR 2.6s ease-out infinite}
+.lig-av::after{animation-delay:1.3s}@keyframes ligR{to{transform:scale(1.5);opacity:0}}
+#dLig.on-call .lig-av::before,#dLig.on-call .lig-av::after{border-color:rgba(74,222,128,.6)}
+.lig-av .av{width:120px;height:120px;font-size:3rem;box-shadow:0 14px 40px rgba(0,0,0,.5);position:relative}
+#dLig h2{font-size:1.7rem;letter-spacing:-.01em}
+#ligEstado{padding:5px 16px;border-radius:99px;background:rgba(255,255,255,.12);font-weight:700;font-variant-numeric:tabular-nums;margin:0}
+#ligVideo{width:100%;max-width:520px;max-height:36vh;margin:10px 0 0;border-radius:18px;background:#000;object-fit:contain;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#dLig.com-tela .lig-av{display:none}
+.lig-botoes{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 16px;margin-top:auto;padding:14px 18px 30px;border-radius:32px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lig-botoes button[hidden]{display:none}
+.redonda{width:62px;height:62px;font-size:1.4rem;transition:transform .12s}.redonda:active{transform:scale(.92)}
+.redonda.vermelha,.redonda.verde{width:68px;height:68px}
+.redonda.vermelha{box-shadow:0 8px 22px rgba(217,45,58,.5)}.redonda.verde{box-shadow:0 8px 22px rgba(23,163,74,.5)}
+#envHD+small{margin-left:6px}
 /* ===== Perfil v2 ===== */
 .perfil-card{padding:0;border-radius:26px;background:var(--card);color:var(--fg);border:1px solid var(--line)}
 .perfil-card::before{content:"";display:block;height:84px;background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.25),transparent 45%),linear-gradient(135deg,var(--hero),var(--hero2))}
@@ -1784,14 +1802,20 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
 </dialog>
 
 <dialog id="dLig" aria-labelledby="ligNome">
-  <div class="lig"><button type="button" class="ib" id="ligMin" aria-label="Minimizar: continuar usando o site com a ligação ativa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span id="ligAv"></span><h2 id="ligNome"></h2><p id="ligEstado" role="status"></p><p class="lig-dica">Toque na seta ⌄ para minimizar. A ligação continua enquanto você usa o site ou joga.</p><button type="button" id="ligLink" class="sec" hidden>Copiar link do site</button>
+  <div class="lig"><button type="button" class="ib" id="ligMin" aria-label="Minimizar: continuar usando o site com a ligação ativa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <span id="ligAv" class="lig-av"></span><h2 id="ligNome"></h2><p id="ligEstado" role="status"></p>
+    <video id="ligVideo" autoplay playsinline muted hidden></video>
+    <p class="lig-dica">Toque na seta ⌄ para minimizar. A ligação continua enquanto você usa o site ou joga.</p><button type="button" id="ligLink" class="sec" hidden>Copiar link do site</button>
     <div class="lig-botoes">
       <button type="button" id="ligMudo" class="redonda cinza" aria-pressed="false">🎙️<small>Mudo</small></button>
+      <button type="button" id="ligTela" class="redonda cinza" aria-pressed="false">🖥️<small>Tela</small></button>
+      <button type="button" id="ligAdd" class="redonda cinza">➕<small>Adicionar</small></button>
       <button type="button" id="ligAtender" class="redonda verde">📞<small>Atender</small></button>
       <button type="button" id="ligDesligar" class="redonda vermelha">✖<small id="ligDesTxt">Desligar</small></button>
     </div>
   </div>
 </dialog>
+<dialog id="dLigAdd" aria-label="Adicionar pessoa à chamada"><div class="folha"><h2>Adicionar à chamada</h2><p class="muted">A ligação vira uma chamada em grupo (até 6 pessoas). A pessoa recebe um convite no chat.</p><div id="laLista"></div><button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button></div></dialog>
 <audio id="ligAudio" autoplay playsinline></audio>
 <div id="gcPainel" popover="manual" role="group" aria-label="Chamada em grupo">
   <div class="gc-topo"><b id="gcNome"></b><small id="gcEstado" role="status"></small></div>
@@ -1841,7 +1865,7 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
 
 <dialog id="dImgEnv" aria-label="Enviar imagem">
   <form class="folha" id="fImgEnv">
-    <img id="envPrev" alt="Prévia da imagem">
+    <img id="envPrev" alt="Prévia da imagem"><label class="chk"><input type="checkbox" id="envHD"> Enviar em HD <small id="envTam" class="muted"></small></label>
     <input id="envLeg" maxlength="200" placeholder="Adicionar legenda (opcional)" aria-label="Legenda">
     <div class="row" style="margin-top:14px"><button>Enviar</button><button type="button" class="sec" data-fechar>Cancelar</button></div>
   </form>
@@ -1992,7 +2016,7 @@ function appC(msg){
 /* perguntar um texto: devolve o texto ou null se cancelar */
 function appP(titulo,valor,o){o=o||{};
   return appPergunta({titulo,valor,campo:1,multi:o.multi||/legenda|letra|nota/i.test(titulo),dica:o.dica,max:/legenda/i.test(titulo)?500:o.max,sim:"Salvar"})}
-function lerImagem(file,max,quad,tipo){return new Promise((ok,err)=>{
+function lerImagem(file,max,quad,tipo,q){return new Promise((ok,err)=>{
   const r=new FileReader();r.onerror=()=>err(new Error("leitura"));
   r.onload=()=>{const i=new Image();i.onerror=()=>err(new Error("imagem"));
     i.onload=()=>{
@@ -2000,8 +2024,8 @@ function lerImagem(file,max,quad,tipo){return new Promise((ok,err)=>{
       if(quad){const m=Math.min(w,h);sx=(w-m)/2;sy=(h-m)/2;sw=sh=m;dw=dh=Math.min(max,m)}
       else{const k=Math.min(1,max/Math.max(w,h));dw=Math.max(1,Math.round(w*k));dh=Math.max(1,Math.round(h*k))}
       const c=document.createElement("canvas");c.width=dw;c.height=dh;
-      c.getContext("2d").drawImage(i,sx,sy,sw,sh,0,0,dw,dh);
-      ok(c.toDataURL(tipo,.85))};
+      const g2=c.getContext("2d");g2.imageSmoothingEnabled=true;g2.imageSmoothingQuality="high";g2.drawImage(i,sx,sy,sw,sh,0,0,dw,dh);
+      ok(c.toDataURL(tipo,q||.85))};
     i.src=r.result};
   r.readAsDataURL(file)})}
 
@@ -3141,7 +3165,7 @@ const firebaseConfig = {
   function telaLig(l){
     $("ligAv").replaceChildren(avUid(l.c.uid,l.c.nome));$("ligNome").textContent=l.c.nome;
     $("ligAtender").hidden=!l.chegando;$("ligMudo").hidden=l.chegando;$("ligDesTxt").textContent=l.chegando?"Recusar":"Desligar";
-    mudoUI(false);$("ligLink").hidden=true;
+    mudoUI(false);$("ligLink").hidden=true;$("ligTela").hidden=$("ligAdd").hidden=l.chegando;$("ligTela").setAttribute("aria-pressed","false");$("dLig").classList.remove("on-call","com-tela");
     l.mini=false;miniEsconder();
     if(!$("dLig").open)$("dLig").showModal()}
   async function microfone(){
@@ -3156,16 +3180,25 @@ const firebaseConfig = {
   function conexao(l){
     const pc=l.pc=new RTCPeerConnection(ICE);
     l.mic.getTracks().forEach(t=>pc.addTrack(t,l.mic));
-    pc.ontrack=e=>{$("ligAudio").srcObject=e.streams[0];$("ligAudio").play().catch(()=>{})};
+    pc.ontrack=e=>{if(e.track.kind==="video"){const v=$("ligVideo");v.srcObject=new MediaStream([e.track]);v.hidden=false;$("dLig").classList.add("com-tela");v.play().catch(()=>{});return}
+      $("ligAudio").srcObject=e.streams[0];$("ligAudio").play().catch(()=>{})};
+    /* renegociação (compartilhar tela): offer/answer extra pelo Firebase */
+    l.negIn=l.ref.child("neg/"+eu.uid);
+    l.negFn=l.negIn.on("child_added",async sn=>{const m=sn.val();sn.ref.remove().catch(()=>{});if(lig!==l||!l.pc)return;
+      try{if(m.t==="offer"){await pc.setRemoteDescription(m.d);await pc.setLocalDescription(await pc.createAnswer());l.ref.child("neg/"+l.c.uid).push({t:"answer",d:pc.localDescription.toJSON()})}
+        else if(pc.signalingState==="have-local-offer")await pc.setRemoteDescription(m.d)}catch(e){}});
+    pc.onnegotiationneeded=async()=>{if(!l.t0)return;try{await pc.setLocalDescription(await pc.createOffer());l.ref.child("neg/"+l.c.uid).push({t:"offer",d:pc.localDescription.toJSON()})}catch(e){}};
     pc.onicecandidate=e=>{if(e.candidate&&lig===l)l.ref.child("ice/"+eu.uid).push(e.candidate.toJSON()).catch(()=>{})};
     pc.onconnectionstatechange=()=>{if(lig!==l)return;
-      if(pc.connectionState==="connected"&&!l.t0){l.t0=Date.now();$("ligMini").classList.add("conectada");clearTimeout(l.limite);l.relogio=setInterval(()=>estadoLig(fmt((Date.now()-l.t0)/1000)),500)}
+      if(pc.connectionState==="connected"&&!l.t0){l.t0=Date.now();$("ligMini").classList.add("conectada");$("dLig").classList.add("on-call");clearTimeout(l.limite);l.relogio=setInterval(()=>estadoLig(fmt((Date.now()-l.t0)/1000)),500)}
       if(pc.connectionState==="failed"){toast("Não deu para conectar nesta rede.");encerrar(true)}};
     return pc}
   function acompanhar(l){
     const vistos=new Set();
     l.fn=l.ref.on("value",async sn=>{const v=sn.val();if(lig!==l)return;
       if(!v||v.fim){encerrar(false);return}
+      if(v.sala&&!l.migrou){l.migrou=1;const g={gid:v.sala,nome:"Chamada com "+l.c.nome};encerrar(false);entrarGC(g);return}
+      l.remTela=!!v.tela&&v.tela!==eu.uid;if(!l.remTela){$("ligVideo").hidden=true;$("ligVideo").srcObject=null;$("dLig").classList.remove("com-tela")}
       if(!l.pc)return;
       try{
         if(!l.recebida&&v.answer&&!l.respondida){l.respondida=true;estadoLig("Conectando…");await l.pc.setRemoteDescription(v.answer)}
@@ -3174,7 +3207,7 @@ const firebaseConfig = {
   function encerrar(avisar){
     const l=lig;if(!l)return;lig=null;
     clearTimeout(l.limite);clearInterval(l.relogio);clearInterval(l.toque);
-    if(l.fn)l.ref.off("value",l.fn);
+    if(l.fn)l.ref.off("value",l.fn);if(l.negFn)l.negIn.off("child_added",l.negFn);if(l.tela)l.tela.getTracks().forEach(t=>t.stop());$("ligVideo").hidden=true;$("ligVideo").srcObject=null;$("dLig").classList.remove("on-call","com-tela");
     if(l.pc)l.pc.close();if(l.mic)l.mic.getTracks().forEach(t=>t.stop());$("ligAudio").srcObject=null;
     if(avisar&&l.ref){const dur=l.t0?Math.round((Date.now()-l.t0)/1000):0;
       l.ref.update({fim:true,dur,offer:null,answer:null,ice:null}).catch(()=>{})}
@@ -3216,13 +3249,33 @@ const firebaseConfig = {
       estadoLig("Este app não liberou o microfone.");$("ligLink").hidden=false;semMic()}return}
     if(lig!==l){l.mic.getTracks().forEach(t=>t.stop());return}
     try{
-      estadoLig("Conectando…");clearTimeout(l.limite);l.chegando=false;$("ligMudo").hidden=false;$("ligDesTxt").textContent="Desligar";if(l.mini)miniMostrar();
+      estadoLig("Conectando…");clearTimeout(l.limite);l.chegando=false;$("ligMudo").hidden=$("ligTela").hidden=$("ligAdd").hidden=false;$("ligDesTxt").textContent="Desligar";if(l.mini)miniMostrar();
       const pc=conexao(l);await pc.setRemoteDescription(l.offer);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
       await l.ref.update({answer:{type:answer.type,sdp:answer.sdp}});l.ref.child("fim").onDisconnect().set(true);
       l.ref.off("value",l.fn);acompanhar(l);
       l.limite=setTimeout(()=>{if(lig===l&&!l.t0){toast("Não deu para conectar nesta rede.");encerrar(true)}},30000);
     }catch(e){toast("Falha ao atender.");encerrar(true)}};
   $("ligDesligar").onclick=()=>encerrar(true);
+  /* compartilhar tela (1:1) */
+  function pararTela(l){if(!l.tela)return;l.tela.getTracks().forEach(t=>t.stop());l.tela=null;
+    try{if(l.sender)l.pc.removeTrack(l.sender)}catch(e){}l.sender=null;if(lig===l)l.ref.child("tela").set(null).catch(()=>{});$("ligTela").setAttribute("aria-pressed","false")}
+  $("ligTela").onclick=async()=>{const l=lig;if(!l||l.chegando)return;if(!l.pc||!l.t0){toast("Espere a ligação conectar.");return}
+    if(l.tela){pararTela(l);return}
+    if(l.remTela){toast("A outra pessoa já está compartilhando a tela.");return}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast("Este navegador não permite compartilhar a tela (no celular o Chrome não oferece). No computador funciona.");return}
+    try{const st=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:15},audio:false});if(lig!==l){st.getTracks().forEach(t=>t.stop());return}
+      l.tela=st;const tr=st.getVideoTracks()[0];l.sender=l.pc.addTrack(tr,st);tr.onended=()=>pararTela(l);
+      l.ref.child("tela").set(eu.uid);$("ligTela").setAttribute("aria-pressed","true")}catch(e){}};
+  /* adicionar pessoa: a ligação vira chamada em grupo e a pessoa recebe o convite no chat */
+  $("ligAdd").onclick=()=>{const l=lig;if(!l||l.chegando)return;
+    const livres=(conversas||[]).filter(c=>!c.grupo&&c.uid&&c.id&&c.uid!==l.c.uid&&c.uid!==eu.uid);
+    if(!livres.length){toast("Você não tem outros amigos para adicionar.");return}
+    $("laLista").replaceChildren(...livres.map(c=>{const b=el("button","","linha-btn");b.type="button";b.append(avUid(c.uid,c.nome),el("span",c.nome),el("span","＋"));
+      b.onclick=async()=>{b.disabled=true;const sala="s"+db.ref().push().key;
+        try{await db.ref("privados/"+c.id).push({uid:eu.uid,nome:meuNome,em:agora,tipo:"sala",sala,t:"📞 Convite para chamada"});
+          $("dLigAdd").close();if(lig===l)await l.ref.update({sala});toast("Convite enviado para "+c.nome)}catch(x){b.disabled=false;falhaPost(x)}};return b}));
+    $("dLigAdd").showModal()};
+
   $("ligLink").onclick=()=>copiarLink(location.origin+location.pathname);
   function copiarLink(t){
     const ok=()=>toast("Link copiado. Cole no Chrome."),nao=()=>estadoLig("Abra no Chrome: "+t);
@@ -3308,6 +3361,8 @@ const firebaseConfig = {
       Object.values(m.enq.o||{}).forEach((o,i)=>{const n=Object.values(vt).filter(x=>x===i).length,bt=el("button","","enq-o"+(vt[eu.uid]===i?" eu":"")),bar=el("i");bt.type="button";bar.style.width=(tot?n/tot*100:0)+"%";
         bt.append(bar,el("span",o),el("b",String(n)));bt.onclick=ev=>{ev.stopPropagation();caminho().child(k+"/voto/"+eu.uid).set(vt[eu.uid]===i?null:i).catch(falha)};w.append(bt)});
       w.append(el("small",tot+(tot===1?" voto":" votos"),"muted"));b.append(w)}
+    else if(tipo==="sala"){b.classList.add("chamada");b.append(el("span","📞 "+(meu?"Você convidou alguém para uma chamada":m.nome+" convidou você para uma chamada")));
+      if(Date.now()+desvio-tempo(m)<9e5){const x=el("button","Entrar na chamada","lig-msg entrar");x.type="button";x.onclick=()=>entrarGC({gid:m.sala,nome:"Chamada"});b.append(x)}}
     else if(tipo==="call"){const toca=chamando(m);b.classList.add("chamada");
       b.append(el("span","📞 Ligação de voz · "+(m.dur?fmt(m.dur):m.answer&&!m.fim?"em andamento":toca?"chamando…":meu?"não atendida":"perdida"),"txt"));
       if(toca&&!meu){const x=el("button","Entrar na chamada","lig-msg entrar");x.type="button";x.onclick=()=>entrar(k);b.append(x)}
@@ -3433,8 +3488,11 @@ const firebaseConfig = {
   $("aImg").onclick=()=>{$("dAnexo").close();pegar("chatIn")};$("aCam").onclick=()=>{$("dAnexo").close();pegar("chatIn",1)};
 
   $("aArq").onclick=()=>{$("dAnexo").close();$("audArq").click()};
+  let imgFile=null;const gerarImg=()=>{const h=$("envHD").checked;return lerImagem(imgFile,h?2048:1280,false,"image/jpeg",h?.95:.9)};
+  const tamImg=()=>{$("envTam").textContent="("+Math.round(imgPend.length*.75/1024)+" KB)"};
+  $("envHD").onchange=async()=>{try{imgPend=await gerarImg();$("envPrev").src=imgPend;tamImg()}catch(e){toast("Não consegui gerar em HD.")}};
   $("chatIn").onchange=async()=>{const f=$("chatIn").files[0];$("chatIn").value="";if(!f)return;
-    try{imgPend=await lerImagem(f,700,false,"image/jpeg");$("envPrev").src=imgPend;$("envLeg").value="";$("dImgEnv").showModal()}
+    try{imgFile=f;$("envHD").checked=false;imgPend=await gerarImg();$("envPrev").src=imgPend;tamImg();$("envLeg").value="";$("dImgEnv").showModal()}
     catch(e){toast("Não consegui ler essa imagem.")}};
   $("fImgEnv").onsubmit=e=>{e.preventDefault();const leg=$("envLeg").value.trim().slice(0,200);
     if(imgPend)push({tipo:"img",img:imgPend,leg,t:leg||"📷 Foto"});imgPend="";$("dImgEnv").close()};
