@@ -2597,9 +2597,18 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
   /* músicas salvas neste aparelho (IndexedDB) */
   const banco=new Promise((ok,no)=>{const r=indexedDB.open("meusite-musicas",1);r.onupgradeneeded=()=>r.result.createObjectStore("m",{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
   const falhaMu=()=>toast("Não consegui guardar essa música no aparelho.");
-  function guardaMu(m,arq){m.id=banco.then(d=>new Promise((ok,no)=>{const t=d.transaction("m","readwrite"),r=t.objectStore("m").add({n:m.n,arq});t.oncomplete=()=>ok(r.result);t.onabort=()=>no(t.error)}));m.id.then(k=>{m.k=k}).catch(falhaMu);
+  function guardaMu(m,arq){m.id=banco.then(d=>new Promise((ok,no)=>{const t=d.transaction("m","readwrite"),r=t.objectStore("m").add({n:m.n,arq});t.oncomplete=()=>ok(r.result);t.onabort=()=>no(t.error)}));m.id.then(k=>{m.k=k;cidDe(arq).then(c=>dispatchEvent(new CustomEvent("mu-mudou",{detail:c}))).catch(()=>{})}).catch(falhaMu);
     if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
-  function apagaMu(m){Promise.all([banco,m.id]).then(([d,id])=>d.transaction("m","readwrite").objectStore("m").delete(id)).catch(()=>{})}
+  /* identificador estável da música (tamanho + início + fim do arquivo): igual em qualquer aparelho */
+  const cidDe=async f=>{const a=new Uint8Array(await f.slice(0,4096).arrayBuffer()),b=new Uint8Array(await f.slice(Math.max(0,f.size-4096)).arrayBuffer());let h=5381,g=5381;for(const x of a)h=((h<<5)+h+x)>>>0;for(const x of b)g=((g<<5)+g+x)>>>0;return f.size.toString(36)+"-"+h.toString(36)+"-"+g.toString(36)};
+  function apagaMu(m){Promise.all([banco,m.id]).then(async([d,id])=>{let cid="";try{const v=await new Promise(ok=>{d.transaction("m").objectStore("m").get(id).onsuccess=e=>ok(e.target.result)});if(v&&v.arq)cid=await cidDe(v.arq)}catch(x){}
+    d.transaction("m","readwrite").objectStore("m").delete(id);if(cid)dispatchEvent(new CustomEvent("mu-apagou",{detail:cid}))}).catch(()=>{})}
+  /* ponte para guardar as músicas na conta (usada pelo código do chat) */
+  window.muNuvem={cid:cidDe,
+    todas:()=>banco.then(d=>new Promise((ok,no)=>{const o=[],r=d.transaction("m").objectStore("m").openCursor();r.onsuccess=e=>{const c=e.target.result;if(!c){ok(o);return}o.push({k:c.key,n:c.value.n,arq:c.value.arq});c.continue()};r.onerror=()=>no(r.error)})),
+    poe:async(k,n,arq)=>{const d=await banco,livre=await new Promise(ok=>{d.transaction("m").objectStore("m").count(IDBKeyRange.only(k)).onsuccess=e=>ok(e.target.result===0)}),
+      key=await new Promise((ok,no)=>{const t=d.transaction("m","readwrite"),st=t.objectStore("m"),r=livre?st.put({n,arq},k):st.add({n,arq});t.oncomplete=()=>ok(r.result);t.onabort=()=>no(t.error)});
+      const it={n,url:URL.createObjectURL(arq),id:Promise.resolve(key),k:key,art:"",cap:null,capU:""};fila.push(it);aplicaTags(it,arq);aplicaOrdem();pintaMu();return key}};
   banco.then(d=>{d.transaction("m").objectStore("m").openCursor().onsuccess=e=>{const c=e.target.result;
     if(!c){aplicaOrdem();pintaMu();return}const v=c.value,it={n:v.n,url:URL.createObjectURL(v.arq),id:Promise.resolve(c.key),k:c.key,art:v.art||"",cap:v.cap||null,capU:v.cap?URL.createObjectURL(v.cap):""};fila.push(it);if(!v.tag)aplicaTags(it,v.arq);c.continue()}}).catch(()=>{});
 
@@ -3675,7 +3684,7 @@ const firebaseConfig = {
   function enviarDados(){clearTimeout(subirT);if(!eu||prontoUid!==eu.uid)return;
     const tt=Date.now();s._sync=tt;let j="";try{j=JSON.stringify(s);localStorage.setItem("meusite",j)}catch(e){}
     if(!j)return;
-    if(j.length>9e6){toast("Seus dados passaram do limite para salvar na conta.");return}
+    if(j.length>12e6){toast("Seus dados passaram do limite para salvar na conta.");return}
     pendente=false;db.ref("dados/"+eu.uid).set({json:j,t:tt}).catch(()=>{pendente=true;toast("Não consegui salvar na sua conta.")})}
   /* só envia depois de ler a conta, para não apagar o que já está lá */
   function subir(){if(!eu||aplicando)return;pendente=true;clearTimeout(subirT);subirT=setTimeout(enviarDados,1000)}
@@ -3690,8 +3699,45 @@ const firebaseConfig = {
         Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,vazio(),antes,n);s._sync=v.t;
         try{salvar()}finally{aplicando=false}
         prontoUid=quem;tudo();rota();toast("Seus dados foram restaurados da conta")}
-      else{prontoUid=quem;subir()}}
+      else{prontoUid=quem;subir()}
+      setTimeout(syncMusicas,2500)}
     catch(e){aplicando=false;setTimeout(()=>{if(eu&&eu.uid===quem&&prontoUid!==quem)sincNuvem()},8000)}}
+
+  /* ---------- músicas na conta: arquivos em musicas/uid (dados) e musicasP/uid (pedaços) ---------- */
+  const MU_MAX=12*1024*1024,MU_TOT=100*1024*1024,PED=600000;
+  let muOcup=false,muT=0,muDeNovo=false,avisoMu=false;
+  const b64Ped=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+  async function syncMusicas(){
+    if(!eu||prontoUid!==eu.uid||!window.muNuvem)return;
+    if(muOcup){muDeNovo=true;return}
+    muOcup=true;const quem=eu.uid;let subiu=0,baixou=0;
+    try{
+      const loc=await muNuvem.todas(),mapa={};
+      for(const x of loc){x.cid=await muNuvem.cid(x.arq);mapa[x.cid]=x}
+      const nuv=(await db.ref("musicas/"+quem).get()).val()||{},ap=Array.isArray(s.musApag)?s.musApag:[];
+      let total=Object.values(nuv).reduce((a,b)=>a+(b.tam||0),0);
+      for(const x of loc){
+        if(!eu||eu.uid!==quem)break;if(nuv[x.cid]||ap.includes(x.cid))continue;
+        if(x.arq.size>MU_MAX||total+x.arq.size>MU_TOT){if(!avisoMu){avisoMu=true;toast("Uma música é grande demais (ou passou do limite) para salvar na conta.")}continue}
+        try{const np=Math.ceil(x.arq.size/PED);
+          for(let i=0;i<np;i++)await db.ref("musicasP/"+quem+"/"+x.cid+"/"+i).set(await b64Ped(x.arq.slice(i*PED,(i+1)*PED)));
+          await db.ref("musicas/"+quem+"/"+x.cid).set({n:String(x.n||"música").slice(0,120),k:x.k,tam:x.arq.size,np,t:Date.now(),ty:(x.arq.type||"audio/mpeg").slice(0,40)});
+          total+=x.arq.size;subiu++}catch(e){}}
+      for(const [cid,m] of Object.entries(nuv)){
+        if(!eu||eu.uid!==quem)break;if(mapa[cid]||ap.includes(cid))continue;
+        try{const partes=[];
+          for(let i=0;i<m.np;i++){const p=(await db.ref("musicasP/"+quem+"/"+cid+"/"+i).get()).val();if(typeof p!=="string")throw 0;
+            const bin=atob(p),u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);partes.push(u)}
+          await muNuvem.poe(m.k,m.n||"música",new File(partes,(m.n||"musica")+".mp3",{type:m.ty||"audio/mpeg"}));baixou++}catch(e){}}
+    }catch(e){}
+    muOcup=false;
+    if(baixou)toast(baixou+(baixou>1?" músicas restauradas da conta":" música restaurada da conta"));
+    else if(subiu)toast(subiu+(subiu>1?" músicas salvas":" música salva")+" na conta");
+    if(muDeNovo){muDeNovo=false;syncMusicas()}}
+  addEventListener("mu-mudou",e=>{const c=e.detail;if(c&&Array.isArray(s.musApag)&&s.musApag.includes(c)){s.musApag=s.musApag.filter(x=>x!==c);salvar()}clearTimeout(muT);muT=setTimeout(syncMusicas,3000)});
+  addEventListener("mu-apagou",async e=>{const cid=e.detail;if(!cid)return;
+    if(!Array.isArray(s.musApag))s.musApag=[];if(!s.musApag.includes(cid)){s.musApag.push(cid);if(s.musApag.length>300)s.musApag.shift();salvar()}
+    if(!eu)return;const q=eu.uid;try{await db.ref("musicas/"+q+"/"+cid).remove();await db.ref("musicasP/"+q+"/"+cid).remove()}catch(x){}});
 
   /* ---------- login ---------- */
   const dadosLogin=()=>[$("lEmail").value.trim(),$("lSenha").value];
