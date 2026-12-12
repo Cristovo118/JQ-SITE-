@@ -930,6 +930,145 @@ body.max-chat #miniMu{margin-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
 #jChatX[hidden]{display:none}
 body.chat-jogo #palco{position:fixed;inset:0;z-index:50;background:#000}
 </style>
+<style>
+/* ===== v6: Músicas (Músicas/Playlists), Notas e Metas ===== */
+.mu-hero{position:relative;overflow:hidden;border-radius:30px;padding:22px 18px 16px;margin-bottom:14px;color:#fff;background:linear-gradient(160deg,#7c3aed,#312e81 55%,#0f0a2e);box-shadow:0 16px 34px rgba(76,29,149,.45);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.mu-hero::before{content:"";position:absolute;left:-60px;bottom:-80px;width:200px;height:200px;border-radius:50%;background:rgba(255,194,75,.22);filter:blur(30px)}
+.mu-hero>*{position:relative;z-index:1}
+.mu-hero .mu-disco{width:150px;height:150px;margin-bottom:10px;border:6px solid rgba(255,255,255,.14);background:repeating-radial-gradient(circle,#1b1447 0 3px,#2a1c6b 3px 6px);box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 8px rgba(255,255,255,.06)}
+.mu-hero .mu-disco img.i3{width:90px;height:90px}
+.mu-hero .mu-tit{font-size:1.25rem}.mu-hero .muted,.mu-hero .mu-tempos{color:rgba(255,255,255,.72)}
+.mu-hero input[type=range]{accent-color:var(--pop)}
+.mu-hero .mu-ctl .ib{color:#fff}.mu-hero .mu-ctl .redondo{background:#fff;color:#4c1d95;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.mu-hero .mu-opc .sec{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.1)}
+.mu-hero .mu-opc .sec[aria-pressed="true"]{background:var(--pop);color:var(--pop-fg);border-color:transparent}
+.mu-abas{margin-bottom:12px}
+.mu-busca{margin-bottom:10px}.mu-busca input{flex:1}.mu-busca button{white-space:nowrap}
+.mu-it{padding:8px 10px;gap:10px;border-radius:18px;cursor:default}
+.mu-it.on{background:var(--soft)}
+.mu-cap{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font:800 1.1rem "Bricolage Grotesque",system-ui,sans-serif;padding:0}
+.mu-main{flex:1;min-width:0;display:flex;flex-direction:column;background:none;color:var(--fg);padding:0;text-align:left;border-radius:0;gap:0}
+.mu-main span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.mu-main small{color:var(--muted);font-weight:600}
+.mu-it .ib{width:36px;height:36px}
+.pl-grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.pl-card{position:relative;overflow:hidden;min-height:118px;padding:14px;border-radius:22px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:0;box-shadow:0 10px 22px rgba(0,0,0,.25)}
+.pl-card::after{content:"♪";position:absolute;right:10px;top:-6px;font-size:4.4rem;opacity:.22;line-height:1}
+.pl-card strong{font:800 1.05rem "Bricolage Grotesque",system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-card small{opacity:.85;font-weight:600}
+.pl-cab{display:flex;align-items:center;gap:10px;margin-bottom:12px}.pl-cab h2{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
+.pl-acoes{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.pl-acoes button{flex:1;white-space:nowrap}
+#dPl .lin{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:var(--soft);color:var(--fg);margin-top:8px;font-weight:600}
+#dPl .lin b{color:var(--accent)}
+/* notas */
+.nt-grade{columns:2;column-gap:12px}.nt-grade .vazio-msg{column-span:all}.vazio-msg{text-align:center;color:var(--muted)}
+.h1e{font-size:1.5rem;line-height:1}.area-card .ai.em{font-size:3.4rem}
+.area-card.notas{background:linear-gradient(145deg,#eab308,#854d0e)}.area-card.metas{background:linear-gradient(145deg,#e11d48,#4c0519)}.area-card.notas,.area-card.metas{min-height:150px}
+.nt{display:block;break-inside:avoid;width:100%;text-align:left;margin:0 0 12px;padding:14px;border-radius:20px;color:#2a1f05;box-shadow:0 8px 18px rgba(0,0,0,.18);font-weight:400;position:relative}
+.nt strong{display:block;font:800 1rem "Bricolage Grotesque",system-ui,sans-serif;margin-bottom:4px;overflow-wrap:anywhere}
+.nt p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;font-size:.9rem}
+.nt small{display:block;margin-top:8px;opacity:.6;font-weight:600;font-size:.72rem}
+.nt .pin{position:absolute;right:10px;top:8px;font-size:.9rem}
+.cores{display:flex;gap:10px;margin:6px 0 14px}
+.cores button{width:36px;height:36px;padding:0;border-radius:50%;border:3px solid transparent}
+.cores button[aria-pressed="true"]{border-color:var(--fg)}
+#dNota textarea{min-height:200px;resize:vertical}
+/* metas */
+.mt-resumo{border-radius:26px;padding:16px;margin-bottom:12px;color:#fff;background:linear-gradient(145deg,#e11d48,#7c1d3a 60%,#2a0b12);box-shadow:0 12px 26px rgba(0,0,0,.25)}
+.mt-resumo b{font:800 1.8rem/1.1 "Bricolage Grotesque",system-ui,sans-serif;display:block}.mt-resumo small{opacity:.85;font-weight:600}
+.mt-resumo .trilho{background:rgba(255,255,255,.25);margin-top:10px}.mt-resumo .trilho i{background:var(--pop)}
+.mt{padding:14px;margin-bottom:10px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.mt-l{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.mt-ico{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:1.5rem;background:var(--soft);flex:none}
+.mt-tx{flex:1;min-width:0}.mt-tx strong,.mt-tx small{display:block;overflow-wrap:anywhere}.mt-tx small{color:var(--muted);font-weight:600}
+.mt.late .mt-tx small.pz{color:var(--danger)}.mt.ok .mt-tx strong{text-decoration:line-through;opacity:.6}
+.mt-b{display:flex;gap:8px;align-items:center;margin-top:10px}.mt-b button{flex:1}.mt-b .ib{flex:none;width:40px;height:40px}
+.mt-b .menos{flex:none;width:46px;background:var(--soft);color:var(--fg)}
+.mt .trilho i{background:#22c55e}
+</style>
+<style>
+/* + sem rolagem: os cards dividem a altura da tela */
+#areas .corpo{display:flex;flex-direction:column;padding-bottom:10px}
+#areas .areas-grade{flex:1 0 auto;min-height:0;height:100%;grid-template-rows:minmax(84px,1.15fr) repeat(3,minmax(84px,1fr));gap:10px;padding-top:2px}
+#areas .area-card{min-height:0;padding:10px 14px;border-radius:22px;justify-content:flex-end}
+#areas .area-card::after{width:76px;height:76px;right:-22px;top:-22px}
+#areas .area-card .ai{margin-bottom:auto}
+#areas .area-card .ai img.g{width:44px;height:44px}
+#areas .area-card .ai img.jqi{width:48px;height:48px;margin:0}
+#areas .area-card .ai.em{font-size:2.3rem}
+#areas .area-card strong{font-size:1.05rem;line-height:1.15}
+#areas .area-card small{font-size:.72rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#areas .area-card.jogos small{max-width:62%}
+</style>
+<style>
+/* ===== Músicas em 2 telas ===== */
+#dPl .lin,#dAc .lin{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:var(--soft);color:var(--fg);margin-top:8px;font-weight:600}
+.mu-it{display:flex;align-items:center;gap:14px;padding:8px 0;border-radius:0;background:none!important}
+.mu-cap{position:relative;overflow:hidden;flex:none;width:68px;height:68px;border-radius:18px;display:grid;place-items:center;color:#fff;font:800 1.7rem "Bricolage Grotesque",system-ui,sans-serif;padding:0;border:0;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.mu-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;background:none;color:var(--fg);padding:0;text-align:left;border-radius:0}
+.mu-main span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;font-size:1.05rem;font-weight:700;line-height:1.25}
+.mu-main small{color:var(--muted);font-weight:600;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.mu-it.on .mu-main span{color:var(--accent,#6b9bff)}
+.mu-it>.ib{flex:none;width:38px;height:38px;background:none;color:var(--muted);font-size:1.3rem}
+.eq{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4px;background:rgba(0,0,0,.4)}
+.eq i{width:5px;height:10px;border-radius:3px;background:#fff;animation:eqb .8s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eqb{50%{height:26px}}
+.mu-abas{margin-bottom:12px}
+/* tela do player */
+#musicas.pl>header{display:none}
+.mu-full{position:relative;overflow:hidden!important;flex-direction:column!important;justify-content:flex-start!important;gap:14px!important;padding:calc(8px + env(safe-area-inset-top,0px)) 22px 12px!important;color:#fff}
+.mu-fundo{position:absolute;inset:-50px;z-index:0;background-size:cover;background-position:center;filter:blur(40px) brightness(.5) saturate(1.5)}
+.mu-full>*:not(.mu-fundo){position:relative;z-index:1}
+.mu-pt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mu-pt .ib{width:44px;height:44px;background:rgba(255,255,255,.16);color:#fff;font-size:1.4rem}
+.mu-pt span{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.mu-capaW{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+.mu-capa{width:min(100cqw,100cqh);aspect-ratio:1;border-radius:28px;display:grid;place-items:center;color:#fff;font:800 6rem "Bricolage Grotesque",system-ui,sans-serif;box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.mu-inf strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:800 1.4rem/1.2 "Bricolage Grotesque",system-ui,sans-serif}
+.mu-inf small{display:block;margin-top:4px;opacity:.75;font-weight:600;font-size:.95rem}
+#muV2 input[type=range]{width:100%;accent-color:#fff}
+#muV2 .mu-tempos{display:flex;justify-content:space-between;color:rgba(255,255,255,.75);font-size:.8rem;font-weight:600}
+#muV2 .mu-ctl{display:flex;align-items:center;justify-content:center;gap:28px}
+#muV2 .mu-ctl .ib{width:58px;height:58px;font-size:1.7rem;background:none;color:#fff}
+#muV2 .mu-ctl .redondo{width:82px;height:82px;border-radius:50%;background:#fff;color:#1b1447;font-size:2rem;display:grid;place-items:center;border:0;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+#muV2 .mu-opc{display:flex;justify-content:center;gap:10px}
+#muV2 .mu-opc .sec{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.1)}
+#muV2 .mu-opc .sec[aria-pressed="true"]{background:#fff;color:#1b1447;border-color:transparent}
+/* mini player */
+.mini-cap{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff}
+#miniAbrir{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;color:#fff;padding:0;text-align:left}
+.mini-tx{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.mini-tx b,.mini-tx small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.mini-tx small{opacity:.75;font-size:.72rem;font-weight:600}
+</style>
+<style>
+/* ===== Escola e Financeiro com abas ===== */
+.es-resumo{border-radius:26px;padding:16px;margin-bottom:12px;color:#fff;background:linear-gradient(145deg,#2563eb,#1e3a8a 60%,#0b1437);box-shadow:0 12px 26px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:2px}
+.es-resumo>b{font:800 2.2rem/1.1 "Bricolage Grotesque",system-ui,sans-serif}.es-resumo small{opacity:.85;font-weight:600}
+.es-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.es-stats div{background:rgba(255,255,255,.16);border-radius:14px;padding:8px 10px;min-width:0}
+.es-stats small,.es-stats strong{display:block;font-size:.72rem}.es-stats strong{font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.es-perfil{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.es-av{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 1.6rem "Bricolage Grotesque",system-ui,sans-serif;background:linear-gradient(145deg,#3b82f6,#1e3a8a)}
+.es-perfil strong,.es-perfil small{display:block}.es-perfil small{color:var(--muted);font-weight:600}
+.es-br{padding:12px 14px;margin-bottom:10px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.es-bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.es-br small{display:block;margin-top:6px;color:var(--muted);font-weight:600}
+.es-bh b.ok,.es-ano .ok{color:#22c55e}.es-bh b.mau,.es-ano .mau{color:var(--danger)}
+.es-ano{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(5,1fr);gap:8px 4px;align-items:center;font-size:.85rem;text-align:center}
+.es-ano strong{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.es-ano .h{color:var(--muted);font-weight:700;font-size:.72rem;text-align:center}.es-ano .h:first-child{text-align:left}
+.es-ano span{font-weight:700}
+.fi-nav{margin-bottom:12px}
+.fi-nav .ib{color:var(--fg);background:var(--soft)}
+.fi-lim{margin-bottom:12px;display:flex;flex-direction:column;gap:6px}.fi-lim small{color:var(--muted);font-weight:600}
+.fi-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.fi-tot div{background:var(--soft);border-radius:14px;padding:8px 10px;min-width:0}.fi-tot small,.fi-tot strong{display:block}.fi-tot strong{font-size:.9rem;overflow:hidden;text-overflow:ellipsis}
+.fi-ano{display:flex;align-items:flex-end;gap:4px;height:110px}
+.fi-col{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+.fi-bars{flex:1;width:100%;display:flex;align-items:flex-end;gap:2px}.fi-bars i{flex:1;min-height:2px;border-radius:3px 3px 0 0}
+.fi-col small{font-size:.68rem;color:var(--muted);font-weight:700}.fi-col.at small{color:var(--fg)}
+</style>
+<style>.es-stats.dois{grid-template-columns:repeat(2,1fr)}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -996,41 +1135,94 @@ body.chat-jogo #palco{position:fixed;inset:0;z-index:50;background:#000}
       <button type="button" class="area-card escola" data-go="escola"><span class="ai"><img class="i3 g" data-i3="escola" alt=""></span><strong>Escola</strong><small>Tarefas e notas</small></button>
       <button type="button" class="area-card apps" data-go="meusapps"><span class="ai"><img class="i3 g" data-i3="apps" alt=""></span><strong>Apps</strong><small>Seus atalhos favoritos</small></button>
       <button type="button" class="area-card fin" data-go="financeiro"><span class="ai"><img class="i3 g" data-i3="fin" alt=""></span><strong>Financeiro</strong><small>Receitas e despesas</small></button>
+      <button type="button" class="area-card notas" data-go="notas"><span class="ai em">📝</span><strong>Notas</strong><small id="ntCard">Ideias e lembretes</small></button>
+      <button type="button" class="area-card metas" data-go="metas"><span class="ai em">🎯</span><strong>Metas</strong><small id="mtCard">Objetivos e progresso</small></button>
     </div>
   </div>
 </section>
 
 <section class="tela" id="musicas" hidden>
   <header class="topo-tela topo-sub"><button type="button" class="ib" data-voltar aria-label="Voltar"><svg><use href="#i-back"/></svg></button><h1><img class="i3 h1i" data-i3="musica" alt=""> Músicas</h1></header>
-  <div class="corpo">
-    <div class="card mu-player">
-      <div class="mu-disco" id="muDisco"><img class="i3" data-i3="musica" alt=""></div>
-      <strong id="muTit" class="mu-tit">Nenhuma música</strong>
-      <small id="muSub" class="muted">Adicione músicas do seu aparelho</small>
-      <input type="range" id="muBar" min="0" max="1000" value="0" aria-label="Progresso da música">
-      <div class="mu-tempos"><span id="muT0">0:00</span><span id="muT1">0:00</span></div>
-      <div class="mu-ctl"><button type="button" class="ib" id="muAnt" aria-label="Anterior">⏮</button><button type="button" class="redondo" id="muPlay" aria-label="Tocar ou pausar">▶</button><button type="button" class="ib" id="muProx" aria-label="Próxima">⏭</button></div>
-      <div class="mu-opc"><button type="button" class="sec" id="muShuf" aria-pressed="false">🔀 Aleatório</button><button type="button" class="sec" id="muRep" aria-pressed="false">🔁 Repetir</button></div>
-    </div>
-    <div class="cab"><h2>Sua lista</h2><button type="button" id="muAdd" style="padding:8px 16px">+ Adicionar</button></div>
+  <div class="corpo" id="muV1">
+    <div class="seg mu-abas" role="group" aria-label="Músicas"><button type="button" data-mu="m" aria-pressed="true">♪ Músicas</button><button type="button" data-mu="p" aria-pressed="false">▤ Playlists</button></div>
     <input type="file" id="muIn" accept="audio/*" multiple hidden>
-    <div id="muLista"></div>
-    <p class="muted" style="margin-top:10px">As músicas ficam salvas neste aparelho.</p>
+    <div id="muM">
+      <div class="row mu-busca"><input id="muQ" type="search" placeholder="Buscar música" autocomplete="off"><button type="button" id="muAdd">+ Adicionar</button></div>
+      <div id="muLista"></div>
+    </div>
+    <div id="muP" hidden>
+      <div id="muPLista">
+        <form class="row" id="fPl"><input id="plN" placeholder="Nome da nova playlist" maxlength="30" required autocomplete="off"><button>Criar</button></form>
+        <div class="pl-grade" id="plGrade"></div>
+      </div>
+      <div id="muPDet" hidden>
+        <div class="pl-cab"><button type="button" class="ib" id="pdVolta" aria-label="Voltar às playlists"><svg><use href="#i-back"/></svg></button><h2 id="pdNome"></h2><button type="button" class="ib" id="pdRen" aria-label="Renomear">✎</button></div>
+        <div class="pl-acoes"><button type="button" id="pdTocar">▶ Tocar</button><button type="button" class="sec" id="pdShuf">🔀 Aleatório</button><button type="button" class="sec" id="pdAdd">+ Músicas</button><button type="button" class="sec perigo" id="pdDel">🗑</button></div>
+        <div id="pdLista"></div>
+      </div>
+    </div>
+  </div>
+  <div class="corpo mu-full" id="muV2" hidden>
+    <div class="mu-fundo" id="muFundo"></div>
+    <div class="mu-pt"><button type="button" class="ib" id="muFecha" aria-label="Voltar à lista">⌄</button><span>Tocando agora</span><button type="button" class="ib" id="muPlP" aria-label="Adicionar à playlist">＋</button></div>
+    <div class="mu-capaW"><div class="mu-capa" id="muCapa"></div></div>
+    <div class="mu-inf"><strong id="muTit">Nenhuma música</strong><small id="muSub"></small></div>
+    <div><input type="range" id="muBar" min="0" max="1000" value="0" aria-label="Progresso da música"><div class="mu-tempos"><span id="muT0">0:00</span><span id="muT1">0:00</span></div></div>
+    <div class="mu-ctl"><button type="button" class="ib" id="muAnt" aria-label="Anterior">⏮</button><button type="button" class="redondo" id="muPlay" aria-label="Tocar ou pausar">▶</button><button type="button" class="ib" id="muProx" aria-label="Próxima">⏭</button></div>
+    <div class="mu-opc"><button type="button" class="sec" id="muShuf" aria-pressed="false">🔀 Aleatório</button><button type="button" class="sec" id="muRep" aria-pressed="false">🔁 Repetir</button></div>
+  </div>
+</section>
+
+<section class="tela" id="notas" hidden>
+  <header class="topo-tela topo-sub"><button type="button" class="ib" data-voltar aria-label="Voltar"><svg><use href="#i-back"/></svg></button><h1><span class="h1e">📝</span> Notas</h1></header>
+  <div class="corpo">
+    <div class="row mu-busca"><input id="ntQ" type="search" placeholder="Buscar nas notas" autocomplete="off"><button type="button" id="ntNova">+ Nova</button></div>
+    <div class="nt-grade" id="ntGrade"></div>
+  </div>
+</section>
+
+<section class="tela" id="metas" hidden>
+  <header class="topo-tela topo-sub"><button type="button" class="ib" data-voltar aria-label="Voltar"><svg><use href="#i-back"/></svg></button><h1><span class="h1e">🎯</span> Metas</h1></header>
+  <div class="corpo">
+    <div class="mt-resumo"><b id="mtRes">0 de 0</b><small>metas concluídas</small><div class="trilho"><i id="mtBar" style="width:0"></i></div></div>
+    <form class="card es-form" id="fMeta"><div class="row"><select id="mtI" aria-label="Ícone" style="flex:none;width:72px"><option>🎯</option><option>📚</option><option>💪</option><option>💰</option><option>🏃</option><option>🎸</option><option>✈️</option><option>⭐</option></select><input id="mtT" placeholder="Minha meta (ex.: Ler livros)" maxlength="60" required autocomplete="off"></div><div class="row"><input id="mtA" type="number" min="1" step="1" inputmode="numeric" placeholder="Quantidade (opcional)"><input id="mtU" placeholder="Unidade (ex.: livros)" maxlength="14"></div><div class="row"><input id="mtD" type="date" aria-label="Prazo"><button>Adicionar</button></div></form>
+    <div class="seg" id="mtSeg" role="group" aria-label="Metas" style="margin-bottom:12px"><button type="button" data-mt="a" aria-pressed="true">Ativas</button><button type="button" data-mt="c" aria-pressed="false">Concluídas</button></div>
+    <div id="mtLista"></div>
   </div>
 </section>
 
 <section class="tela" id="escola" hidden>
   <header class="topo-tela topo-sub"><button type="button" class="ib" data-voltar aria-label="Voltar"><svg><use href="#i-back"/></svg></button><h1><img class="i3 h1i" data-i3="escola" alt=""> Escola</h1></header>
   <div class="corpo">
-    <div class="seg" role="group" aria-label="Escola"><button type="button" data-esc="t" aria-pressed="true">Tarefas</button><button type="button" data-esc="n" aria-pressed="false">Notas</button></div>
+    <div class="seg" role="group" aria-label="Escola"><button type="button" data-esc="g" aria-pressed="true">Geral</button><button type="button" data-esc="a" aria-pressed="false">Aluno</button><button type="button" data-esc="c" aria-pressed="false">Conteúdo</button><button type="button" data-esc="n" aria-pressed="false">Notas</button></div>
     <div id="escT">
-      <form class="card es-form" id="fEscT"><input id="etM" list="escMats" placeholder="Matéria (ex.: Matemática)" maxlength="30" required autocomplete="off"><input id="etD" placeholder="Tarefa" maxlength="80" required autocomplete="off"><div class="row"><input id="etDt" type="date" aria-label="Data de entrega"><button>Adicionar</button></div></form>
+      <div class="es-resumo"><small id="esOla">Resumo escolar</small><b id="esMed">–</b><small>média geral</small>
+        <div class="es-stats"><div><small>Tarefas pendentes</small><strong id="esPend">0</strong></div><div><small id="esBimL">1º bimestre</small><strong id="esBimM">–</strong></div><div><small>Próximo prazo</small><strong id="esProx">–</strong></div></div></div>
+      <p class="ct-tit">Próximos prazos</p>
+      <div id="esProxL"></div>
+      <button type="button" class="sec" id="esVerC" style="width:100%;margin-top:6px">Abrir Conteúdo</button>
+    </div>
+    <div id="escA" hidden>
+      <div class="card es-perfil"><span class="es-av" id="alAv">A</span><div><strong id="alNome">Aluno</strong><small id="alSub">Preencha os dados abaixo</small><small id="alEsc"></small></div></div>
+      <form class="card es-form" id="fAluno"><input id="alN" placeholder="Nome do aluno" maxlength="50" autocomplete="off"><input id="alE" placeholder="Escola" maxlength="60" autocomplete="off"><div class="row"><input id="alS" placeholder="Série (ex.: 9º ano)" maxlength="20" autocomplete="off"><input id="alT" placeholder="Turma" maxlength="10" autocomplete="off" style="max-width:96px"></div><div class="row"><select id="alTu" aria-label="Turno"><option>Manhã</option><option>Tarde</option><option>Noite</option><option>Integral</option></select><input id="alM" inputmode="decimal" placeholder="Média p/ passar (6)" autocomplete="off"></div><button>Salvar dados</button></form>
+    </div>
+    <div id="escC" hidden>
+      <form class="card es-form" id="fEscT">
+        <div class="seg" id="ecTipo" role="group" aria-label="Tipo"><button type="button" data-k="t" aria-pressed="true">Tarefa</button><button type="button" data-k="c" aria-pressed="false">Conteúdo</button></div>
+        <input id="etM" list="escMats" placeholder="Matéria (ex.: Matemática)" maxlength="30" required autocomplete="off"><input id="etD" placeholder="Tarefa" maxlength="80" required autocomplete="off"><div class="row"><input id="etDt" type="date" aria-label="Data de entrega"><button>Adicionar</button></div>
+      </form>
+      <div class="seg" id="ecFil" role="group" aria-label="Filtro" style="margin-bottom:12px"><button type="button" data-ef="x" aria-pressed="true">Todos</button><button type="button" data-ef="t" aria-pressed="false">Tarefas</button><button type="button" data-ef="c" aria-pressed="false">Conteúdos</button></div>
       <p class="ct-tit" id="escRes"></p>
       <div id="escTLista"></div>
     </div>
     <div id="escN" hidden>
-      <form class="card es-form" id="fEscN"><div class="row"><input id="enM" list="escMats" placeholder="Matéria" maxlength="30" required autocomplete="off"><input id="enV" inputmode="decimal" placeholder="Nota" style="max-width:84px" required autocomplete="off"><button>Adicionar</button></div></form>
-      <div id="escNLista"></div>
+      <div class="seg" id="bimSeg" role="group" aria-label="Bimestre" style="margin-bottom:12px"><button type="button" data-bim="1" aria-pressed="true">1º</button><button type="button" data-bim="2" aria-pressed="false">2º</button><button type="button" data-bim="3" aria-pressed="false">3º</button><button type="button" data-bim="4" aria-pressed="false">4º</button></div>
+      <div class="es-resumo"><small id="bimTit">1º bimestre</small><b id="bimMed">–</b><small id="bimSt"></small>
+        <div class="es-stats dois"><div><small>Média geral</small><strong id="bimGeral">–</strong></div><div><small>Notas no bimestre</small><strong id="bimQtd">0</strong></div></div></div>
+      <form class="card es-form" id="fEscN"><div class="row"><input id="enM" list="escMats" placeholder="Matéria" maxlength="30" required autocomplete="off"><input id="enV" inputmode="decimal" placeholder="Nota (0 a 10)" required autocomplete="off" style="max-width:130px"></div><button id="enBtn">Adicionar nota</button></form>
+      <div id="bimLista"></div>
+      <p class="ct-tit">Resumo do ano</p>
+      <div class="card" id="bimAno"></div>
     </div>
     <datalist id="escMats"></datalist>
   </div>
@@ -1048,18 +1240,36 @@ body.chat-jogo #palco{position:fixed;inset:0;z-index:50;background:#000}
 <section class="tela" id="financeiro" hidden>
   <header class="topo-tela topo-sub"><button type="button" class="ib" data-voltar aria-label="Voltar"><svg><use href="#i-back"/></svg></button><h1><img class="i3 h1i" data-i3="fin" alt=""> Financeiro</h1></header>
   <div class="corpo">
-    <div class="fi-resumo">
-      <div class="fi-mes"><button type="button" class="ib" id="fiAnt" aria-label="Mês anterior">‹</button><strong id="fiMes"></strong><button type="button" class="ib" id="fiProx" aria-label="Próximo mês">›</button></div>
-      <small>Saldo do mês</small><b id="fiSaldo">R$ 0,00</b>
-      <div class="fi-duo"><div><small>Receitas</small><strong id="fiRec"></strong></div><div><small>Despesas</small><strong id="fiDes"></strong></div></div>
+    <div class="seg" role="group" aria-label="Financeiro"><button type="button" data-fi="g" aria-pressed="true">Geral</button><button type="button" data-fi="a" aria-pressed="false">Adicionar</button><button type="button" data-fi="o" aria-pressed="false">Outros</button></div>
+    <div class="fi-mes fi-nav" id="fiNav"><button type="button" class="ib" id="fiAnt" aria-label="Mês anterior">‹</button><strong id="fiMes"></strong><button type="button" class="ib" id="fiProx" aria-label="Próximo mês">›</button></div>
+    <div id="fiG">
+      <div class="fi-resumo"><small>Saldo do mês</small><b id="fiSaldo">R$ 0,00</b>
+        <div class="fi-duo"><div><small>Receitas</small><strong id="fiRec"></strong></div><div><small>Despesas</small><strong id="fiDes"></strong></div></div></div>
+      <div id="fiLimG"></div>
+      <div class="card" id="fiGrafCard" hidden><div id="fiGraf"></div></div>
+      <p class="ct-tit">Últimos lançamentos</p>
+      <div id="fiUlt"></div>
+      <button type="button" class="sec" id="fiVer" style="width:100%" hidden>Ver histórico completo</button>
     </div>
-    <form class="card es-form" id="fFin">
-      <div class="seg" id="fiTipo" role="group" aria-label="Tipo"><button type="button" data-t="d" aria-pressed="true">Despesa</button><button type="button" data-t="r" aria-pressed="false">Receita</button></div>
-      <div class="row"><input id="fiV" inputmode="decimal" placeholder="Valor (R$)" required autocomplete="off"><select id="fiC" aria-label="Categoria"></select></div>
-      <div class="row"><input id="fiD" placeholder="Descrição (opcional)" maxlength="60" autocomplete="off"><button>Adicionar</button></div>
-    </form>
-    <div class="card" id="fiGrafCard" hidden><div id="fiGraf"></div></div>
-    <div id="fiLista"></div>
+    <div id="fiA" hidden>
+      <form class="card es-form" id="fFin">
+        <small class="muted" id="fiAdMes"></small>
+        <div class="seg" id="fiTipo" role="group" aria-label="Tipo"><button type="button" data-t="d" aria-pressed="true">Despesa</button><button type="button" data-t="r" aria-pressed="false">Receita</button></div>
+        <div class="row"><input id="fiV" inputmode="decimal" placeholder="Valor (R$)" required autocomplete="off"><select id="fiC" aria-label="Categoria"></select></div>
+        <div class="row"><input id="fiD" placeholder="Descrição (opcional)" maxlength="60" autocomplete="off"><button>Adicionar</button></div>
+      </form>
+      <p class="ct-tit">Histórico</p>
+      <div class="seg" id="fiFil" role="group" aria-label="Filtro" style="margin-bottom:12px"><button type="button" data-f="t" aria-pressed="true">Todos</button><button type="button" data-f="d" aria-pressed="false">Despesas</button><button type="button" data-f="r" aria-pressed="false">Receitas</button></div>
+      <div id="fiLista"></div>
+    </div>
+    <div id="fiO" hidden>
+      <div id="fiLimO"></div>
+      <form class="card es-form" id="fLim"><small class="muted">Limite de gastos por mês (0 remove o limite)</small><div class="row"><input id="fiLim" inputmode="decimal" placeholder="Ex.: 500" autocomplete="off"><button>Salvar</button></div></form>
+      <div class="card"><p class="ct-tit" id="fiAnoTit"></p>
+        <div class="fi-tot"><div><small>Receitas</small><strong id="fiAr"></strong></div><div><small>Despesas</small><strong id="fiAd"></strong></div><div><small>Saldo</small><strong id="fiAs"></strong></div></div>
+        <div class="fi-ano" id="fiAno"></div></div>
+      <button type="button" class="sec perigo" id="fiApaga" style="width:100%"></button>
+    </div>
   </div>
 </section>
 
@@ -1175,7 +1385,7 @@ body.chat-jogo #palco{position:fixed;inset:0;z-index:50;background:#000}
 </section>
 </main>
 
-<div id="miniMu" hidden><button type="button" id="miniAbrir"><img class="i3" data-i3="musica" alt=""><span id="miniTit"></span></button><button type="button" class="ib" id="miniPlay" aria-label="Tocar ou pausar">⏸</button><button type="button" class="ib" id="miniX" aria-label="Fechar player">✕</button></div>
+<div id="miniMu" hidden><button type="button" id="miniAbrir"><span class="mini-cap" id="miniCap"></span><span class="mini-tx"><b id="miniTit"></b><small id="miniSub"></small></span></button><button type="button" class="ib" id="miniPlay" aria-label="Tocar ou pausar">⏸</button><button type="button" class="ib" id="miniX" aria-label="Fechar player">✕</button></div>
 <nav aria-label="Principal">
   <a href="#inicio"><svg><use href="#i-home"/></svg><span>Início</span></a>
   <a href="#areas"><svg><use href="#i-grid"/></svg><span>+</span></a>
@@ -1184,6 +1394,15 @@ body.chat-jogo #palco{position:fixed;inset:0;z-index:50;background:#000}
   <a href="#configuracao"><svg><use href="#i-sliders"/></svg><span>Ajustes</span></a>
 </nav>
 
+<dialog id="dAc" aria-labelledby="acT"><div class="folha"><h2 id="acT"></h2><div id="acL"></div><button type="button" class="sec" id="acX" style="width:100%;margin-top:12px">Cancelar</button></div></dialog>
+<dialog id="dPl" aria-labelledby="plT"><div class="folha"><h2 id="plT">Playlist</h2><div id="plL"></div>
+  <form class="row" id="fPl2" style="margin-top:12px"><input id="plN2" placeholder="Nova playlist" maxlength="30" autocomplete="off"><button>Criar</button></form>
+  <button type="button" id="plOk" style="width:100%;margin-top:12px">Pronto</button></div></dialog>
+<dialog id="dNota" aria-labelledby="tNota"><form class="folha" id="fNota"><h2 id="tNota">Nota</h2>
+  <input id="ntT" placeholder="Título" maxlength="60" autocomplete="off"><textarea id="ntX" placeholder="Escreva sua nota…" maxlength="5000" style="margin-top:8px"></textarea>
+  <div class="cores" id="ntCores"></div>
+  <div class="row" style="margin-bottom:10px"><button type="button" class="sec" id="ntPin" aria-pressed="false">📌 Fixar</button><button type="button" class="sec perigo" id="ntDel">Apagar</button><button type="button" class="sec" id="ntCan">Cancelar</button></div>
+  <button style="width:100%">Salvar</button></form></dialog>
 <dialog id="dEditar" aria-labelledby="tEditar">
   <form class="folha" id="fPerfil">
     <h2 id="tEditar">Configurações do perfil</h2>
@@ -1730,10 +1949,10 @@ document.addEventListener("fullscreenchange",()=>{
 function rolarChat(){$("msgs").scrollTop=$("msgs").scrollHeight}
 function tudo(){config();atualizar()}
 function rota(){
-  const ids=["inicio","areas","jogos","musicas","escola","meusapps","financeiro","chat","perfil","configuracao"];
+  const ids=["inicio","areas","jogos","musicas","notas","metas","escola","meusapps","financeiro","chat","perfil","configuracao"];
   let h=location.hash.slice(1);if(h==="app"||h==="jogo")h="jogos";if(!ids.includes(h))h="inicio";
   ids.forEach(i=>$(i).hidden=i!==h);
-  document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+(["jogos","musicas","escola","meusapps","financeiro"].includes(h)?"areas":h)?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+(["jogos","musicas","notas","metas","escola","meusapps","financeiro"].includes(h)?"areas":h)?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   document.querySelectorAll(".corpo").forEach(c=>c.scrollTop=0);
   if(h!=="jogos")jogoParar();
   const mx=h==="chat"&&s.maxChat==="1";
@@ -1778,7 +1997,7 @@ document.querySelectorAll("#rkEsc button").forEach(b=>b.onclick=()=>{rankAm=b.da
 /* tempo de uso (fica só neste aparelho) e tela inicial */
 let uso={dias:{},ultimo:""};
 try{Object.assign(uso,JSON.parse(localStorage.getItem("jq_uso"))||{})}catch(e){}
-const NOMES={inicio:"Início",areas:"+",jogos:"Menu de jogos",musicas:"Músicas",escola:"Escola",meusapps:"Apps",financeiro:"Financeiro",chat:"Chat",perfil:"Perfil",configuracao:"Ajustes"};
+const NOMES={inicio:"Início",areas:"+",jogos:"Menu de jogos",musicas:"Músicas",notas:"Notas",metas:"Metas",escola:"Escola",meusapps:"Apps",financeiro:"Financeiro",chat:"Chat",perfil:"Perfil",configuracao:"Ajustes"};
 const diaDe=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const ondeEstou=()=>$("jogos").classList.contains("jogando")?$("jogoFrame").title:NOMES[location.hash.slice(1)]||"Início";
 const duracao=seg=>seg<60?Math.round(seg)+" s":seg<3600?Math.floor(seg/60)+" min":Math.floor(seg/3600)+" h "+Math.floor(seg%3600/60)+" min";
@@ -1839,26 +2058,95 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
   let fila=[],atual=-1,aleat=false,rep=false,miniOff=false,arrasta=false;
   const fmt=x=>{if(!isFinite(x))return "0:00";return Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0")};
   function pintaMini(){const f=fila[atual],m=$("miniMu");
-    m.hidden=!f||miniOff||location.hash==="#musicas"||document.body.classList.contains("jogando");
-    $("miniTit").textContent=f?f.n:"";$("miniPlay").textContent=au.paused?"▶":"⏸";
+    m.hidden=!f||miniOff||(location.hash==="#musicas"&&muTela==="p")||document.body.classList.contains("jogando");
+    $("miniTit").textContent=f?f.n:"";$("miniSub").textContent=f?(f.art||""):"";if(f)capa($("miniCap"),f);$("miniPlay").textContent=au.paused?"▶":"⏸";
     $("muCard").textContent=f&&!au.paused?"▶ "+f.n:"Seu player de músicas";pintaJm()}
   function pintaJm(){$("jmTit").textContent=fila[atual]?fila[atual].n:"Nenhuma música";$("jmPlay").textContent=au.paused?"▶":"⏸";
     $("jmLista").replaceChildren(...fila.map((m,i)=>{const b=el("button",m.n);b.type="button";if(i===atual)b.setAttribute("aria-current","true");b.onclick=()=>tocar(i);return b}))}
-  function pintaMu(){const f=fila[atual];
-    $("muTit").textContent=f?f.n:"Nenhuma música";$("muSub").textContent=f?(atual+1)+" de "+fila.length:"Adicione músicas do seu aparelho";
-    $("muPlay").textContent=au.paused?"▶":"⏸";$("muDisco").classList.toggle("gira",!!f&&!au.paused);
+  const P=()=>{if(!Array.isArray(s.playlists))s.playlists=[];return s.playlists};
+  let fil=null,muAba="m",plAb=null,muBusca="",plAlvo=null,plModo="m";
+  const filaDe=()=>fil?fil.filter(m=>fila.includes(m)):fila;
+  const itensPl=p=>p.k.map(k=>fila.find(m=>m.k===k)).filter(Boolean);
+  const gradCor=n=>{let h=0;for(const c of (n||"?"))h=(h*31+c.charCodeAt(0))%360;return "linear-gradient(145deg,hsl("+h+" 70% 55%),hsl("+((h+50)%360)+" 65% 28%))"};
+  const ib=(t,lab,f)=>{const b=el("button",t,"ib");b.type="button";b.setAttribute("aria-label",lab);b.onclick=e=>{e.stopPropagation();f()};return b};
+  let muTela="l";
+  function capa(e,m){e.style.background=m.capU?'center/cover no-repeat url("'+m.capU+'")':gradCor(m.n);e.textContent=m.capU?"":inicial(m.n)}
+  /* ler capa, título e artista das músicas (ID3 do MP3 e capa do M4A) */
+  const dec=(d,enc)=>{let b=d,l="utf-8";if(enc===0)l="windows-1252";else if(enc===1){if(b[0]===255&&b[1]===254){l="utf-16le";b=b.subarray(2)}else if(b[0]===254&&b[1]===255){l="utf-16be";b=b.subarray(2)}else l="utf-16le"}else if(enc===2)l="utf-16be";
+    return new TextDecoder(l).decode(b).split("\0")[0].trim()};
+  function lePic(d,v2){const enc=d[0];let p=1;if(v2)p=4;else{while(p<d.length&&d[p])p++;p++}p++;
+    if(enc===1||enc===2){while(p+1<d.length&&!(d[p]===0&&d[p+1]===0))p+=2;p+=2}else{while(p<d.length&&d[p])p++;p++}
+    const x=d.subarray(p);if(x.length<100)return null;return new Blob([x],{type:x[0]===137?"image/png":"image/jpeg"})}
+  async function capMp4(arq){const n=arq.size;if(n<12)return null;
+    if(String.fromCharCode(...new Uint8Array(await arq.slice(4,8).arrayBuffer()))!=="ftyp")return null;
+    for(const [a,z] of (n>4e6?[[0,4e6],[n-4e6,n]]:[[0,n]])){const b=new Uint8Array(await arq.slice(a,z).arrayBuffer());
+      for(let i=4;i<b.length-24;i++)if(b[i]===99&&b[i+1]===111&&b[i+2]===118&&b[i+3]===114){const j=i+4;
+        if(b[j+4]===100&&b[j+5]===97&&b[j+6]===116&&b[j+7]===97){const sz=((b[j]<<24)|(b[j+1]<<16)|(b[j+2]<<8)|b[j+3])>>>0;return new Blob([b.subarray(j+16,j+sz)],{type:b[j+11]===14?"image/png":"image/jpeg"})}}}
+    return null}
+  async function lerTags(arq){const o={t:"",art:"",cap:null};
+    try{const h=new Uint8Array(await arq.slice(0,10).arrayBuffer());
+      if(h[0]===73&&h[1]===68&&h[2]===51){const ver=h[3],fl=h[5],tam=((h[6]&127)<<21)|((h[7]&127)<<14)|((h[8]&127)<<7)|(h[9]&127);
+        const b=new Uint8Array(await arq.slice(10,10+Math.min(tam,12e6)).arrayBuffer());let p=0;
+        if(fl&64)p=ver===4?(((b[0]&127)<<21)|((b[1]&127)<<14)|((b[2]&127)<<7)|(b[3]&127)):(b[0]*16777216+(b[1]<<16)+(b[2]<<8)+b[3]+4);
+        const il=ver===2?3:4,hl=ver===2?6:10;
+        while(p+hl<=b.length){const id=String.fromCharCode(...b.subarray(p,p+il));if(!/^[A-Z0-9]+$/.test(id))break;
+          const z=ver===2?(b[p+3]<<16)|(b[p+4]<<8)|b[p+5]:ver===4?(((b[p+4]&127)<<21)|((b[p+5]&127)<<14)|((b[p+6]&127)<<7)|(b[p+7]&127)):b[p+4]*16777216+(b[p+5]<<16)+(b[p+6]<<8)+b[p+7];
+          p+=hl;const d=b.subarray(p,p+z);p+=z;if(!d.length)continue;
+          if(id==="TIT2"||id==="TT2")o.t=dec(d.subarray(1),d[0]);else if(id==="TPE1"||id==="TP1")o.art=dec(d.subarray(1),d[0]);else if((id==="APIC"||id==="PIC")&&!o.cap)o.cap=lePic(d,ver===2)}}}catch(e){}
+    if(!o.cap)try{o.cap=await capMp4(arq)}catch(e){}
+    return o}
+  function salvaTags(m,arq){Promise.all([banco,m.id]).then(([d,k])=>d.transaction("m","readwrite").objectStore("m").put({n:m.n,arq,cap:m.cap||null,art:m.art||"",tag:1},k)).catch(()=>{})}
+  function aplicaTags(m,arq){lerTags(arq).then(t=>{if(t.t)m.n=t.t;m.art=t.art||"";if(t.cap){m.cap=t.cap;m.capU=URL.createObjectURL(t.cap)}salvaTags(m,arq);pintaMu()}).catch(()=>{})}
+  function acoes(m,acs){$("acT").textContent=m.n;$("acL").replaceChildren(...acs.map(([t,f])=>{const b=el("button","","lin");b.type="button";b.append(el("span",t));b.onclick=()=>{$("dAc").close();f()};return b}));$("dAc").showModal()}
+  $("acX").onclick=()=>$("dAc").close();
+  function linhaMu(m,i,ctx,acs){const on=i===atual,r=el("div","","mu-it"+(on?" on":"")),cap=el("button","","mu-cap"),b=el("button","","mu-main");
+    capa(cap,m);cap.type="button";cap.setAttribute("aria-label","Abrir "+m.n);if(on&&!au.paused){const q=el("span","","eq");q.append(el("i"),el("i"),el("i"));cap.append(q)}
+    b.type="button";b.append(el("span",m.n),el("small",m.art||"Artista desconhecido"));
+    const abre=()=>{muTela="p";if(i===atual){fil=ctx||null;pintaMu()}else tocar(i,ctx)};b.onclick=abre;cap.onclick=abre;
+    r.append(cap,b,ib("⋯","Mais opções",()=>acoes(m,acs)));return r}
+  function pintaMu(){const f=fila[atual];if(!f)muTela="l";
+    $("muV1").hidden=muTela!=="l";$("muV2").hidden=muTela!=="p";$("musicas").classList.toggle("pl",muTela==="p");
+    $("muTit").textContent=f?f.n:"Nenhuma música";$("muSub").textContent=f?(f.art||"Artista desconhecido"):"";
+    if(f){capa($("muCapa"),f);const fd=$("muFundo");fd.style.background=f.capU?'center/cover no-repeat url("'+f.capU+'")':gradCor(f.n);fd.style.filter=f.capU?"":"brightness(.6)"}
+    $("muPlay").textContent=au.paused?"▶":"⏸";
     $("muShuf").setAttribute("aria-pressed",String(aleat));$("muRep").setAttribute("aria-pressed",String(rep));
-    $("muLista").replaceChildren(...(fila.length?fila.map((m,i)=>{const b=el("button","","mu-it"+(i===atual?" on":""));b.type="button";
-      b.append(el("span",i===atual&&!au.paused?"🔊":String(i+1),"mu-n"),el("span",m.n,"mu-nome"));
-      const x=el("span","✕","mu-x");x.setAttribute("role","button");x.setAttribute("aria-label","Remover");x.onclick=e=>{e.stopPropagation();remover(i)};
-      b.append(x);b.onclick=()=>tocar(i);return b}):[el("p","Toque em “Adicionar” e escolha músicas do seu celular.","vazio-msg")]));
+    document.querySelectorAll("[data-mu]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mu===muAba)));
+    $("muM").hidden=muAba!=="m";$("muP").hidden=muAba!=="p";
+    const q=muBusca.trim().toLowerCase(),V=fila.map((m,i)=>[m,i]).filter(([m])=>!q||(m.n+" "+(m.art||"")).toLowerCase().includes(q));
+    $("muLista").replaceChildren(...(V.length?V.map(([m,i])=>linhaMu(m,i,null,[["＋  Adicionar à playlist",()=>abrePl(m,"m")],["🗑  Remover do aparelho",()=>remover(fila.indexOf(m))]])):[el("p",fila.length?"Nenhuma música encontrada.":"Toque em “+ Adicionar” e escolha músicas do seu celular.","vazio-msg")]));
+    const pl=plAb?P().find(x=>x.id===plAb):null;if(plAb&&!pl)plAb=null;
+    $("muPLista").hidden=!!pl;$("muPDet").hidden=!pl;
+    if(!pl)$("plGrade").replaceChildren(...(P().length?P().map(p=>{const L=itensPl(p),n=L.length,f0=L.find(m=>m.capU),c=el("button","","pl-card");c.type="button";
+      c.style.background=f0?'linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72)),center/cover url("'+f0.capU+'")':gradCor(p.n);
+      c.append(el("strong",p.n),el("small",n+(n===1?" música":" músicas")));c.onclick=()=>{plAb=p.id;pintaMu()};return c}):[el("p","Nenhuma playlist ainda. Crie a primeira acima.","vazio-msg")]));
+    else{$("pdNome").textContent=pl.n;const L=itensPl(pl);
+      $("pdLista").replaceChildren(...(L.length?L.map(m=>linhaMu(m,fila.indexOf(m),L,[["＋  Adicionar a outra playlist",()=>abrePl(m,"m")],["✕  Tirar desta playlist",()=>{pl.k=pl.k.filter(k=>k!==m.k);salvar();pintaMu()}]])):[el("p","Playlist vazia. Toque em “+ Músicas”.","vazio-msg")]))}
     pintaMini();
-    if("mediaSession" in navigator&&f)try{navigator.mediaSession.metadata=new MediaMetadata({title:f.n,artist:"Músicas"})}catch(e){}}
-  function tocar(i){if(!fila[i])return;atual=i;miniOff=false;au.src=fila[i].url;au.play().catch(()=>{});pintaMu()}
-  function prox(d){if(!fila.length)return;let i;
-    if(aleat&&fila.length>1){do{i=Math.floor(Math.random()*fila.length)}while(i===atual)}else i=(atual+d+fila.length)%fila.length;tocar(i)}
-  function remover(i){apagaMu(fila[i]);URL.revokeObjectURL(fila[i].url);fila.splice(i,1);
+    if("mediaSession" in navigator&&f)try{navigator.mediaSession.metadata=new MediaMetadata({title:f.n,artist:f.art||"Músicas",artwork:f.capU?[{src:f.capU}]:[]})}catch(e){}}
+  function tocar(i,c){if(!fila[i])return;fil=c||null;atual=i;miniOff=false;au.src=fila[i].url;au.play().catch(()=>{});pintaMu()}
+  function prox(d){const L=filaDe();if(!L.length)return;const p=L.indexOf(fila[atual]);let n;
+    if(aleat&&L.length>1){do{n=Math.floor(Math.random()*L.length)}while(n===p)}else n=((p<0?0:p)+d+L.length)%L.length;tocar(fila.indexOf(L[n]),fil)}
+  function remover(i){const m=fila[i];if(!confirm("Remover esta música do aparelho?"))return;apagaMu(m);URL.revokeObjectURL(m.url);P().forEach(p=>{p.k=p.k.filter(k=>k!==m.k)});salvar();fila.splice(i,1);
     if(i===atual){au.pause();au.removeAttribute("src");au.load();atual=-1}else if(i<atual)atual--;pintaMu()}
+  /* folha: escolher playlists de uma música (m) ou músicas de uma playlist (l) */
+  const alt=(p,k)=>{if(k==null){toast("Aguarde a música terminar de salvar.");return}p.k=p.k.includes(k)?p.k.filter(x=>x!==k):p.k.concat(k);salvar();pintaPl();pintaMu()};
+  function pintaPl(){const rows=plModo==="m"?P().map(p=>[p.n,p.k.includes(plAlvo.k),()=>alt(p,plAlvo.k)]):fila.map(m=>[m.n,plAlvo.k.includes(m.k),()=>alt(plAlvo,m.k)]);
+    $("plL").replaceChildren(...(rows.length?rows.map(([n,on,f])=>{const b=el("button","","lin");b.type="button";b.append(el("span",n),el("b",on?"✓":"+"));b.onclick=f;return b}):[el("p",plModo==="m"?"Crie uma playlist abaixo.":"Adicione músicas primeiro.","vazio-msg")]))}
+  function abrePl(x,modo){plAlvo=x;plModo=modo;$("plT").textContent=modo==="m"?"Adicionar à playlist":"Músicas da playlist";$("fPl2").hidden=modo!=="m";pintaPl();if(!$("dPl").open)$("dPl").showModal()}
+  const novaPl=n=>{const p={id:uid(),n:n.slice(0,30),k:[]};P().push(p);return p};
+  $("fPl2").onsubmit=e=>{e.preventDefault();const n=$("plN2").value.trim();if(!n)return;const p=novaPl(n);if(plAlvo&&plAlvo.k!=null)p.k.push(plAlvo.k);salvar();$("plN2").value="";pintaPl();pintaMu()};
+  $("fPl").onsubmit=e=>{e.preventDefault();const n=$("plN").value.trim();if(!n)return;plAb=novaPl(n).id;salvar();$("plN").value="";pintaMu()};
+  $("plOk").onclick=()=>$("dPl").close();
+  const plAtual=()=>P().find(x=>x.id===plAb);
+  $("pdVolta").onclick=()=>{plAb=null;pintaMu()};
+  $("pdRen").onclick=()=>{const p=plAtual();if(!p)return;const n=(prompt("Nome da playlist",p.n)||"").trim();if(n){p.n=n.slice(0,30);salvar();pintaMu()}};
+  $("pdTocar").onclick=()=>{const p=plAtual(),L=p?itensPl(p):[];if(!L.length){toast("Playlist vazia.");return}tocar(fila.indexOf(L[0]),L)};
+  $("pdShuf").onclick=()=>{const p=plAtual(),L=p?itensPl(p):[];if(!L.length){toast("Playlist vazia.");return}aleat=true;tocar(fila.indexOf(L[Math.floor(Math.random()*L.length)]),L)};
+  $("pdAdd").onclick=()=>{const p=plAtual();if(p)abrePl(p,"l")};
+  $("pdDel").onclick=()=>{const p=plAtual();if(!p||!confirm("Apagar a playlist “"+p.n+"”? As músicas continuam no aparelho."))return;s.playlists=P().filter(x=>x!==p);plAb=null;salvar();pintaMu()};
+  document.querySelectorAll("[data-mu]").forEach(b=>b.onclick=()=>{muAba=b.dataset.mu;pintaMu()});
+  $("muFecha").onclick=()=>{muTela="l";pintaMu()};$("muPlP").onclick=()=>{if(fila[atual])abrePl(fila[atual],"m")};
+  $("muQ").oninput=()=>{muBusca=$("muQ").value;pintaMu()};
   const alterna=()=>{if(atual<0){if(fila.length)tocar(0);return}au.paused?au.play().catch(()=>{}):au.pause()};
   $("muPlay").onclick=alterna;$("miniPlay").onclick=alterna;
   $("muAnt").onclick=()=>{if(au.currentTime>3){au.currentTime=0}else prox(-1)};$("muProx").onclick=()=>prox(1);
@@ -1870,12 +2158,13 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
   $("jFechar").addEventListener("click",()=>{$("jMusP").hidden=true;setTimeout(pintaMini)});
   addEventListener("hashchange",()=>{$("jMusP").hidden=true});
   $("jmPlay").onclick=alterna;$("jmProx").onclick=()=>prox(1);$("jmAnt").onclick=()=>prox(-1);$("jmAdd").onclick=()=>$("muIn").click();
-  $("muIn").onchange=()=>{[...$("muIn").files].forEach(f=>{const m={n:f.name.replace(/\.[^.]+$/,""),url:URL.createObjectURL(f)};fila.push(m);guardaMu(m,f)});$("muIn").value="";
+  $("muIn").onchange=()=>{[...$("muIn").files].forEach(f=>{const m={n:f.name.replace(/\.[^.]+$/,""),url:URL.createObjectURL(f)};fila.push(m);guardaMu(m,f);aplicaTags(m,f)});$("muIn").value="";
     if(atual<0&&fila.length)tocar(0);else pintaMu()};
-  $("miniAbrir").onclick=()=>{location.hash="#musicas"};
+  $("miniAbrir").onclick=()=>{muTela="p";if(location.hash==="#musicas")pintaMu();else location.hash="#musicas"};
+  addEventListener("hashchange",()=>{if(location.hash!=="#musicas")muTela="l"});
   $("miniX").onclick=()=>{au.pause();miniOff=true;pintaMini()};
   au.addEventListener("play",()=>{miniOff=false;pintaMu()});au.addEventListener("pause",pintaMu);
-  au.addEventListener("ended",()=>{if(rep){au.currentTime=0;au.play().catch(()=>{})}else if(aleat||atual<fila.length-1)prox(1);else pintaMu()});
+  au.addEventListener("ended",()=>{if(rep){au.currentTime=0;au.play().catch(()=>{})}else{const L=filaDe();if(aleat||L.indexOf(fila[atual])<L.length-1)prox(1);else pintaMu()}});
   au.addEventListener("loadedmetadata",()=>{$("muT1").textContent=fmt(au.duration)});
   au.addEventListener("timeupdate",()=>{$("muT0").textContent=fmt(au.currentTime);if(!arrasta&&au.duration)$("muBar").value=Math.round(au.currentTime/au.duration*1000)});
   $("muBar").addEventListener("input",()=>{arrasta=true;if(au.duration)au.currentTime=$("muBar").value/1000*au.duration});
@@ -1885,43 +2174,74 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
   /* músicas salvas neste aparelho (IndexedDB) */
   const banco=new Promise((ok,no)=>{const r=indexedDB.open("meusite-musicas",1);r.onupgradeneeded=()=>r.result.createObjectStore("m",{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
   const falhaMu=()=>toast("Não consegui guardar essa música no aparelho.");
-  function guardaMu(m,arq){m.id=banco.then(d=>new Promise((ok,no)=>{const t=d.transaction("m","readwrite"),r=t.objectStore("m").add({n:m.n,arq});t.oncomplete=()=>ok(r.result);t.onabort=()=>no(t.error)}));m.id.catch(falhaMu);
+  function guardaMu(m,arq){m.id=banco.then(d=>new Promise((ok,no)=>{const t=d.transaction("m","readwrite"),r=t.objectStore("m").add({n:m.n,arq});t.oncomplete=()=>ok(r.result);t.onabort=()=>no(t.error)}));m.id.then(k=>{m.k=k}).catch(falhaMu);
     if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
   function apagaMu(m){Promise.all([banco,m.id]).then(([d,id])=>d.transaction("m","readwrite").objectStore("m").delete(id)).catch(()=>{})}
   banco.then(d=>{d.transaction("m").objectStore("m").openCursor().onsuccess=e=>{const c=e.target.result;
-    if(!c){pintaMu();return}fila.push({n:c.value.n,url:URL.createObjectURL(c.value.arq),id:Promise.resolve(c.key)});c.continue()}}).catch(()=>{});
+    if(!c){pintaMu();return}const v=c.value,it={n:v.n,url:URL.createObjectURL(v.arq),id:Promise.resolve(c.key),k:c.key,art:v.art||"",cap:v.cap||null,capU:v.cap?URL.createObjectURL(v.cap):""};fila.push(it);if(!v.tag)aplicaTags(it,v.arq);c.continue()}}).catch(()=>{});
 
   /* ---------- Escola ---------- */
   const E=()=>{if(!s.esc)s.esc={t:[],n:[]};return s.esc};
-  let escAba="t";
+  let escTipo="t",escFil="x",escAba="g",escBim=(m=>m<4?1:m<7?2:m<9?3:4)(new Date().getMonth());
   function prazo(dt,h0){const d=Math.round((dt-h0)/864e5),dm=new Date(dt).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
     return d<0?"atrasada · "+dm:d===0?"hoje":d===1?"amanhã":"em "+d+" dias · "+dm}
-  function pintaEsc(){const e=E(),h0=dia0().getTime();
+  const avg=a=>a.length?a.reduce((x,n)=>x+n.v,0)/a.length:null,fm=v=>v==null?"–":v.toFixed(1).replace(".",","),ptc=(a,b)=>a.localeCompare(b,"pt-BR"),nbim=n=>n.b||1;
+  const alvoEsc=()=>{const m=E().al&&E().al.media;return m>0?m:6};
+  function preencheAluno(){const a=E().al||{};$("alN").value=a.nome||"";$("alE").value=a.escola||"";$("alS").value=a.serie||"";$("alT").value=a.turma||"";$("alTu").value=a.turno||"Manhã";$("alM").value=a.media?String(a.media).replace(".",","):""}
+  function pintaEsc(){const e=E(),h0=dia0().getTime(),al=e.al||{},alvo=alvoEsc();
     document.querySelectorAll("[data-esc]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.esc===escAba)));
-    $("escT").hidden=escAba!=="t";$("escN").hidden=escAba!=="n";
+    document.querySelectorAll("[data-bim]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.bim===escBim)));
+    document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===escTipo)));
+    document.querySelectorAll("[data-ef]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ef===escFil)));
+    $("escT").hidden=escAba!=="g";$("escA").hidden=escAba!=="a";$("escC").hidden=escAba!=="c";$("escN").hidden=escAba!=="n";
     $("escMats").replaceChildren(...[...new Set(e.t.map(x=>x.m).concat(e.n.map(x=>x.m)))].map(m=>{const o=document.createElement("option");o.value=m;return o}));
-    const L=e.t.slice().sort((a,b)=>((a.ok?1:0)-(b.ok?1:0))||((a.dt||9e15)-(b.dt||9e15)));
-    const pend=e.t.filter(x=>!x.ok).length;$("escRes").textContent=e.t.length?(pend?pend+(pend>1?" tarefas pendentes":" tarefa pendente"):"Tudo feito! 🎉"):"";
-    $("escTLista").replaceChildren(...(L.length?L.map(t=>{
-      const late=!t.ok&&t.dt&&t.dt<h0,r=el("div","","es-t"+(t.ok?" ok":"")+(late?" late":"")),c=document.createElement("input");c.type="checkbox";c.checked=!!t.ok;c.setAttribute("aria-label","Concluída");
+    /* geral */
+    const pend=e.t.filter(x=>!x.ok),pt=pend.filter(x=>x.k!=="c"),pc=pend.filter(x=>x.k==="c"),com=pend.filter(x=>x.dt).sort((a,b)=>a.dt-b.dt),prox=com[0];
+    $("esOla").textContent=al.nome?"Olá, "+al.nome.split(" ")[0]+"! 👋":"Resumo escolar";$("esMed").textContent=fm(avg(e.n));$("esPend").textContent=pt.length;
+    $("esBimL").textContent=escBim+"º bimestre";$("esBimM").textContent=fm(avg(e.n.filter(n=>nbim(n)===escBim)));$("esProx").textContent=prox?prazo(prox.dt,h0).split(" · ")[0]:"–";
+    $("esProxL").replaceChildren(...(com.length?com.slice(0,3).map(t=>{const r=el("div","","es-t"+(t.dt<h0?" late":"")),x=el("div","","es-tx");x.append(el("strong",(t.k==="c"?"📖 ":"")+t.d),el("small",t.m+" · "+prazo(t.dt,h0)));r.append(x);return r}):[el("p","Nenhum prazo marcado.","vazio-msg")]));
+    /* conteúdo (tarefas + conteúdos) */
+    $("etD").placeholder=escTipo==="c"?"Conteúdo (ex.: Equação do 2º grau)":"Tarefa";$("etDt").setAttribute("aria-label",escTipo==="c"?"Data da prova":"Data de entrega");
+    const L=e.t.filter(x=>escFil==="x"||(escFil==="c"?x.k==="c":x.k!=="c")).sort((a,b)=>((a.ok?1:0)-(b.ok?1:0))||((a.dt||9e15)-(b.dt||9e15)));
+    $("escRes").textContent=e.t.length?(pend.length?[pt.length&&pt.length+(pt.length>1?" tarefas pendentes":" tarefa pendente"),pc.length&&pc.length+(pc.length>1?" conteúdos a estudar":" conteúdo a estudar")].filter(Boolean).join(" · "):"Tudo feito! 🎉"):"";
+    $("escTLista").replaceChildren(...(L.length?L.map(t=>{const cont=t.k==="c",
+      late=!t.ok&&t.dt&&t.dt<h0,r=el("div","","es-t"+(t.ok?" ok":"")+(late?" late":"")),c=document.createElement("input");c.type="checkbox";c.checked=!!t.ok;c.setAttribute("aria-label",cont?"Estudado":"Concluída");
       c.onchange=()=>{t.ok=c.checked;salvar();pintaEsc()};
-      const x=el("div","","es-tx");x.append(el("strong",t.d),el("small",t.m+(t.dt?" · "+prazo(t.dt,h0):"")));
-      const d=el("button","✕","ib");d.type="button";d.setAttribute("aria-label","Apagar tarefa");d.onclick=()=>{e.t=e.t.filter(y=>y!==t);salvar();pintaEsc()};
-      r.append(c,x,d);return r}):[el("p","Nenhuma tarefa. Adicione a primeira acima.","vazio-msg")]));
-    const g={};e.n.forEach(n=>(g[n.m]=g[n.m]||[]).push(n));
-    const ms=Object.keys(g).sort((a,b)=>a.localeCompare(b,"pt-BR")),med=a=>a.reduce((x,n)=>x+n.v,0)/a.length;
-    const cards=ms.map(m=>{const c=el("div","","card es-mat"),h=el("div","","es-mh"),md=med(g[m]);
-      h.append(el("strong",m),el("span",md.toFixed(1).replace(".",","),"es-med "+(md>=6?"ok":"mau")));c.append(h);
-      const ch=el("div","","es-notas");g[m].forEach(n=>{const b=el("button",String(n.v).replace(".",",")+" ✕","es-nota");b.type="button";b.setAttribute("aria-label","Apagar nota "+n.v);
-        b.onclick=()=>{e.n=e.n.filter(y=>y!==n);salvar();pintaEsc()};ch.append(b)});c.append(ch);return c});
-    if(e.n.length){const geral=med(e.n),c=el("div","","es-geral");c.append(el("small","Média geral"),el("b",geral.toFixed(1).replace(".",","),geral>=6?"ok":"mau"));cards.unshift(c)}
-    $("escNLista").replaceChildren(...(cards.length?cards:[el("p","Nenhuma nota ainda. Adicione a primeira acima.","vazio-msg")]))}
-  document.querySelectorAll("[data-esc]").forEach(b=>b.onclick=()=>{escAba=b.dataset.esc;pintaEsc()});
+      const x=el("div","","es-tx");x.append(el("strong",(cont?"📖 ":"")+t.d),el("small",(cont?"Conteúdo · ":"")+t.m+(t.dt?" · "+prazo(t.dt,h0):"")));
+      const d=el("button","✕","ib");d.type="button";d.setAttribute("aria-label","Apagar");d.onclick=()=>{e.t=e.t.filter(y=>y!==t);salvar();pintaEsc()};
+      r.append(c,x,d);return r}):[el("p","Nada por aqui. Adicione uma tarefa ou conteúdo acima.","vazio-msg")]));
+    /* aluno */
+    $("alNome").textContent=al.nome||"Aluno";$("alAv").textContent=inicial(al.nome||"A");
+    $("alSub").textContent=[al.serie,al.turma&&"Turma "+al.turma,al.turno].filter(Boolean).join(" · ")||"Preencha os dados abaixo";$("alEsc").textContent=al.escola||"";
+    /* notas (por bimestre) */
+    const nB=e.n.filter(n=>nbim(n)===escBim),gb={};nB.forEach(n=>(gb[n.m]=gb[n.m]||[]).push(n));const mB=avg(nB);
+    $("bimTit").textContent="Média do "+escBim+"º bimestre";$("bimMed").textContent=fm(mB);
+    $("bimSt").textContent=mB==null?"Sem notas neste bimestre":mB>=alvo?"Acima da média ✅ (meta "+fm(alvo)+")":"Abaixo da média ⚠️ (meta "+fm(alvo)+")";
+    $("bimGeral").textContent=fm(avg(e.n));$("bimQtd").textContent=nB.length;$("enBtn").textContent="Adicionar nota ao "+escBim+"º bimestre";
+    $("bimLista").replaceChildren(...(Object.keys(gb).length?Object.keys(gb).sort(ptc).map(m=>{const v=avg(gb[m]),r=el("div","","es-br"),h=el("div","","es-bh"),tr=el("div","","trilho"),i=el("i"),ch=el("div","","es-notas");
+      i.style.width=Math.min(100,v*10)+"%";i.style.background=v>=alvo?"#22c55e":"var(--danger)";tr.append(i);h.append(el("strong",m),el("b",fm(v),v>=alvo?"ok":"mau"));
+      gb[m].forEach(n=>{const b=el("button",String(n.v).replace(".",",")+" ✕","es-nota");b.type="button";b.setAttribute("aria-label","Apagar nota "+n.v);b.onclick=()=>{e.n=e.n.filter(y=>y!==n);salvar();pintaEsc()};ch.append(b)});
+      r.append(h,tr,ch);if(v<alvo)r.append(el("small","Faltam "+fm(alvo-v)+" ponto(s) para a meta"));return r}):[el("p","Nenhuma nota neste bimestre. Adicione a primeira acima.","vazio-msg")]));
+    const all=[...new Set(e.n.map(n=>n.m))].sort(ptc);
+    if(!all.length)$("bimAno").replaceChildren(el("p","Sem notas lançadas.","vazio-msg"));
+    else{const ano=el("div","","es-ano");["Matéria","1º","2º","3º","4º","Média"].forEach(t=>ano.append(el("small",t,"h")));
+      all.forEach(m=>{const bs=[1,2,3,4].map(b=>avg(e.n.filter(n=>n.m===m&&nbim(n)===b))),ok=bs.filter(v=>v!=null),an=ok.length?ok.reduce((a,v)=>a+v,0)/ok.length:null;
+        ano.append(el("strong",m));bs.concat([an]).forEach(v=>ano.append(el("span",fm(v),v==null?"":v>=alvo?"ok":"mau")))});
+      $("bimAno").replaceChildren(ano)}}
+  document.querySelectorAll("[data-esc]").forEach(b=>b.onclick=()=>{escAba=b.dataset.esc;if(escAba==="a")preencheAluno();pintaEsc()});
+  document.querySelectorAll("[data-bim]").forEach(b=>b.onclick=()=>{escBim=+b.dataset.bim;pintaEsc()});
+  document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{escTipo=b.dataset.k;pintaEsc()});
+  document.querySelectorAll("[data-ef]").forEach(b=>b.onclick=()=>{escFil=b.dataset.ef;pintaEsc()});
+  $("esVerC").onclick=()=>{escAba="c";pintaEsc()};
   $("fEscT").onsubmit=e=>{e.preventDefault();const m=$("etM").value.trim(),d=$("etD").value.trim();if(!m||!d)return;
-    E().t.push({id:uid(),m,d,dt:$("etDt").value?new Date($("etDt").value+"T00:00:00").getTime():0,ok:0});salvar();$("etD").value="";$("etDt").value="";pintaEsc()};
+    const it={id:uid(),m,d,dt:$("etDt").value?new Date($("etDt").value+"T00:00:00").getTime():0,ok:0};if(escTipo==="c")it.k="c";
+    E().t.push(it);salvar();$("etD").value="";$("etDt").value="";pintaEsc()};
   $("fEscN").onsubmit=e=>{e.preventDefault();const m=$("enM").value.trim(),v=num2($("enV").value);
     if(!m||!(v>=0&&v<=10)){toast("Digite uma nota de 0 a 10.");return}
-    E().n.push({id:uid(),m,v:Math.round(v*10)/10});salvar();$("enV").value="";pintaEsc()};
+    E().n.push({id:uid(),m,v:Math.round(v*10)/10,b:escBim});salvar();$("enV").value="";pintaEsc()};
+  $("fAluno").onsubmit=e=>{e.preventDefault();const m=num2($("alM").value);
+    E().al={nome:$("alN").value.trim(),escola:$("alE").value.trim(),serie:$("alS").value.trim(),turma:$("alT").value.trim(),turno:$("alTu").value,media:m>0&&m<=10?m:6};
+    salvar();toast("Dados do aluno salvos ✅");pintaEsc()};
 
   /* ---------- Apps ---------- */
   let apEdit=false;
@@ -1941,32 +2261,103 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
   const F=()=>{if(!Array.isArray(s.fin))s.fin=[];return s.fin};
   const CAT={d:["Alimentação","Transporte","Lazer","Escola","Saúde","Compras","Outros"],r:["Mesada","Salário","Presente","Outros"]};
   let fiTipo="d",fiAno=new Date().getFullYear(),fiMesN=new Date().getMonth();
+  let fiAba="g",fiFil="t";
+  const FC=()=>{if(!s.finCfg)s.finCfg={lim:0};return s.finCfg};
+  const doMes=x=>{const d=new Date(x.dt);return d.getFullYear()===fiAno&&d.getMonth()===fiMesN};
+  const nomeMes=()=>{const mm=new Date(fiAno,fiMesN,1).toLocaleDateString("pt-BR",{month:"long"});return mm.charAt(0).toUpperCase()+mm.slice(1)};
+  function linhaFin(x){const r=el("div","","fi-l"),t=el("div","","fi-tx"),d=new Date(x.dt);
+    t.append(el("strong",x.d||x.c),el("small",x.c+" · "+d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})));
+    const v=el("b",(x.t==="d"?"− ":"+ ")+dinheiro(x.v),x.t==="d"?"neg":"pos"),b=el("button","✕","ib");b.type="button";b.setAttribute("aria-label","Apagar lançamento");
+    b.onclick=()=>{if(!confirm("Apagar este lançamento?"))return;s.fin=F().filter(y=>y!==x);salvar();pintaFin()};
+    r.append(el("span",x.t==="d"?"💸":"💰","fi-ic"),t,v,b);return r}
+  function limEl(des){const lim=FC().lim||0;if(!(lim>0))return[];const c=el("div","","card fi-lim"),tr=el("div","","trilho"),i=el("i"),p=des/lim;
+    i.style.width=Math.min(100,Math.round(p*100))+"%";i.style.background=p>1?"var(--danger)":p>.8?"#f59e0b":"#22c55e";tr.append(i);
+    c.append(el("small","Limite de gastos do mês"),el("strong",dinheiro(des)+" de "+dinheiro(lim)),tr,el("small",p>1?"Passou "+dinheiro(des-lim)+" do limite":"Restam "+dinheiro(lim-des)));return[c]}
   function pintaFin(){
+    document.querySelectorAll("[data-fi]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.fi===fiAba)));
+    document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===fiFil)));
+    $("fiG").hidden=fiAba!=="g";$("fiA").hidden=fiAba!=="a";$("fiO").hidden=fiAba!=="o";
     document.querySelectorAll("#fiTipo button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===fiTipo)));
     const cur=$("fiC").value;$("fiC").replaceChildren(...CAT[fiTipo].map(c=>{const o=document.createElement("option");o.value=o.textContent=c;return o}));if(CAT[fiTipo].includes(cur))$("fiC").value=cur;
-    {const mm=new Date(fiAno,fiMesN,1).toLocaleDateString("pt-BR",{month:"long"});$("fiMes").textContent=mm.charAt(0).toUpperCase()+mm.slice(1)+" de "+fiAno}
-    const L=F().filter(x=>{const d=new Date(x.dt);return d.getFullYear()===fiAno&&d.getMonth()===fiMesN}).sort((a,b)=>b.dt-a.dt);
+    $("fiMes").textContent=nomeMes()+" de "+fiAno;$("fiAdMes").textContent="Lançando em "+nomeMes()+" de "+fiAno;
+    const L=F().filter(doMes).sort((a,b)=>b.dt-a.dt);
     const rec=L.filter(x=>x.t==="r").reduce((a,x)=>a+x.v,0),des=L.filter(x=>x.t==="d").reduce((a,x)=>a+x.v,0),sd=rec-des;
     $("fiSaldo").textContent=dinheiro(sd);$("fiSaldo").className=sd<0?"neg":"";$("fiRec").textContent=dinheiro(rec);$("fiDes").textContent=dinheiro(des);
+    $("fiLimG").replaceChildren(...limEl(des));$("fiLimO").replaceChildren(...limEl(des));
     const cats={};L.filter(x=>x.t==="d").forEach(x=>cats[x.c]=(cats[x.c]||0)+x.v);
     const top=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,5);$("fiGrafCard").hidden=!top.length;
     if(top.length){const seg=el("div","","uso-seg"),lst=el("div","","uso-lista");
       top.forEach(([n,v],i)=>{const f=el("i");f.style.flex=String(v);f.style.background=CORES[i];seg.append(f);
         const r=el("div","","uso-l"),d=el("i");d.style.background=CORES[i];r.append(d,el("span",n),el("b",dinheiro(v)),el("em",Math.round(v/des*100)+"%"));lst.append(r)});
       $("fiGraf").replaceChildren(el("p","Para onde foi o dinheiro","ct-tit"),seg,lst)}
-    $("fiLista").replaceChildren(...(L.length?L.map(x=>{const r=el("div","","fi-l"),t=el("div","","fi-tx"),d=new Date(x.dt);
-      t.append(el("strong",x.d||x.c),el("small",x.c+" · "+d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})));
-      const v=el("b",(x.t==="d"?"− ":"+ ")+dinheiro(x.v),x.t==="d"?"neg":"pos"),b=el("button","✕","ib");b.type="button";b.setAttribute("aria-label","Apagar lançamento");
-      b.onclick=()=>{if(!confirm("Apagar este lançamento?"))return;s.fin=F().filter(y=>y!==x);salvar();pintaFin()};
-      r.append(el("span",x.t==="d"?"💸":"💰","fi-ic"),t,v,b);return r}):[el("p","Nenhum lançamento neste mês.","vazio-msg")]))}
+    $("fiUlt").replaceChildren(...(L.length?L.slice(0,5).map(linhaFin):[el("p","Nenhum lançamento neste mês.","vazio-msg")]));$("fiVer").hidden=L.length<=5;
+    const H=L.filter(x=>fiFil==="t"||x.t===fiFil);
+    $("fiLista").replaceChildren(...(H.length?H.map(linhaFin):[el("p","Nenhum lançamento neste mês.","vazio-msg")]));
+    const A=F().filter(x=>new Date(x.dt).getFullYear()===fiAno),
+      ms=Array.from({length:12},(_,m)=>{const l=A.filter(x=>new Date(x.dt).getMonth()===m);return{r:l.filter(x=>x.t==="r").reduce((a,x)=>a+x.v,0),d:l.filter(x=>x.t==="d").reduce((a,x)=>a+x.v,0)}}),
+      mx=Math.max(1,...ms.map(x=>Math.max(x.r,x.d))),tr=ms.reduce((a,x)=>a+x.r,0),td=ms.reduce((a,x)=>a+x.d,0);
+    $("fiAnoTit").textContent="Resumo de "+fiAno;$("fiAr").textContent=dinheiro(tr);$("fiAd").textContent=dinheiro(td);$("fiAs").textContent=dinheiro(tr-td);
+    $("fiAno").replaceChildren(...ms.map((x,m)=>{const c=el("div","","fi-col"+(m===fiMesN?" at":"")),b=el("div","","fi-bars"),r=el("i"),d=el("i");
+      r.style.height=Math.round(x.r/mx*100)+"%";r.style.background="#22c55e";d.style.height=Math.round(x.d/mx*100)+"%";d.style.background="var(--danger)";b.append(r,d);c.append(b,el("small","JFMAMJJASOND"[m]));return c}));
+    $("fiApaga").textContent="🗑 Apagar lançamentos de "+nomeMes();$("fiApaga").hidden=!L.length}
   document.querySelectorAll("#fiTipo button").forEach(b=>b.onclick=()=>{fiTipo=b.dataset.t;pintaFin()});
+  document.querySelectorAll("[data-fi]").forEach(b=>b.onclick=()=>{fiAba=b.dataset.fi;if(fiAba==="o")$("fiLim").value=FC().lim?String(FC().lim).replace(".",","):"";pintaFin()});
+  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{fiFil=b.dataset.f;pintaFin()});
+  $("fiVer").onclick=()=>{fiAba="a";pintaFin()};
   $("fiAnt").onclick=()=>{fiMesN--;if(fiMesN<0){fiMesN=11;fiAno--}pintaFin()};
   $("fiProx").onclick=()=>{fiMesN++;if(fiMesN>11){fiMesN=0;fiAno++}pintaFin()};
   $("fFin").onsubmit=e=>{e.preventDefault();const v=num($("fiV").value);if(!(v>0)){toast("Digite um valor maior que zero.");return}
     const agora=new Date(),dt=(agora.getFullYear()===fiAno&&agora.getMonth()===fiMesN)?agora.getTime():new Date(fiAno,fiMesN,1,12).getTime();
-    F().push({id:uid(),t:fiTipo,v:Math.round(v*100)/100,c:$("fiC").value,d:$("fiD").value.trim(),dt});salvar();$("fiV").value="";$("fiD").value="";pintaFin()};
+    F().push({id:uid(),t:fiTipo,v:Math.round(v*100)/100,c:$("fiC").value,d:$("fiD").value.trim(),dt});salvar();$("fiV").value="";$("fiD").value="";toast("Lançamento adicionado ✅");pintaFin()};
+  $("fLim").onsubmit=e=>{e.preventDefault();const t=$("fiLim").value.trim(),v=t?num(t):0;if(!(v>=0)){toast("Valor inválido.");return}
+    FC().lim=Math.round(v*100)/100;salvar();toast(v?"Limite salvo ✅":"Limite removido");pintaFin()};
+  $("fiApaga").onclick=()=>{if(!confirm("Apagar TODOS os lançamentos de "+nomeMes()+"?"))return;s.fin=F().filter(x=>!doMes(x));salvar();pintaFin()};
 
-  const mostra=()=>{const h=location.hash.slice(1);if(h==="escola")pintaEsc();else if(h==="meusapps")pintaApps();else if(h==="financeiro")pintaFin();else if(h==="musicas")pintaMu();pintaMini()};
+  /* ---------- Notas ---------- */
+  const NC=["#fde68a","#fecdd3","#bfdbfe","#bbf7d0","#e9d5ff","#fed7aa"];
+  const N=()=>{if(!Array.isArray(s.notas))s.notas=[];return s.notas};
+  let ntAtual=null,ntCor=0,ntPin=0,ntQ="";
+  function pintaNotas(){const q=ntQ.trim().toLowerCase(),L=N().filter(n=>!q||(n.t+" "+n.x).toLowerCase().includes(q)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.d-a.d);
+    $("ntGrade").replaceChildren(...(L.length?L.map(n=>{const b=el("button","","nt");b.type="button";b.style.background=NC[n.c]||NC[0];
+      if(n.t)b.append(el("strong",n.t));if(n.x)b.append(el("p",n.x));b.append(el("small",new Date(n.d).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})));if(n.pin)b.append(el("span","📌","pin"));
+      b.onclick=()=>abreNota(n);return b}):[el("p",N().length?"Nada encontrado.":"Nenhuma nota ainda. Toque em “+ Nova”.","vazio-msg")]));
+    $("ntCard").textContent=N().length?N().length+(N().length===1?" nota":" notas"):"Ideias e lembretes"}
+  function pintaCores(){$("ntCores").replaceChildren(...NC.map((c,i)=>{const b=el("button");b.type="button";b.style.background=c;b.setAttribute("aria-label","Cor "+(i+1));b.setAttribute("aria-pressed",String(i===ntCor));b.onclick=()=>{ntCor=i;pintaCores()};return b}));
+    $("ntPin").setAttribute("aria-pressed",String(!!ntPin))}
+  function abreNota(n){ntAtual=n||null;ntCor=n?n.c:0;ntPin=n?n.pin:0;$("ntT").value=n?n.t:"";$("ntX").value=n?n.x:"";$("ntDel").hidden=!n;pintaCores();$("dNota").showModal()}
+  $("ntNova").onclick=()=>abreNota(null);$("ntQ").oninput=()=>{ntQ=$("ntQ").value;pintaNotas()};
+  $("ntPin").onclick=()=>{ntPin=ntPin?0:1;pintaCores()};$("ntCan").onclick=()=>$("dNota").close();
+  $("ntDel").onclick=()=>{if(!ntAtual||!confirm("Apagar esta nota?"))return;s.notas=N().filter(x=>x!==ntAtual);salvar();$("dNota").close();pintaNotas()};
+  $("fNota").onsubmit=e=>{e.preventDefault();const t=$("ntT").value.trim(),x=$("ntX").value.trim();if(!t&&!x){$("dNota").close();return}
+    if(ntAtual)Object.assign(ntAtual,{t,x,c:ntCor,pin:ntPin,d:Date.now()});else N().push({id:uid(),t,x,c:ntCor,pin:ntPin,d:Date.now()});
+    salvar();$("dNota").close();pintaNotas()};
+
+  /* ---------- Metas ---------- */
+  const M=()=>{if(!Array.isArray(s.metas))s.metas=[];return s.metas};
+  let mtAba="a";
+  function pintaMetas(){const L=M(),h0=dia0().getTime(),ok=L.filter(m=>m.ok).length;
+    $("mtRes").textContent=ok+" de "+L.length;$("mtBar").style.width=(L.length?Math.round(ok/L.length*100):0)+"%";
+    $("mtCard").textContent=L.length?(L.length-ok)+(L.length-ok===1?" meta ativa":" metas ativas"):"Objetivos e progresso";
+    document.querySelectorAll("[data-mt]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mt===mtAba)));
+    const V=L.filter(m=>!!m.ok===(mtAba==="c")).sort((a,b)=>(a.dt||9e15)-(b.dt||9e15));
+    $("mtLista").replaceChildren(...(V.length?V.map(m=>{
+      const c=el("div","","mt"+(m.ok?" ok":"")+(!m.ok&&m.dt&&m.dt<h0?" late":"")),l=el("div","","mt-l"),tx=el("div","","mt-tx"),tr=el("div","","trilho"),bar=el("i"),bt=el("div","","mt-b");
+      bar.style.width=Math.min(100,Math.round(m.a/m.al*100))+"%";tr.append(bar);
+      tx.append(el("strong",m.t),el("small",m.al>1?m.a+" de "+m.al+(m.u?" "+m.u:""):(m.ok?"Concluída":"Em andamento")));
+      if(m.dt&&!m.ok)tx.append(el("small",prazo(m.dt,h0),"pz"));
+      l.append(el("span",m.i||"🎯","mt-ico"),tx);c.append(l);if(m.al>1)c.append(tr);
+      const mud=d=>{m.a=Math.max(0,Math.min(m.al,m.a+d));if(m.a>=m.al&&!m.ok){m.ok=1;toast("Meta concluída! 🎉")}salvar();pintaMetas()};
+      if(m.ok){const r=el("button","Reabrir","sec");r.type="button";r.onclick=()=>{m.ok=0;m.a=Math.max(0,m.al-1);salvar();pintaMetas()};bt.append(r)}
+      else if(m.al>1){const mn=el("button","−","menos"),mx=el("button","+ 1");mn.type=mx.type="button";mn.setAttribute("aria-label","Diminuir");mn.onclick=()=>mud(-1);mx.onclick=()=>mud(1);bt.append(mn,mx)}
+      else{const f=el("button","✓ Concluir");f.type="button";f.onclick=()=>mud(1);bt.append(f)}
+      bt.append(ib("✕","Apagar meta",()=>{if(!confirm("Apagar esta meta?"))return;s.metas=M().filter(y=>y!==m);salvar();pintaMetas()}));
+      c.append(bt);return c}):[el("p",mtAba==="a"?"Nenhuma meta ativa. Crie a primeira acima.":"Nenhuma meta concluída ainda.","vazio-msg")]))}
+  document.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{mtAba=b.dataset.mt;pintaMetas()});
+  $("fMeta").onsubmit=e=>{e.preventDefault();const t=$("mtT").value.trim();if(!t)return;
+    M().push({id:uid(),t,i:$("mtI").value,al:Math.max(1,parseInt($("mtA").value,10)||1),a:0,u:$("mtU").value.trim(),dt:$("mtD").value?new Date($("mtD").value+"T00:00:00").getTime():0,ok:0});
+    salvar();$("mtT").value="";$("mtA").value="";$("mtU").value="";$("mtD").value="";mtAba="a";pintaMetas()};
+
+  const mostra=()=>{const h=location.hash.slice(1);if(h==="escola")pintaEsc();else if(h==="meusapps")pintaApps();else if(h==="financeiro")pintaFin();else if(h==="musicas")pintaMu();else if(h==="notas")pintaNotas();else if(h==="areas"){pintaNotas();pintaMetas()}else if(h==="metas")pintaMetas();pintaMini()};
   addEventListener("hashchange",mostra);mostra();
 })();
 $("apagar").addEventListener("click",()=>{if(!confirmar){uso={dias:{},ultimo:""};guardarUso();painel()}});
