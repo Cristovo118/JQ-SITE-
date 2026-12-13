@@ -1406,6 +1406,25 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
 .gc-bts button{padding:12px;border-radius:18px}#gcBar{background:linear-gradient(90deg,#14532d,#166534)}
 .msg.chamada{border-radius:20px}.msg.chamada .txt{font-weight:700}
 </style>
+<style>
+/* tela de ligação: visual novo */
+#dLig{background:radial-gradient(80% 45% at 50% 24%,hsl(var(--lh) 75% 34% / .75),transparent 70%),linear-gradient(180deg,#0d1530,#070a16 60%,#05070f)}
+#dLig .lig{padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
+#dLig .lig-topo .ib{width:46px;height:46px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
+#dLig .lig-tipo{font-size:.85rem;font-weight:600;opacity:.65}
+#dLig .lig-av .av{width:156px;height:156px;border:3px solid rgba(255,255,255,.85);box-shadow:0 0 0 10px hsl(var(--lh) 80% 60% / .16),0 24px 60px rgba(0,0,0,.55)}
+#dLig h2{font-size:2.3rem;margin:20px 0 8px}
+#dLig.on-call #ligEstado,#dLig.on-call.gc #ligEstado{font-size:1.15rem;font-variant-numeric:tabular-nums;padding:5px 18px;border-radius:99px;color:#d1fae5;background:rgba(16,185,129,.14);border-color:rgba(52,211,153,.35)}
+#dLig .lig-dica{font-size:.72rem;opacity:.5;margin-bottom:12px}
+#dLig #ligVideo{border-radius:20px;border:1px solid rgba(255,255,255,.14);margin-bottom:10px}
+#dLig .lig-botoes{max-width:400px;padding:16px 8px 40px;gap:40px 6px;border-radius:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#dLig .redonda{width:64px;height:64px;border-radius:22px;transition:transform .12s,background .15s}
+#dLig .redonda:active{transform:scale(.93)}
+#dLig .redonda.cinza{background:rgba(255,255,255,.12)}
+#dLig .redonda[aria-pressed="true"]{background:#fff;color:#0b1020}
+#dLig .redonda.vermelha{background:#e5484d;box-shadow:0 10px 28px rgba(229,72,77,.4)}
+#dLig .redonda small{margin-top:8px;font-weight:600;color:#fff;opacity:.85}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3298,7 +3317,7 @@ const firebaseConfig = {
   try{db.ref(".info/connected").on("value",sn=>{const l=lig;if(sn.val()!==true||!l||!l.ses||!l.ref)return;
     const r=l.ref.child("off/"+eu.uid);r.onDisconnect().set(l.ses).then(()=>{if(lig===l)return r.remove()}).catch(()=>{})})}catch(e){}
   function telaLig(l){
-    $("dLig").classList.remove("gc");$("ligGrade").hidden=true;document.querySelector("#dLig .lig-tipo").textContent="Ligação de voz · v4";
+    $("dLig").classList.remove("gc");$("ligGrade").hidden=true;document.querySelector("#dLig .lig-tipo").textContent="Ligação de voz";
     root.style.setProperty("--lh",matiz(l.c.nome));$("ligAv").replaceChildren(avUid(l.c.uid,l.c.nome));$("ligNome").textContent=l.c.nome;
     $("ligAtender").hidden=!l.chegando;$("ligMudo").hidden=l.chegando;$("ligAlto").hidden=$("ligMenuBtn").hidden=l.chegando;$("ligMenu").hidden=true;$("ligAlto").setAttribute("aria-pressed",String(altoOn));$("ligDesTxt").textContent=l.chegando?"Recusar":"Desligar";
     mudoUI(false);$("ligLink").hidden=true;$("ligTela").hidden=$("ligAdd").hidden=l.chegando;$("ligTela").setAttribute("aria-pressed","false");$("dLig").classList.remove("on-call","com-tela");
