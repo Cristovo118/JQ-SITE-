@@ -1424,6 +1424,15 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
 #dLig .redonda[aria-pressed="true"]{background:#fff;color:#0b1020}
 #dLig .redonda.vermelha{background:#e5484d;box-shadow:0 10px 28px rgba(229,72,77,.4)}
 #dLig .redonda small{margin-top:8px;font-weight:600;color:#fff;opacity:.85}
+.ed-bar{display:flex;gap:8px;margin:10px 0}.ed-bar button{flex:1;padding:10px 4px;border-radius:14px}
+.np-emo{display:flex;justify-content:space-between;margin:8px 0}.np-emo button{background:var(--soft);padding:6px 10px;border-radius:12px;font-size:1.2rem}
+.msg .arq{display:block;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.14);color:inherit;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+#dPost .folha,#dImgEnv .folha{border-radius:28px 28px 0 0}
+#dPost #postTxt{border-radius:18px;border-width:1px;font-size:1.05rem;min-height:110px}
+#dPost .np-rodape .sec{flex:1;border-radius:16px}
+#dPost .row,#dImgEnv .row{display:flex;flex-direction:row-reverse;gap:10px}
+#dPost .row button:first-child,#dImgEnv .row button:first-child{flex:1;border-radius:16px;padding:14px}
+#dImgEnv #envPrev{width:100%;max-height:42vh;object-fit:contain;background:#000;border-radius:20px}
 </style>
 </head>
 <body>
@@ -1786,6 +1795,7 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
     <h2 id="tPost">Nova postagem</h2>
     <div class="np-cab"><span id="npAv"></span><div><strong id="npNome"></strong><small>Visível para seus amigos</small></div></div>
     <textarea id="postTxt" rows="3" maxlength="500" placeholder="No que você está pensando?" aria-label="Texto da postagem"></textarea>
+    <div class="np-emo" id="npEmo"><button type="button">😂</button><button type="button">❤</button><button type="button">🔥</button><button type="button">👏</button><button type="button">😎</button><button type="button">🎮</button></div>
     <div class="np-cores" id="npCores" role="group" aria-label="Cor de fundo"></div>
     <div class="prev" id="postPrev"></div>
     <label class="chk"><input type="checkbox" id="npStory"> Publicar como story (some em 24h)</label>
@@ -1976,7 +1986,7 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
 
 <dialog id="dImgEnv" aria-label="Enviar imagem">
   <form class="folha" id="fImgEnv">
-    <img id="envPrev" alt="Prévia da imagem"><label class="chk"><input type="checkbox" id="envHD"> Enviar em HD <small id="envTam" class="muted"></small></label>
+    <img id="envPrev" alt="Prévia da imagem"><div class="ed-bar"><button type="button" class="sec" data-ed="girar">↻ Girar</button><button type="button" class="sec" data-ed="espelhar">⇋ Espelhar</button><button type="button" class="sec" data-ed="pb">◐ P&amp;B</button></div><label class="chk"><input type="checkbox" id="envHD"> Enviar em HD <small id="envTam" class="muted"></small></label>
     <input id="envLeg" maxlength="200" placeholder="Adicionar legenda (opcional)" aria-label="Legenda">
     <div class="row" style="margin-top:14px"><button>Enviar</button><button type="button" class="sec" data-fechar>Cancelar</button></div>
   </form>
@@ -2021,11 +2031,12 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
     <button type="button" class="linha-btn" id="aImg"><img class="jqi" data-ic="imagem" alt=""> Imagem da galeria</button>
     <button type="button" class="linha-btn" id="aCam"><img class="jqi" data-ic="foto" alt=""> Tirar foto</button>
     <button type="button" class="linha-btn" id="aArq"><img class="jqi" data-ic="audio" alt=""> Escolher áudio salvo</button>
+    <button type="button" class="linha-btn" id="aDoc">📎 Enviar arquivo (até 3 MB)</button>
     <button type="button" class="linha-btn" id="aEnq"><img class="jqi" data-ic="enquete" alt=""> Enquete</button>
     <button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button>
   </div>
 </dialog>
-<input type="file" id="audArq" accept="audio/*" hidden>
+<input type="file" id="audArq" accept="audio/*" hidden><input type="file" id="docIn" hidden>
 <dialog id="dLigFb" aria-label="Ligação sem microfone"><div class="folha"><h2>📞 Microfone bloqueado</h2><p class="muted">O app onde você abriu o site não liberou o microfone, então a ligação não consegue usar sua voz. Abra pelo Chrome para ligar — sua conta e conversas são as mesmas.</p>
 <a class="linha-btn" id="lfChrome" href="#" style="text-decoration:none">🌐 Abrir no Chrome <span aria-hidden="true">›</span></a><button type="button" class="linha-btn" id="lfCopiar">🔗 Copiar link do site</button><button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
 <dialog id="dAudFb" aria-label="Gravar áudio"><div class="folha"><h2>🎤 Gravar áudio</h2><p class="muted">Este app não liberou o microfone para o site. Use o gravador do celular — o áudio é enviado do mesmo jeito.</p>
@@ -3670,7 +3681,8 @@ const firebaseConfig = {
       if(m.img){const im=new Image();im.src=m.img;im.alt="Figurinha";im.className="mfig";im.decoding="async";im.onload=segueImg();b.append(im)}
       else if(/^jq:\d\d$/.test(m.e||"")&&STICK[m.e.slice(3)]){const im=new Image();im.src=STICK[m.e.slice(3)];im.alt="Figurinha";im.className="mfig";im.decoding="async";im.onload=segueImg();b.append(im)}
       else b.append(el("span",m.e||m.t,"emo-big"));
-    }else if(tipo==="aud"){b.append(player(m.aud,m.dur))}
+    }else if(tipo==="aud"&&m.e==="arq"){const a=el("a","📎 "+(m.leg||"arquivo")+"  ⬇","arq");a.href="data:application/octet-stream;base64,"+String(m.aud||"").split(",").pop();a.download=m.leg||"arquivo";b.append(a)}
+    else if(tipo==="aud"){b.append(player(m.aud,m.dur))}
     else if(tipo==="enq"&&m.enq){const w=el("div","","enq"),vt=m.voto||{},tot=Object.keys(vt).length;w.append(el("strong","📊 "+m.enq.q));
       Object.values(m.enq.o||{}).forEach((o,i)=>{const n=Object.values(vt).filter(x=>x===i).length,bt=el("button","","enq-o"+(vt[eu.uid]===i?" eu":"")),bar=el("i");bt.type="button";bar.style.width=(tot?n/tot*100:0)+"%";
         bt.append(bar,el("span",o),el("b",String(n)));bt.onclick=ev=>{ev.stopPropagation();caminho().child(k+"/voto/"+eu.uid).set(vt[eu.uid]===i?null:i).catch(falha)};w.append(bt)});
@@ -3695,7 +3707,7 @@ const firebaseConfig = {
     if(meu&&aba==="privado"&&aberto&&!aberto.grupo){const v=el("span",m.visto?"✓✓":"✓","visto"+(m.visto?" sim":""));v.title=m.visto?"Lida":"Enviada";v.setAttribute("aria-label",v.title);meta.append(v)}
     const mais=el("button","⋮","mais");mais.type="button";mais.setAttribute("aria-label","Opções da mensagem");mais.onclick=()=>menu(k);
     meta.append(mais);b.append(meta);
-    b.onclick=e=>{if(tipo==="call"||e.target.closest("button,img,.aud"))return;menu(k)};
+    b.onclick=e=>{if(tipo==="call"||e.target.closest("button,img,.aud,a"))return;menu(k)};
     row.append(b);return row}
   const DIA24=864e5,expirou=m=>Date.now()+desvio-tempo(m)>=DIA24;
   const chaveConv=()=>aba==="global"?"global":(aberto&&aberto.id)||"";
@@ -3802,11 +3814,22 @@ const firebaseConfig = {
   $("aImg").onclick=()=>{$("dAnexo").close();pegar("chatIn")};$("aCam").onclick=()=>{$("dAnexo").close();pegar("chatIn",1)};
 
   $("aArq").onclick=()=>{$("dAnexo").close();$("audArq").click()};
-  let imgFile=null;const gerarImg=()=>{const h=$("envHD").checked;return lerImagem(imgFile,h?2048:1280,false,"image/jpeg",h?.95:.9)};
+  let imgFile=null;const gerarImg=()=>{const h=$("envHD").checked;return lerImagem(imgFile,h?2048:1280,false,"image/jpeg",h?.95:.9).then(async u=>{for(const op of edits)u=await editar(u,op);return u})};
+  let edits=[];
+  const editar=(u,op)=>new Promise((ok,er)=>{const i=new Image();i.onerror=er;i.onload=()=>{const g=op==="girar",c=document.createElement("canvas");c.width=g?i.height:i.width;c.height=g?i.width:i.height;const x=c.getContext("2d");
+    if(g){x.translate(c.width,0);x.rotate(Math.PI/2)}if(op==="espelhar"){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(i,0,0);
+    if(op==="pb"){const d=x.getImageData(0,0,c.width,c.height),v=d.data;for(let n=0;n<v.length;n+=4)v[n]=v[n+1]=v[n+2]=v[n]*.3+v[n+1]*.59+v[n+2]*.11;x.putImageData(d,0,0)}
+    ok(c.toDataURL("image/jpeg",.92))};i.src=u});
+  let editando=false;
+  document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=async()=>{if(editando||!imgPend)return;editando=true;
+    try{imgPend=await editar(imgPend,b.dataset.ed);edits.push(b.dataset.ed);$("envPrev").src=imgPend;tamImg()}catch(e){toast("Não consegui editar.")}editando=false});
+  $("aDoc").onclick=()=>{$("dAnexo").close();$("docIn").click()};
+  $("docIn").onchange=()=>{const f=$("docIn").files[0];$("docIn").value="";if(!f)return;if(f.size>3*1024*1024){toast("Arquivo muito grande (máx. 3 MB).");return}
+    const r=new FileReader();r.onload=()=>{const n=f.name.slice(0,100);push({tipo:"aud",e:"arq",aud:r.result,leg:n,dur:0,t:"📎 "+n})};r.onerror=()=>toast("Não consegui ler o arquivo.");r.readAsDataURL(f)};
   const tamImg=()=>{$("envTam").textContent="("+Math.round(imgPend.length*.75/1024)+" KB)"};
   $("envHD").onchange=async()=>{try{imgPend=await gerarImg();$("envPrev").src=imgPend;tamImg()}catch(e){toast("Não consegui gerar em HD.")}};
   $("chatIn").onchange=async()=>{const f=$("chatIn").files[0];$("chatIn").value="";if(!f)return;
-    try{imgFile=f;$("envHD").checked=false;imgPend=await gerarImg();$("envPrev").src=imgPend;tamImg();$("envLeg").value="";$("dImgEnv").showModal()}
+    try{imgFile=f;edits=[];$("envHD").checked=false;imgPend=await gerarImg();$("envPrev").src=imgPend;tamImg();$("envLeg").value="";$("dImgEnv").showModal()}
     catch(e){toast("Não consegui ler essa imagem.")}};
   $("fImgEnv").onsubmit=e=>{e.preventDefault();const leg=$("envLeg").value.trim().slice(0,200);
     if(imgPend)push({tipo:"img",img:imgPend,leg,t:leg||"📷 Foto"});imgPend="";$("dImgEnv").close()};
@@ -4465,6 +4488,10 @@ function ajusta(){q=0;if(!c.clientHeight)return;const u=c.querySelector(".uso"),
   if(sobra())c.style.overflowY="auto";else c.style.overflowY=""}
 const pede=()=>{if(!q)q=requestAnimationFrame(ajusta)};
 new ResizeObserver(pede).observe(c);new MutationObserver(pede).observe(c,{childList:true,subtree:true});addEventListener("load",pede)})();
+</script>
+<script>
+document.getElementById("npEmo").onclick=e=>{const b=e.target.closest("button"),t=document.getElementById("postTxt");if(!b||t.value.length+b.textContent.length>500)return;
+  t.setRangeText(b.textContent,t.selectionStart,t.selectionEnd,"end");t.dispatchEvent(new Event("input",{bubbles:true}))};
 </script>
 </body>
 </html>
