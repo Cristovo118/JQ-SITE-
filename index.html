@@ -3298,7 +3298,7 @@ const firebaseConfig = {
   try{db.ref(".info/connected").on("value",sn=>{const l=lig;if(sn.val()!==true||!l||!l.ses||!l.ref)return;
     const r=l.ref.child("off/"+eu.uid);r.onDisconnect().set(l.ses).then(()=>{if(lig===l)return r.remove()}).catch(()=>{})})}catch(e){}
   function telaLig(l){
-    $("dLig").classList.remove("gc");$("ligGrade").hidden=true;document.querySelector("#dLig .lig-tipo").textContent="Ligação de voz · v3";
+    $("dLig").classList.remove("gc");$("ligGrade").hidden=true;document.querySelector("#dLig .lig-tipo").textContent="Ligação de voz · v4";
     root.style.setProperty("--lh",matiz(l.c.nome));$("ligAv").replaceChildren(avUid(l.c.uid,l.c.nome));$("ligNome").textContent=l.c.nome;
     $("ligAtender").hidden=!l.chegando;$("ligMudo").hidden=l.chegando;$("ligAlto").hidden=$("ligMenuBtn").hidden=l.chegando;$("ligMenu").hidden=true;$("ligAlto").setAttribute("aria-pressed",String(altoOn));$("ligDesTxt").textContent=l.chegando?"Recusar":"Desligar";
     mudoUI(false);$("ligLink").hidden=true;$("ligTela").hidden=$("ligAdd").hidden=l.chegando;$("ligTela").setAttribute("aria-pressed","false");$("dLig").classList.remove("on-call","com-tela");
@@ -3517,11 +3517,12 @@ const firebaseConfig = {
     recuperaMic()}
   let pegandoMic=false;
   async function recuperaMic(){const o=lig||gc;if(!o||!o.mic||pegandoMic||document.visibilityState!=="visible")return;
-    const velho=o.mic.getAudioTracks()[0];if(!velho||velho.readyState!=="ended")return;pegandoMic=true;
+    const velho=o.mic.getAudioTracks()[0];if(!velho||(velho.readyState!=="ended"&&!velho.muted))return;pegandoMic=true;
     try{const m=await microfone(),novo=m.getAudioTracks()[0];if((lig||gc)!==o){novo.stop();return}
       novo.enabled=velho.enabled;o.mic=m;
       const pcs=o===gc?Object.values(o.pares).map(p=>p.pc):[o.pc].filter(Boolean);
-      for(const pc of pcs)for(const sn of pc.getSenders())if(sn.track===velho)await sn.replaceTrack(novo)
+      for(const pc of pcs)for(const sn of pc.getSenders())if(sn.track===velho)await sn.replaceTrack(novo);
+      velho.stop()
     }catch(e){}finally{pegandoMic=false}}
   setInterval(mantemAudio,3000);
   document.addEventListener("visibilitychange",()=>{setTimeout(mantemAudio,300);
@@ -3529,7 +3530,7 @@ const firebaseConfig = {
   ["ligAudio","ligMusAudio"].forEach(id=>$(id).addEventListener("pause",()=>setTimeout(mantemAudio,500)));
   /* ---- som inaudível durante a chamada: o Chrome do celular passa a contar como "tocando áudio" ---- */
   let vivo=null;
-  function somVivo(){if(!vivo){const R=8000,N=R*10,b=new DataView(new ArrayBuffer(44+N*2));
+  function somVivo(){return;if(!vivo){const R=8000,N=R*10,b=new DataView(new ArrayBuffer(44+N*2));
       const txt=(p,t)=>[...t].forEach((c,i)=>b.setUint8(p+i,c.charCodeAt(0)));
       txt(0,"RIFF");b.setUint32(4,36+N*2,true);txt(8,"WAVEfmt ");b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);
       b.setUint32(24,R,true);b.setUint32(28,R*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);txt(36,"data");b.setUint32(40,N*2,true);
