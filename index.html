@@ -3298,7 +3298,7 @@ const firebaseConfig = {
   try{db.ref(".info/connected").on("value",sn=>{const l=lig;if(sn.val()!==true||!l||!l.ses||!l.ref)return;
     const r=l.ref.child("off/"+eu.uid);r.onDisconnect().set(l.ses).then(()=>{if(lig===l)return r.remove()}).catch(()=>{})})}catch(e){}
   function telaLig(l){
-    $("dLig").classList.remove("gc");$("ligGrade").hidden=true;document.querySelector("#dLig .lig-tipo").textContent="Ligação de voz";
+    $("dLig").classList.remove("gc");$("ligGrade").hidden=true;document.querySelector("#dLig .lig-tipo").textContent="Ligação de voz · v3";
     root.style.setProperty("--lh",matiz(l.c.nome));$("ligAv").replaceChildren(avUid(l.c.uid,l.c.nome));$("ligNome").textContent=l.c.nome;
     $("ligAtender").hidden=!l.chegando;$("ligMudo").hidden=l.chegando;$("ligAlto").hidden=$("ligMenuBtn").hidden=l.chegando;$("ligMenu").hidden=true;$("ligAlto").setAttribute("aria-pressed",String(altoOn));$("ligDesTxt").textContent=l.chegando?"Recusar":"Desligar";
     mudoUI(false);$("ligLink").hidden=true;$("ligTela").hidden=$("ligAdd").hidden=l.chegando;$("ligTela").setAttribute("aria-pressed","false");$("dLig").classList.remove("on-call","com-tela");
@@ -3317,7 +3317,7 @@ const firebaseConfig = {
     if(l.negFn){l.negIn.off("child_added",l.negFn);l.negFn=null}
     if(l.musOn){l.musOn=false;if(l.ref)l.ref.child("musica").set(null).catch(()=>{})}
     l.sMus=null;
-    const pc=l.pc=new RTCPeerConnection(ICE);
+    const pc=l.pc=new RTCPeerConnection(ICE);somVivo();
     l.micS=l.mic.getTracks().map(t=>pc.addTrack(t,l.mic));l.nAud=0;l.mT=null;falaReg("eu","eu",$("ligMudo"));
     /* 2ª linha de áudio reservada para a música: assim ela entra sem renegociar a conexão */
     if(of){try{l.mT=pc.addTransceiver("audio",{direction:"sendrecv"})}catch(e){}}
@@ -3338,10 +3338,11 @@ const firebaseConfig = {
       if(st==="failed"){if(l.ligou)recuperar(l);else{toast("Não deu para conectar nesta rede.");encerrar(true)}}};
     return pc}
   /* a conexão caiu: tenta de novo por até 90 s (quem fez a ligação refaz a oferta) */
-  function recuperar(l){if(l.recT)return;estadoLig("Reconectando…");const desde=Date.now();
+  function recuperar(l){if(l.recT)return;estadoLig("Reconectando…");
     l.recT=setInterval(()=>{if(lig!==l||(l.pc&&l.pc.connectionState==="connected")){clearInterval(l.recT);l.recT=0;return}
-      if(Date.now()-desde>90000){toast("A ligação caiu.");encerrar(true);return}
       if(!l.recebida&&!l.reent&&l.mic&&navigator.onLine!==false){l.reent=true;reentrar(l).catch(()=>{}).finally(()=>{l.reent=false})}},12000)}
+  /* ligação já atendida só acaba no botão (de um dos dois); antes disso ainda pode desistir */
+  function desistir(l,msg){if(lig!==l)return;if(l.ligou){recuperar(l);return}toast(msg);encerrar(true)}
   function acompanhar(l){
     const vistos=new Set();
     l.fn=l.ref.on("value",async sn=>{const v=sn.val();if(lig!==l)return;
@@ -3349,7 +3350,7 @@ const firebaseConfig = {
       if(v.sala&&!l.migrou){l.migrou=1;const g={gid:v.sala,nome:"Chamada com "+l.c.nome},mi=l.mini;encerrar(false);entrarGC(g,false,mi);return}
       /* a outra pessoa sumiu (fechou ou está recarregando a página): espera um pouco antes de desligar */
       const some=!!(v.off&&v.ses&&v.off[l.c.uid]&&v.off[l.c.uid]===v.ses[l.c.uid]);
-      if(some&&!l.offT){l.offT=setTimeout(()=>{if(lig===l&&!(l.pc&&l.pc.connectionState==="connected")){toast("A ligação caiu.");encerrar(!l.chegando)}},90000);if(l.ligou&&!(l.pc&&l.pc.connectionState==="connected"))estadoLig("Reconectando…")}
+      if(some&&!l.offT){l.offT=setTimeout(()=>{if(lig===l&&!l.ligou&&!(l.pc&&l.pc.connectionState==="connected")){toast("A ligação caiu.");encerrar(!l.chegando)}},90000);if(l.ligou&&!(l.pc&&l.pc.connectionState==="connected"))estadoLig("Reconectando…")}
       if(!some&&l.offT){clearTimeout(l.offT);l.offT=0}
       const rj=v.rj;
       if(rj&&rj.by!==eu.uid&&rj.n!==l.rjVisto&&rj.offer&&l.mic){l.rjVisto=rj.n;await responder(l,rj);return}
@@ -3359,9 +3360,9 @@ const firebaseConfig = {
         if(rj&&rj.by===eu.uid&&rj.n===l.rjN&&rj.answer&&!l.rjOk){l.rjOk=true;await l.pc.setRemoteDescription(rj.answer)}
         if(!l.recebida&&v.answer&&!l.respondida){l.respondida=true;estadoLig("Conectando…");await l.pc.setRemoteDescription(v.answer)}
         if(l.pc.remoteDescription)Object.entries((v.ice||{})[l.c.uid]||{}).forEach(([k,c])=>{if(!vistos.has(k)){vistos.add(k);l.pc.addIceCandidate(c).catch(()=>{})}})
-      }catch(e){toast("Falha na ligação.");encerrar(true)}},()=>{})}
+      }catch(e){desistir(l,"Falha na ligação.")}},()=>{})}
   function encerrar(avisar){
-    const l=lig;if(!l)return;lig=null;
+    const l=lig;if(!l)return;lig=null;somVivoPara();
     clearTimeout(l.limite);clearTimeout(l.offT);clearInterval(l.recT);clearInterval(l.relogio);clearInterval(l.toque);svGrava("jq_lig",null);
     if(l.fn)l.ref.off("value",l.fn);if(l.negFn)l.negIn.off("child_added",l.negFn);if(l.tela)l.tela.getTracks().forEach(t=>t.stop());$("ligVideo").hidden=true;$("ligVideo").srcObject=null;$("dLig").classList.remove("on-call","com-tela");
     if(l.pc)l.pc.close();if(l.mic)l.mic.getTracks().forEach(t=>t.stop());$("ligAudio").srcObject=null;$("ligMusAudio").srcObject=null;falaDel("r");falaDel("eu");$("ligAv").classList.remove("falando");$("ligMudo").classList.remove("falando");$("ligMusChip").hidden=true;$("ligMenu").hidden=true;altoOn=false;altoRotas();
@@ -3390,8 +3391,8 @@ const firebaseConfig = {
       const velho=l.pc,pc=conexao(l);if(velho)velho.close();
       await pc.setRemoteDescription(rj.offer);ligaMT(l);await pc.setLocalDescription(await pc.createAnswer());
       await l.ref.child("rj/answer").set({type:pc.localDescription.type,sdp:pc.localDescription.sdp});
-      clearTimeout(l.limite);l.limite=setTimeout(()=>{if(lig===l&&!l.t0){toast("A ligação caiu.");encerrar(true)}},90000)
-    }catch(e){toast("A ligação caiu.");encerrar(true)}}
+      clearTimeout(l.limite);l.limite=setTimeout(()=>{if(lig===l&&!l.t0)desistir(l,"A ligação caiu.")},90000)
+    }catch(e){desistir(l,"A ligação caiu.")}}
   async function reentrar(l){
     l.t0Salvo=l.t0||l.t0Salvo;l.t0=null;clearTimeout(l.limite);clearInterval(l.relogio);l.relogio=0;l.rjOk=false;l.rjN=db.ref().push().key;l.ses=db.ref().push().key;
     await l.ref.update({ice:null,tela:null,musica:null,["off/"+eu.uid]:null,["ses/"+eu.uid]:l.ses});
@@ -3399,12 +3400,12 @@ const firebaseConfig = {
     const velho=l.pc,pc=conexao(l,true);if(velho)velho.close();
     await pc.setLocalDescription(await pc.createOffer());
     await l.ref.child("rj").set({n:l.rjN,by:eu.uid,offer:{type:pc.localDescription.type,sdp:pc.localDescription.sdp}});
-    l.limite=setTimeout(()=>{if(lig===l&&!l.t0){toast("A ligação caiu.");encerrar(true)}},90000)}
+    l.limite=setTimeout(()=>{if(lig===l&&!l.t0)desistir(l,"A ligação caiu.")},90000)}
   async function voltar(l){
     try{l.mic=await microfone()}catch(e){if(lig!==l)return;l.precisaToque=true;estadoLig("Toque para voltar à ligação");$("ligAtender").hidden=false;if(l.mini)expandir();return}
     if(lig!==l){l.mic.getTracks().forEach(t=>t.stop());return}
     l.precisaToque=false;$("ligAtender").hidden=true;acompanhar(l);
-    try{await reentrar(l)}catch(e){toast("Não deu para voltar à ligação.");encerrar(true)}}
+    try{await reentrar(l)}catch(e){desistir(l,"Não deu para voltar à ligação.")}}
   async function retomarLig(sv){
     try{const ref=db.ref("privados/"+sv.id+"/"+sv.k),v=(await ref.get()).val();
       if(!v||v.fim||!v.answer||lig||gc){svGrava("jq_lig",null);return}
@@ -3526,6 +3527,17 @@ const firebaseConfig = {
   document.addEventListener("visibilitychange",()=>{setTimeout(mantemAudio,300);
     if(document.visibilityState==="visible"&&lig&&lig.ligou&&lig.pc&&/disconnected|failed/.test(lig.pc.connectionState))recuperar(lig)});
   ["ligAudio","ligMusAudio"].forEach(id=>$(id).addEventListener("pause",()=>setTimeout(mantemAudio,500)));
+  /* ---- som inaudível durante a chamada: o Chrome do celular passa a contar como "tocando áudio" ---- */
+  let vivo=null;
+  function somVivo(){if(!vivo){const R=8000,N=R*10,b=new DataView(new ArrayBuffer(44+N*2));
+      const txt=(p,t)=>[...t].forEach((c,i)=>b.setUint8(p+i,c.charCodeAt(0)));
+      txt(0,"RIFF");b.setUint32(4,36+N*2,true);txt(8,"WAVEfmt ");b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);
+      b.setUint32(24,R,true);b.setUint32(28,R*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);txt(36,"data");b.setUint32(40,N*2,true);
+      for(let i=0;i<N;i++)b.setInt16(44+i*2,Math.round(40*Math.sin(2*Math.PI*30*i/R)),true);
+      vivo=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));vivo.loop=true}
+    if(vivo.paused)vivo.play().catch(()=>{})}
+  function somVivoPara(){if(vivo)vivo.pause()}
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&((lig&&!lig.chegando)||gc))somVivo()});
   /* ---- menu das três barras ---- */
   $("ligMenuBtn").onclick=e=>{e.stopPropagation();const m=$("ligMenu");m.hidden=!m.hidden;$("ligMenuBtn").setAttribute("aria-expanded",String(!m.hidden))};
   $("ligMenu").addEventListener("click",()=>{$("ligMenu").hidden=true;$("ligMenuBtn").setAttribute("aria-expanded","false")});
@@ -4096,6 +4108,7 @@ const firebaseConfig = {
   const sinal=(c,u,p,tipo,d)=>gcRef(c.g.gid,"sig/"+u).push({de:eu.uid,s:c.s,para:p.s,tipo,d:JSON.stringify(d)}).catch(()=>{});
   function parGC(c,u,sessao,nome){
     if(c.pares[u]){if(c.pares[u].s===sessao)return c.pares[u];fechaPar(c,u)}
+    somVivo();
     const pc=new RTCPeerConnection(ICE),audio=document.createElement("audio"),p=c.pares[u]={pc,audio,s:sessao,nome:nome||"Pessoa",fila:[],nAud:0};
     audio.autoplay=true;audio.onpause=()=>setTimeout(mantemAudio,500);document.body.append(audio);
     c.mic.getTracks().forEach(t=>pc.addTrack(t,c.mic));
@@ -4160,7 +4173,7 @@ const firebaseConfig = {
       if(!Object.keys(atual).length)db.ref("gmsg/"+g.gid).push({uid:eu.uid,nome:meuNome,em:agora,tipo:"txt",t:"📞 Iniciei uma chamada em grupo"}).catch(()=>{});
     }catch(e){falhaPost(e);if(gc===c)sairGC()}}
   function sairGC(){
-    const c=gc;if(!c)return;gc=null;svGrava("jq_gc",null);
+    const c=gc;if(!c)return;gc=null;somVivoPara();svGrava("jq_gc",null);
     Object.entries(c.pares).forEach(([u,p])=>{try{sinal(c,u,p,"bye",{})}catch(e){}});
     Object.keys(fala).forEach(falaDel);
     c.offs.forEach(f=>f());Object.keys(c.pares).forEach(u=>fechaPar(c,u));
