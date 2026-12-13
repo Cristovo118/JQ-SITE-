@@ -1566,6 +1566,14 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
 @keyframes midG{to{transform:rotate(360deg)}}
 .mid-load.err::before{display:none}.mid-load.err{background:rgba(120,20,30,.85);text-align:center;max-width:80%}
 </style>
+<style id="yt-css">
+#ytDock{position:fixed;z-index:80;left:-400px;top:0;width:220px;height:220px;border-radius:26px;overflow:hidden;background:#000;opacity:0;pointer-events:none;box-shadow:0 24px 54px rgba(0,0,0,.55),0 0 0 2px rgba(255,255,255,.18)}
+#ytDock.vis{opacity:1}
+#ytDock iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none}
+#muV2.com-yt #muCdW{visibility:hidden}
+#dYt textarea{min-height:110px;resize:vertical}
+#dYt .row{display:flex;gap:10px;margin-top:10px}#dYt .row button{flex:1}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1898,6 +1906,12 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
 </nav>
 
 <dialog id="dAc" aria-labelledby="acT"><div class="folha"><h2 id="acT"></h2><div id="acL"></div><button type="button" class="sec" id="acX" style="width:100%;margin-top:12px">Cancelar</button></div></dialog>
+<dialog id="dYt" aria-labelledby="ytT"><div class="folha"><h2 id="ytT">Adicionar do YouTube</h2>
+<p class="muted">Cole o link da música (ou vários, um por linha). Ela toca aqui dentro do app, sem abrir o YouTube.</p>
+<textarea id="ytLinks" rows="4" placeholder="https://youtu.be/..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Links do YouTube"></textarea>
+<p class="muted" id="ytMsg" role="status" style="min-height:1.3em;margin-top:8px"></p>
+<div class="row"><button type="button" class="sec" id="ytCola">Colar</button><button type="button" id="ytAdd">Adicionar</button></div>
+<button type="button" class="sec" data-fechar style="width:100%;margin-top:12px">Fechar</button></div></dialog>
 <dialog id="dPl" aria-labelledby="plT"><div class="folha"><h2 id="plT">Playlist</h2><div id="plL"></div>
   <form class="row" id="fPl2" style="margin-top:12px"><input id="plN2" placeholder="Nova playlist" maxlength="30" autocomplete="off"><button>Criar</button></form>
   <button type="button" id="plOk" style="width:100%;margin-top:12px">Pronto</button></div></dialog>
@@ -2070,6 +2084,7 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
   </div>
 </dialog>
 <dialog id="dLigAdd" aria-label="Adicionar pessoa à chamada"><div class="folha"><h2>Adicionar à chamada</h2><p class="muted">A ligação vira uma chamada em grupo (até 6 pessoas). A pessoa recebe um convite no chat.</p><div id="laLista"></div><button type="button" class="sec" data-fechar style="margin-top:12px">Cancelar</button></div></dialog>
+<div id="ytDock" aria-hidden="true"><div id="ytAlvo"></div></div>
 <audio id="ligAudio" autoplay playsinline></audio><audio id="ligMusAudio" autoplay playsinline></audio>
 <dialog id="dLigMu" aria-label="Compartilhar música na ligação"><div class="folha"><h2>Músicas na ligação</h2><p class="muted" id="lmEstado"></p><div id="lmCtl"></div><div id="lmLista"></div><button type="button" class="sec" data-fechar style="margin-top:12px">Fechar</button></div></dialog>
 <div id="gcPainel" popover="manual" role="group" aria-label="Chamada em grupo">
@@ -2654,15 +2669,127 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
   const au=new Audio();au.preload="metadata";
   let fila=[],atual=-1,aleat=false,rep=false,miniOff=false,arrasta=false;
   let letraOn=false,letraDados=null,letraKey="",letraIdx=-1,letraRolaEm=0;
+
+  /* ---------- YouTube dentro do player: cola o link e toca no app ---------- */
+  let ytP=null,ytReady=false,ytIni="",ytTocando=false,ytTimer=0,ytApiP=null,ytRaf=0,ytErros=0;
+  const ehYT=()=>{const f=fila[atual];return !!(f&&f.yt)};
+  const pausado=()=>ehYT()?!ytTocando:au.paused;
+  const tAtual=()=>ehYT()?((ytReady&&ytP&&ytP.getCurrentTime&&ytP.getCurrentTime())||0):au.currentTime;
+  const tDur=()=>ehYT()?((ytReady&&ytP&&ytP.getDuration&&ytP.getDuration())||0):au.duration;
+  const tPara=x=>{if(ehYT()){try{if(ytReady&&ytP)ytP.seekTo(x,true)}catch(e){}}else au.currentTime=x};
+  function ytApi(){
+    if(window.YT&&window.YT.Player)return Promise.resolve();
+    if(ytApiP)return ytApiP;
+    ytApiP=new Promise((ok,no)=>{
+      const ant=window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady=()=>{try{ant&&ant()}catch(e){}ok()};
+      const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";
+      sc.onerror=()=>{ytApiP=null;no(new Error("api"))};document.head.appendChild(sc);
+      setTimeout(()=>{if(!(window.YT&&window.YT.Player)){ytApiP=null;no(new Error("tempo"))}},15000)});
+    return ytApiP}
+  async function ytCarrega(m){
+    ytTocando=false;ytPulso();
+    try{await ytApi()}catch(e){toast("Não consegui conectar ao YouTube. Confira a internet.");return}
+    if(fila[atual]!==m)return;
+    if(ytP){if(ytReady)ytP.loadVideoById(m.yt);return}
+    ytIni=m.yt;
+    const o={width:"100%",height:"100%",videoId:m.yt,
+      playerVars:{autoplay:1,playsinline:1,controls:0,rel:0,modestbranding:1,fs:0,disablekb:1,iv_load_policy:3},
+      events:{onReady:ytPronto,onStateChange:ytEstado,onError:ytErro}};
+    if(/^https?:/.test(location.origin))o.playerVars.origin=location.origin;
+    ytP=new YT.Player("ytAlvo",o)}
+  function ytPronto(){ytReady=true;const f=fila[atual];
+    try{if(!f||!f.yt)ytP.pauseVideo();else if(f.yt!==ytIni)ytP.loadVideoById(f.yt)}catch(e){}
+    pintaMu()}
+  function ytEstado(e){
+    const f=fila[atual];if(!f||!f.yt)return;const st=e.data;
+    if(st===1){ytTocando=true;ytErros=0;miniOff=false;ytDados()}
+    else if(st===2||st===5)ytTocando=false;
+    else if(st===0){ytTocando=false;ytPulso();acabou();return}
+    ytPulso();ytTick();pintaMu()}
+  function ytErro(e){
+    const c=e&&e.data,f=fila[atual];if(!f||!f.yt)return;
+    ytTocando=false;ytPulso();
+    toast(c===101||c===150?"O dono desse vídeo não deixa tocar fora do YouTube.":c===100?"Esse vídeo não existe mais ou é privado.":c===153?"O YouTube não aceitou este endereço. Abra o app pelo link publicado (https).":"Não consegui tocar esse vídeo.");
+    pintaMu();
+    const L=filaDe();if(L.length>1&&++ytErros<L.length)setTimeout(()=>{if(fila[atual]===f)prox(1)},1300)}
+  function ytPulso(){
+    if(ytTocando&&!ytTimer)ytTimer=setInterval(ytTick,400);
+    else if(!ytTocando&&ytTimer){clearInterval(ytTimer);ytTimer=0}}
+  function ytTick(){
+    if(!ehYT()||!ytReady||!ytP||!ytP.getCurrentTime)return;
+    let a=0,d=0;try{a=ytP.getCurrentTime()||0;d=ytP.getDuration()||0}catch(e){return}
+    letraTick();$("muT0").textContent=fmt(a);$("muT1").textContent=fmt(d);
+    if(!arrasta&&d)$("muBar").value=Math.round(a/d*1000);pBar()}
+  function ytParar(){ytTocando=false;ytPulso();try{if(ytP&&ytReady&&ytP.pauseVideo)ytP.pauseVideo()}catch(e){}}
+  function ytDados(){const f=fila[atual];if(!f||!f.yt||!f.sem||!ytP||!ytP.getVideoData)return;
+    try{const d=ytP.getVideoData();if(d&&d.title){ytAplica(f,d.title,d.author);salvar();pintaMu()}}catch(e){}}
+  function ytAplica(m,tit,autor){
+    tit=String(tit||"").trim();if(!tit)return;
+    const dividido=/^(.+?)\s[-–—]\s(.+)$/.test(tit);
+    const canal=String(autor||"").replace(/\s*-\s*Topic$/i,"").replace(/VEVO$/i,"").trim();
+    m.n=tit;m.art=dividido?"":canal;m.sem=0;
+    const e=(Array.isArray(s.ytMus)?s.ytMus:[]).find(x=>x.yt===m.yt);if(e){e.n=m.n;e.art=m.art;delete e.sem}}
+  const ytItem=e=>({n:e.n||"Vídeo do YouTube",art:e.art||"",yt:e.yt,sem:e.sem?1:0,k:"yt:"+e.yt,id:Promise.resolve("yt:"+e.yt),url:"",cap:null,capU:"https://i.ytimg.com/vi/"+e.yt+"/mqdefault.jpg"});
+  function ytCarregaLista(){(Array.isArray(s.ytMus)?s.ytMus:[]).forEach(e=>{if(e&&/^[\w-]{11}$/.test(e.yt||"")&&!fila.some(m=>m.k==="yt:"+e.yt))fila.push(ytItem(e))})}
+  function ytApaga(m){s.ytMus=(Array.isArray(s.ytMus)?s.ytMus:[]).filter(x=>x.yt!==m.yt)}
+  function ytId(x){
+    x=String(x||"").trim();
+    if(/^[\w-]{11}$/.test(x))return x;
+    let u;try{u=new URL(/^https?:\/\//i.test(x)?x:"https://"+x)}catch(e){return null}
+    const h=u.hostname.toLowerCase().replace(/^(www|m|music)\./,"");let v=null;
+    if(h==="youtu.be")v=u.pathname.split("/")[1];
+    else if(h==="youtube.com"||h==="youtube-nocookie.com"){
+      if(u.pathname==="/watch")v=u.searchParams.get("v");
+      else{const r=u.pathname.match(/^\/(?:shorts|embed|live|v)\/([\w-]{11})/);v=r&&r[1]}}
+    return v&&/^[\w-]{11}$/.test(v)?v:null}
+  async function ytMeta(id){
+    const url="https://www.youtube.com/watch?v="+id;
+    for(const B of ["https://www.youtube.com/oembed?format=json&url=","https://noembed.com/embed?url="]){
+      try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);
+        const r=await fetch(B+encodeURIComponent(url),{signal:c.signal});clearTimeout(tm);
+        if(!r.ok)continue;const j=await r.json();if(j&&j.title)return{t:j.title,a:j.author_name||""}}catch(e){}}
+    return null}
+  async function ytNome(m){const r=await ytMeta(m.yt);if(r&&fila.includes(m)&&m.sem){ytAplica(m,r.t,r.a);salvar();pintaMu()}}
+  function abreYt(){$("ytLinks").value="";$("ytMsg").textContent="";$("dYt").showModal();ytApi().catch(()=>{})}
+  function ytAdiciona(){
+    const toks=$("ytLinks").value.split(/[\s,]+/).filter(Boolean);
+    const ids=[...new Set(toks.map(ytId).filter(Boolean))];
+    if(!ids.length){$("ytMsg").textContent=toks.some(x=>/[?&]list=/.test(x))?"Esse é um link de playlist. Cole o link de cada música.":"Não achei nenhum link do YouTube válido. Cole o link do vídeo (youtube.com ou youtu.be).";return}
+    const novos=[];
+    ids.forEach(id=>{if(fila.some(m=>m.k==="yt:"+id))return;
+      const e={yt:id,n:"Vídeo do YouTube",art:"",sem:1};
+      if(!Array.isArray(s.ytMus))s.ytMus=[];s.ytMus.push(e);
+      const m=ytItem(e);fila.push(m);novos.push(m)});
+    salvar();$("dYt").close();
+    toast(novos.length?(novos.length===1?"Música adicionada do YouTube.":novos.length+" músicas adicionadas do YouTube."):"Essa música já está na lista.");
+    const alvo=novos[0]||fila.find(m=>m.k==="yt:"+ids[0]);
+    if(alvo&&(!novos.length||atual<0||pausado()))tocar(fila.indexOf(alvo));else pintaMu();
+    novos.forEach(ytNome)}
+  $("ytCola").onclick=async()=>{try{const x=await navigator.clipboard.readText();if(x)$("ytLinks").value=x;else toast("Você ainda não copiou nenhum link.")}catch(e){toast("Não consegui ler o que você copiou. Cole direto no campo.");$("ytLinks").focus()}};
+  $("ytAdd").onclick=ytAdiciona;
+  function ytPos(){const d=$("ytDock"),r=$("muCdW").getBoundingClientRect();if(!r.width)return;
+    d.style.left=r.left+"px";d.style.top=r.top+"px";d.style.width=r.width+"px";d.style.height=r.height+"px"}
+  function ytVista(){const v=ehYT(),tela=v&&location.hash==="#musicas"&&muTela==="p",d=$("ytDock");
+    $("muV2").classList.toggle("com-yt",v);cancelAnimationFrame(ytRaf);
+    if(!tela){d.classList.remove("vis");d.removeAttribute("style");return}
+    d.classList.add("vis");const t0=performance.now();
+    const f=()=>{ytPos();if(performance.now()-t0<900)ytRaf=requestAnimationFrame(f)};f()}
+  addEventListener("hashchange",()=>setTimeout(ytVista,40));addEventListener("resize",()=>ytVista());
+  function acabou(){
+    if(rep){if(ehYT()){try{ytP.seekTo(0,true);ytP.playVideo()}catch(e){}}else{au.currentTime=0;au.play().catch(()=>{})}pintaMu()}
+    else{const L=filaDe();if(aleat||L.indexOf(fila[atual])<L.length-1)prox(1);else pintaMu()}}
+  const addMenu=()=>acoes({n:"Adicionar música"},[["📱  Do celular",()=>$("muIn").click()],["▶  Do YouTube",abreYt]]);
+  setTimeout(()=>{banco.catch(()=>{ytCarregaLista();pintaMu()})},0);
   const fmt=x=>{if(!isFinite(x))return "0:00";return Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0")};
   function pintaMini(){const f=fila[atual],m=$("miniMu");
     m.hidden=!f||miniOff||(location.hash==="#musicas"&&muTela==="p")||document.body.classList.contains("jogando");
-    {const d=f?dados(f):null;$("miniTit").textContent=d?d.t:"";$("miniSub").textContent=d?d.a:""}if(f)capa($("miniCap"),f);$("miniPlay").innerHTML=au.paused?ICO.play:ICO.pause;m.classList.toggle("tocando",!!f&&!au.paused);
-    $("muCard").textContent=f&&!au.paused?"▶ "+dados(f).t:"Seu player de músicas";pintaJm()}
+    {const d=f?dados(f):null;$("miniTit").textContent=d?d.t:"";$("miniSub").textContent=d?d.a:""}if(f)capa($("miniCap"),f);$("miniPlay").innerHTML=pausado()?ICO.play:ICO.pause;m.classList.toggle("tocando",!!f&&!pausado());
+    $("muCard").textContent=f&&!pausado()?"▶ "+dados(f).t:"Seu player de músicas";pintaJm()}
   function pintaJm(){const f=fila[atual],d0=f?dados(f):null;
     $("jmTit").textContent=d0?d0.t:"Nenhuma música";$("jmSub").textContent=d0?d0.a:"";
     const cp=$("jmCap");cp.hidden=!f;if(f)capa(cp,f);
-    $("jmPlay").innerHTML=au.paused?ICO.play:ICO.pause;
+    $("jmPlay").innerHTML=pausado()?ICO.play:ICO.pause;
     $("jmLista").replaceChildren(...fila.map((m,i)=>{const d=dados(m),b=el("button","","jm-it"),c=el("span","","jm-th"),x=el("span","","jm-tx2");
       capa(c,m);x.append(el("b",d.t),el("small",d.a||"Artista desconhecido"));b.append(c,x);b.type="button";
       if(i===atual)b.setAttribute("aria-current","true");b.onclick=()=>tocar(i);return b}))}
@@ -2703,8 +2830,8 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
   function acoes(m,acs){$("acT").textContent=dados(m).t;$("acL").replaceChildren(...acs.map(([t,f])=>{const b=el("button","","lin");b.type="button";b.append(el("span",t));b.onclick=()=>{$("dAc").close();f()};return b}));$("dAc").showModal()}
   $("acX").onclick=()=>$("dAc").close();
   function linhaMu(m,i,ctx,acs){const on=i===atual,r=el("div","","mu-it"+(on?" on":"")),cap=el("button","","mu-cap"),b=el("button","","mu-main");
-    capa(cap,m);cap.type="button";cap.setAttribute("aria-label","Abrir "+m.n);if(on&&!au.paused){const q=el("span","","eq");q.append(el("i"),el("i"),el("i"));cap.append(q)}
-    b.type="button";{const d=dados(m);b.append(el("span",d.t),el("small",d.a||"Artista desconhecido"))}
+    capa(cap,m);cap.type="button";cap.setAttribute("aria-label","Abrir "+m.n);if(on&&!pausado()){const q=el("span","","eq");q.append(el("i"),el("i"),el("i"));cap.append(q)}
+    b.type="button";{const d=dados(m);b.append(el("span",d.t),el("small",m.yt?(d.a?d.a+" · YouTube":"YouTube"):(d.a||"Artista desconhecido")))}
     const abre=()=>{muTela="p";if(i===atual){fil=ctx||null;pintaMu()}else tocar(i,ctx)};b.onclick=abre;cap.onclick=abre;
     r.append(cap,b,ib("⋯","Mais opções",()=>acoes(m,acs)));return r}
 
@@ -2764,12 +2891,12 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     $("muV1").hidden=muTela!=="l";$("muV2").hidden=muTela!=="p";$("musicas").classList.toggle("pl",muTela==="p");
     {const d=f?dados(f):null;$("muTit").textContent=d?d.t:"Nenhuma música";$("muSub").textContent=d?(d.a||"Artista desconhecido"):""}
     if(f){capa($("muCapa"),f);const fd=$("muFundo");fd.style.background=f.capU?'center/cover no-repeat url("'+f.capU+'")':gradCor(f.n);fd.style.filter=f.capU?"":"brightness(.6)"}
-    $("muPlay").innerHTML=au.paused?ICO.play:ICO.pause;pintaCd(f);
+    $("muPlay").innerHTML=pausado()?ICO.play:ICO.pause;pintaCd(f);ytVista();
     $("muShuf").setAttribute("aria-pressed",String(aleat));$("muRep").setAttribute("aria-pressed",String(rep));
     document.querySelectorAll("[data-mu]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mu===muAba)));
     $("muM").hidden=muAba!=="m";$("muP").hidden=muAba!=="p";
     const q=muBusca.trim().toLowerCase(),V=fila.map((m,i)=>[m,i]).filter(([m])=>!q||(dados(m).t+" "+dados(m).a+" "+m.n+" "+(m.art||"")).toLowerCase().includes(q));
-    $("muLista").replaceChildren(...(V.length?V.map(([m,i])=>linhaMu(m,i,null,[["＋  Adicionar à playlist",()=>abrePl(m,"m")],["🗑  Remover do aparelho",()=>remover(fila.indexOf(m))]])):[el("p",fila.length?"Nenhuma música encontrada.":"Toque em “+ Adicionar” e escolha músicas do seu celular.","vazio-msg")]));
+    $("muLista").replaceChildren(...(V.length?V.map(([m,i])=>linhaMu(m,i,null,[["＋  Adicionar à playlist",()=>abrePl(m,"m")],[(m.yt?"🗑  Remover da lista":"🗑  Remover do aparelho"),()=>remover(fila.indexOf(m))]])):[el("p",fila.length?"Nenhuma música encontrada.":"Toque em “+ Adicionar” e escolha músicas do celular ou do YouTube.","vazio-msg")]));
     const pl=plAb?P().find(x=>x.id===plAb):null;if(plAb&&!pl)plAb=null;
     $("muPLista").hidden=!!pl;$("muPDet").hidden=!pl;
     if(!pl)$("plGrade").replaceChildren(...(P().length?P().map(p=>{const L=itensPl(p),n=L.length,f0=L.find(m=>m.capU),c=el("button","","pl-card");c.type="button";
@@ -2779,12 +2906,15 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
       $("pdLista").replaceChildren(...(L.length?L.map(m=>linhaMu(m,fila.indexOf(m),L,[["＋  Adicionar a outra playlist",()=>abrePl(m,"m")],["✕  Tirar desta playlist",()=>{pl.k=pl.k.filter(k=>k!==m.k);salvar();pintaMu()}]])):[el("p","Playlist vazia. Toque em “+ Músicas”.","vazio-msg")]))}
     ligaOrdem(V,pl);pintaMini();
     if("mediaSession" in navigator&&f)try{navigator.mediaSession.metadata=new MediaMetadata({title:dados(f).t,artist:dados(f).a||"Músicas",artwork:f.capU?[{src:f.capU}]:[]})}catch(e){}}
-  function tocar(i,c){if(!fila[i])return;fil=c||null;atual=i;miniOff=false;au.src=fila[i].url;au.play().catch(()=>{});pintaMu()}
-  window.jqMus={au,atual:()=>atual,tocar:i=>{if(fila[i])tocar(i)},capa,titulo:()=>{const f=fila[atual];return f?dados(f).t:""},lista:()=>fila.map((m,i)=>{const d=dados(m);return{i,m,t:d.t,a:d.a}}),lerTags:typeof lerTags==="function"?lerTags:null};
+  function tocar(i,c){if(!fila[i])return;fil=c||null;atual=i;miniOff=false;
+    if(fila[i].yt){au.pause();$("muT0").textContent="0:00";$("muT1").textContent="0:00";$("muBar").value=0;pBar();ytCarrega(fila[i])}
+    else{ytParar();au.src=fila[i].url;au.play().catch(()=>{})}
+    pintaMu()}
+  window.jqMus={au,atual:()=>atual,tocar:i=>{if(fila[i])tocar(i)},capa,titulo:()=>{const f=fila[atual];return f?dados(f).t:""},lista:()=>fila.map((m,i)=>{const d=dados(m);return{i,m,t:d.t,a:d.a}}).filter(x=>!x.m.yt),pausar:()=>{au.pause();ytParar()},lerTags:typeof lerTags==="function"?lerTags:null};
   function prox(d){const L=filaDe();if(!L.length)return;const p=L.indexOf(fila[atual]);let n;
     if(aleat&&L.length>1){do{n=Math.floor(Math.random()*L.length)}while(n===p)}else n=((p<0?0:p)+d+L.length)%L.length;tocar(fila.indexOf(L[n]),fil)}
-  async function remover(i){const m=fila[i];if(!await appC("Remover esta música do aparelho?"))return;i=fila.indexOf(m);if(i<0)return;apagaMu(m);URL.revokeObjectURL(m.url);P().forEach(p=>{p.k=p.k.filter(k=>k!==m.k)});salvar();fila.splice(i,1);
-    if(i===atual){au.pause();au.removeAttribute("src");au.load();atual=-1}else if(i<atual)atual--;pintaMu()}
+  async function remover(i){const m=fila[i];if(!await appC(m.yt?"Remover esta música da lista?":"Remover esta música do aparelho?"))return;i=fila.indexOf(m);if(i<0)return;if(m.yt)ytApaga(m);else{apagaMu(m);URL.revokeObjectURL(m.url)}P().forEach(p=>{p.k=p.k.filter(k=>k!==m.k)});salvar();fila.splice(i,1);
+    if(i===atual){au.pause();ytParar();au.removeAttribute("src");au.load();atual=-1}else if(i<atual)atual--;pintaMu()}
   /* folha: escolher playlists de uma música (m) ou músicas de uma playlist (l) */
   const alt=(p,k)=>{if(k==null){toast("Aguarde a música terminar de salvar.");return}p.k=p.k.includes(k)?p.k.filter(x=>x!==k):p.k.concat(k);salvar();pintaPl();pintaMu()};
   function pintaPl(){
@@ -2826,7 +2956,7 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     w.classList.add("n"+A.length);A.forEach(m=>{const i=el("i");capa(i,m);if(A.length>1&&!m.capU)i.textContent="";w.append(i)});return w}
   /* ---- CD girando + letras ---- */
   function pintaCd(f){
-    $("muCd").classList.toggle("rodando",!au.paused&&!!f);
+    $("muCd").classList.toggle("rodando",!pausado()&&!!f);
     $("muV2").classList.toggle("com-letra",letraOn);$("muLetra").hidden=!letraOn;
     $("muLet").setAttribute("aria-pressed",String(letraOn));
     if(letraOn&&f&&lChave(f)!==letraKey)letraCarrega()}
@@ -2841,7 +2971,7 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     let L=await get("track_name="+encodeURIComponent(d.t)+(d.a?"&artist_name="+encodeURIComponent(d.a):""));
     if(!L.length)L=await get("q="+encodeURIComponent((d.a+" "+d.t).trim()));
     L=(L||[]).filter(x=>x.syncedLyrics||x.plainLyrics);if(!L.length)return null;
-    const dur=isFinite(au.duration)?au.duration:0,pt=x=>(x.syncedLyrics?0:100)+(dur?Math.abs((x.duration||0)-dur):0);
+    const dur=isFinite(tDur())?tDur():0,pt=x=>(x.syncedLyrics?0:100)+(dur?Math.abs((x.duration||0)-dur):0);
     L.sort((x,y)=>pt(x)-pt(y));return{s:L[0].syncedLyrics||"",p:L[0].plainLyrics||""}}
   function letraCarrega(){
     const m=fila[atual];if(!m)return;const k=lChave(m);letraKey=k;letraIdx=-1;
@@ -2864,13 +2994,13 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     if(d.vazio){r.replaceChildren(lMsg("Não achei a letra desta música.",[colar]));return}
     if(d.sinc&&d.sinc.length){
       const sp=()=>{const e=el("div");e.style.height=Math.round(r.clientHeight/2)+"px";return e};
-      r.replaceChildren(sp(),...d.sinc.map(l=>{const e=el("div",l.x||"♪","ml-l");e.onclick=()=>{au.currentTime=l.t;letraTick(true)};return e}),sp());
+      r.replaceChildren(sp(),...d.sinc.map(l=>{const e=el("div",l.x||"♪","ml-l");e.onclick=()=>{tPara(l.t);letraTick(true)};return e}),sp());
       letraIdx=-1;letraTick(true);return}
     if(d.p){r.replaceChildren(el("div",d.p,"ml-p"));return}
     r.replaceChildren(lMsg("Não achei a letra desta música.",[colar]))}
   function letraTick(f){
     if(!letraOn||!letraDados||!letraDados.sinc||!letraDados.sinc.length)return;
-    const S=letraDados.sinc,t=au.currentTime+.2;let lo=0,hi=S.length-1,i=-1;
+    const S=letraDados.sinc,t=tAtual()+.2;let lo=0,hi=S.length-1,i=-1;
     while(lo<=hi){const k=(lo+hi)>>1;if(S[k].t<=t){i=k;lo=k+1}else hi=k-1}
     if(i===letraIdx&&!f)return;letraIdx=i;
     const c=$("muLRol"),ls=c.querySelectorAll(".ml-l");
@@ -2879,28 +3009,30 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
   $("muLet").onclick=()=>{letraOn=!letraOn;if(letraOn)letraKey="";pintaMu()};
   ["touchstart","wheel","pointerdown"].forEach(ev=>$("muLRol").addEventListener(ev,()=>{letraRolaEm=Date.now()+3500},{passive:true}));
   $("muQ").oninput=()=>{muBusca=$("muQ").value;pintaMu()};
-  const alterna=()=>{if(atual<0){if(fila.length)tocar(0);return}au.paused?au.play().catch(()=>{}):au.pause()};
+  const alterna=()=>{if(atual<0){if(fila.length)tocar(0);return}
+    if(ehYT()){if(!ytReady||!ytP){tocar(atual);return}try{ytTocando?ytP.pauseVideo():ytP.playVideo()}catch(e){}return}
+    au.paused?au.play().catch(()=>{}):au.pause()};
   $("muPlay").onclick=alterna;$("miniPlay").onclick=alterna;
-  $("muAnt").onclick=()=>{if(au.currentTime>3){au.currentTime=0}else prox(-1)};$("muProx").onclick=()=>prox(1);
+  $("muAnt").onclick=()=>{if(tAtual()>3){tPara(0)}else prox(-1)};$("muProx").onclick=()=>prox(1);
   $("muShuf").onclick=()=>{aleat=!aleat;pintaMu()};$("muRep").onclick=()=>{rep=!rep;pintaMu()};
-  $("muAdd").onclick=()=>$("muIn").click();
+  $("muAdd").onclick=addMenu;
   document.querySelector("main").append($("miniMu"));
   $("jMus").onclick=()=>{$("jMusP").hidden=!$("jMusP").hidden;pintaJm()};
   $("jmX").onclick=()=>{$("jMusP").hidden=true};
   $("jFechar").addEventListener("click",()=>{$("jMusP").hidden=true;setTimeout(pintaMini)});
   addEventListener("hashchange",()=>{$("jMusP").hidden=true});
-  $("jmPlay").onclick=alterna;$("jmProx").onclick=()=>prox(1);$("jmAnt").onclick=()=>prox(-1);$("jmAdd").onclick=()=>$("muIn").click();
+  $("jmPlay").onclick=alterna;$("jmProx").onclick=()=>prox(1);$("jmAnt").onclick=()=>prox(-1);$("jmAdd").onclick=addMenu;
   $("muIn").onchange=()=>{[...$("muIn").files].forEach(f=>{const m={n:f.name.replace(/\.[^.]+$/,""),url:URL.createObjectURL(f)};fila.push(m);guardaMu(m,f);aplicaTags(m,f)});$("muIn").value="";
     if(atual<0&&fila.length)tocar(0);else pintaMu()};
   $("miniAbrir").onclick=()=>{muTela="p";if(location.hash==="#musicas")pintaMu();else location.hash="#musicas"};
   addEventListener("hashchange",()=>{if(location.hash!=="#musicas")muTela="l"});
-  $("miniX").onclick=()=>{au.pause();miniOff=true;pintaMini()};
+  $("miniX").onclick=()=>{au.pause();ytParar();miniOff=true;pintaMini()};
   au.addEventListener("play",()=>{miniOff=false;pintaMu()});au.addEventListener("pause",pintaMu);
-  au.addEventListener("ended",()=>{if(rep){au.currentTime=0;au.play().catch(()=>{})}else{const L=filaDe();if(aleat||L.indexOf(fila[atual])<L.length-1)prox(1);else pintaMu()}});
+  au.addEventListener("ended",acabou);
   au.addEventListener("loadedmetadata",()=>{$("muT1").textContent=fmt(au.duration)});
   au.addEventListener("timeupdate",()=>{letraTick();$("muT0").textContent=fmt(au.currentTime);if(!arrasta&&au.duration)$("muBar").value=Math.round(au.currentTime/au.duration*1000);pBar()});
-  $("muBar").addEventListener("input",()=>{arrasta=true;pBar();if(au.duration)au.currentTime=$("muBar").value/1000*au.duration});
-  $("muBar").addEventListener("change",()=>{arrasta=false});
+  $("muBar").addEventListener("input",()=>{arrasta=true;pBar();const d=tDur();if(!d)return;if(ehYT())$("muT0").textContent=fmt($("muBar").value/1000*d);else au.currentTime=$("muBar").value/1000*d});
+  $("muBar").addEventListener("change",()=>{if(ehYT()&&tDur())tPara($("muBar").value/1000*tDur());arrasta=false});
   if("mediaSession" in navigator)try{navigator.mediaSession.setActionHandler("nexttrack",()=>prox(1));navigator.mediaSession.setActionHandler("previoustrack",()=>prox(-1))}catch(e){}
 
   /* músicas salvas neste aparelho (IndexedDB) */
@@ -2919,7 +3051,7 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
       key=await new Promise((ok,no)=>{const t=d.transaction("m","readwrite"),st=t.objectStore("m"),r=livre?st.put({n,arq},k):st.add({n,arq});t.oncomplete=()=>ok(r.result);t.onabort=()=>no(t.error)});
       const it={n,url:URL.createObjectURL(arq),id:Promise.resolve(key),k:key,art:"",cap:null,capU:""};fila.push(it);aplicaTags(it,arq);aplicaOrdem();pintaMu();return key}};
   banco.then(d=>{d.transaction("m").objectStore("m").openCursor().onsuccess=e=>{const c=e.target.result;
-    if(!c){aplicaOrdem();pintaMu();return}const v=c.value,it={n:v.n,url:URL.createObjectURL(v.arq),id:Promise.resolve(c.key),k:c.key,art:v.art||"",cap:v.cap||null,capU:v.cap?URL.createObjectURL(v.cap):""};fila.push(it);if(!v.tag)aplicaTags(it,v.arq);c.continue()}}).catch(()=>{});
+    if(!c){ytCarregaLista();aplicaOrdem();pintaMu();return}const v=c.value,it={n:v.n,url:URL.createObjectURL(v.arq),id:Promise.resolve(c.key),k:c.key,art:v.art||"",cap:v.cap||null,capU:v.cap?URL.createObjectURL(v.cap):""};fila.push(it);if(!v.tag)aplicaTags(it,v.arq);c.continue()}}).catch(()=>{});
 
   /* ---------- Escola ---------- */
   const E=()=>{if(!s.esc)s.esc={t:[],n:[]};return s.esc};
@@ -4702,7 +4834,7 @@ const logo=(e,c)=>{e.classList.toggle("tem",!!c);e.style.backgroundImage=c?'url(
 const lenEf=()=>{const L=sd>0?sd:15;return mid.dur?Math.min(L,mid.dur):L};
 const miniCapa=async s=>{try{const bl=s instanceof Blob?s:await(await fetch(s)).blob(),bm=await createImageBitmap(bl),c=document.createElement("canvas");c.width=c.height=96;const m=Math.min(bm.width,bm.height);c.getContext("2d").drawImage(bm,(bm.width-m)/2,(bm.height-m)/2,m,m,0,0,96,96);return c.toDataURL("image/jpeg",.8)}catch(e){return ""}};
 const pararPv=()=>{clearInterval(iv);if(pv){const a=pv;pv=null;try{a.pause()}catch(_){}}$("msPlay").textContent="▶"};
-const tocaPv=()=>{if(!mid.src)return;pararPv();try{window.jqMus&&window.jqMus.au.pause()}catch(_){}
+const tocaPv=()=>{if(!mid.src)return;pararPv();try{window.jqMus&&(window.jqMus.pausar?window.jqMus.pausar():window.jqMus.au.pause())}catch(_){}
   const ini=mid.ini||0,L=lenEf(),a=new Audio(mid.src);pv=a;
   a.onloadedmetadata=()=>{try{a.currentTime=ini}catch(_){}a.play().catch(()=>{})};
   a.onplay=()=>{if(pv===a)$("msPlay").textContent="❚❚"};a.onpause=()=>{if(pv===a)$("msPlay").textContent="▶"};
@@ -4829,7 +4961,7 @@ window.verMid=(db,u,d,onde,story)=>{const tk=onde.dataset.mid=u+d;paraMid();wind
       v.addEventListener("playing",()=>pr(nat()),{once:true});setTimeout(()=>pr(nat()),7000);
       v.addEventListener("error",()=>{erro("Não consegui reproduzir o vídeo");pr(4000)});
       v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}
-    if(temA){try{window.jqMus&&window.jqMus.au.pause()}catch(_){}
+    if(temA){try{window.jqMus&&(window.jqMus.pausar?window.jqMus.pausar():window.jqMus.au.pause())}catch(_){}
       const au=new Audio(as);au.preload="auto";window.jqStA.push(au);
       au.addEventListener("error",()=>erro("Não consegui tocar a música"));
       if(m.L>0){const s0=m.s||0,volta=()=>{try{au.currentTime=s0}catch(_){}};au.loop=false;au.addEventListener("loadedmetadata",volta,{once:true});
