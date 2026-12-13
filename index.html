@@ -3165,9 +3165,11 @@ const firebaseConfig = {
     $("dcFix").textContent=f?"📌 Desafixar conversa":"📌 Fixar no topo";$("dcMud").textContent=m?"🔔 Reativar notificações":"🔕 Silenciar conversa";$("dConv").showModal()}
   const alt=k=>{if(!cvAtual)return;const o=s[k]||(s[k]={});if(o[cvAtual.id])delete o[cvAtual.id];else o[cvAtual.id]=1;salvar();$("dConv").close();lista()};
   $("dcFix").onclick=()=>alt("fixas");$("dcMud").onclick=()=>alt("mudas");
+  /* excluídas ficam em s.excl; limpar (s.limpo) só apaga as mensagens */
+  const excl=()=>s.excl||(s.excl={...(s.limpo||{})});
   async function excluirConv(c){if(!c||c.grupo)return;
     if(!await appC("Excluir a conversa com "+c.nome+"? As mensagens somem só para você e "+c.nome.split(" ")[0]+" continua nos seus Contatos."))return;
-    if(!s.limpo)s.limpo={};s.limpo[c.id]=Date.now()+desvio;["fixas","mudas"].forEach(k=>{if(s[k])delete s[k][c.id]});
+    if(!s.limpo)s.limpo={};excl()[c.id]=s.limpo[c.id]=Date.now()+desvio;["fixas","mudas"].forEach(k=>{if(s[k])delete s[k][c.id]});
     lido()[c.id]=Date.now();novas[c.id]=0;salvar();
     if(aberto&&aberto.id===c.id)ir("privado");lista();caixa();toast("Conversa excluída")}
   $("dcDel").onclick=()=>{const c=cvAtual;$("dConv").close();excluirConv(c)};
@@ -3191,7 +3193,7 @@ const firebaseConfig = {
   async function excluirSel(){const L=marcadas();if(!L.length)return;
     if(!await appC("Excluir "+(L.length>1?L.length+" conversas":"a conversa com "+L[0].nome)+"? As mensagens somem só para você e as pessoas continuam nos seus Contatos."))return;
     if(!s.limpo)s.limpo={};
-    L.forEach(c=>{s.limpo[c.id]=Date.now()+desvio;["fixas","mudas"].forEach(k=>{if(s[k])delete s[k][c.id]});lido()[c.id]=Date.now();novas[c.id]=0});
+    L.forEach(c=>{excl()[c.id]=s.limpo[c.id]=Date.now()+desvio;["fixas","mudas"].forEach(k=>{if(s[k])delete s[k][c.id]});lido()[c.id]=Date.now();novas[c.id]=0});
     salvar();sairSel();caixa();toast(L.length>1?"Conversas excluídas":"Conversa excluída")}
   addEventListener("hashchange",sairSel);
   document.addEventListener("click",e=>{if(convSel.size&&!e.target.closest(".sel-barra,#amigos,dialog"))sairSel()},true);
@@ -3199,7 +3201,7 @@ const firebaseConfig = {
     if(!eu)return;
     ouvirPres();listaG();
     const fx=c=>(s.fixas||{})[c.id]?1:0;
-    const L=conversas.filter(c=>previas[c.id]&&tempo(previas[c.id])>((s.limpo||{})[c.id]||0)).sort((a,b)=>(fx(b)-fx(a))||((previas[b.id]&&tempo(previas[b.id]))||0)-((previas[a.id]&&tempo(previas[a.id]))||0));
+    const L=conversas.filter(c=>previas[c.id]&&tempo(previas[c.id])>((s.excl||s.limpo||{})[c.id]||0)).sort((a,b)=>(fx(b)-fx(a))||((previas[b.id]&&tempo(previas[b.id]))||0)-((previas[a.id]&&tempo(previas[a.id]))||0));
     visiveisSel=L.filter(c=>!c.grupo);
     $("amigos").replaceChildren(...(L.length?L.map(c=>{
       const m0=previas[c.id],m=(m0&&tempo(m0)<=((s.limpo||{})[c.id]||0))?null:m0,b=el("button","","conv");b.type="button";
@@ -3332,9 +3334,14 @@ const firebaseConfig = {
     pc.onconnectionstatechange=()=>{if(lig!==l||l.pc!==pc)return;const st=pc.connectionState;
       if(st==="connected"){l.t0=l.t0||l.t0Salvo||Date.now();l.ligou=true;clearTimeout(l.limite);$("ligMini").classList.add("conectada");$("dLig").classList.add("on-call");
         if(!l.relogio)l.relogio=setInterval(()=>estadoLig(fmt((Date.now()-l.t0)/1000)),500);salvaLig(l)}
-      if(st==="disconnected"&&l.ligou){clearInterval(l.relogio);l.relogio=0;$("ligMini").classList.remove("conectada");$("dLig").classList.remove("on-call");estadoLig("Reconectando…")}
-      if(st==="failed"){toast(l.ligou?"A ligação caiu.":"Não deu para conectar nesta rede.");encerrar(true)}};
+      if(st==="disconnected"&&l.ligou){clearInterval(l.relogio);l.relogio=0;$("ligMini").classList.remove("conectada");$("dLig").classList.remove("on-call");estadoLig("Reconectando…");recuperar(l)}
+      if(st==="failed"){if(l.ligou)recuperar(l);else{toast("Não deu para conectar nesta rede.");encerrar(true)}}};
     return pc}
+  /* a conexão caiu: tenta de novo por até 90 s (quem fez a ligação refaz a oferta) */
+  function recuperar(l){if(l.recT)return;estadoLig("Reconectando…");const desde=Date.now();
+    l.recT=setInterval(()=>{if(lig!==l||(l.pc&&l.pc.connectionState==="connected")){clearInterval(l.recT);l.recT=0;return}
+      if(Date.now()-desde>90000){toast("A ligação caiu.");encerrar(true);return}
+      if(!l.recebida&&!l.reent&&l.mic&&navigator.onLine!==false){l.reent=true;reentrar(l).catch(()=>{}).finally(()=>{l.reent=false})}},12000)}
   function acompanhar(l){
     const vistos=new Set();
     l.fn=l.ref.on("value",async sn=>{const v=sn.val();if(lig!==l)return;
@@ -3342,7 +3349,7 @@ const firebaseConfig = {
       if(v.sala&&!l.migrou){l.migrou=1;const g={gid:v.sala,nome:"Chamada com "+l.c.nome},mi=l.mini;encerrar(false);entrarGC(g,false,mi);return}
       /* a outra pessoa sumiu (fechou ou está recarregando a página): espera um pouco antes de desligar */
       const some=!!(v.off&&v.ses&&v.off[l.c.uid]&&v.off[l.c.uid]===v.ses[l.c.uid]);
-      if(some&&!l.offT){l.offT=setTimeout(()=>{if(lig===l){toast("A ligação caiu.");encerrar(!l.chegando)}},20000);if(l.ligou)estadoLig("Reconectando…")}
+      if(some&&!l.offT){l.offT=setTimeout(()=>{if(lig===l&&!(l.pc&&l.pc.connectionState==="connected")){toast("A ligação caiu.");encerrar(!l.chegando)}},90000);if(l.ligou&&!(l.pc&&l.pc.connectionState==="connected"))estadoLig("Reconectando…")}
       if(!some&&l.offT){clearTimeout(l.offT);l.offT=0}
       const rj=v.rj;
       if(rj&&rj.by!==eu.uid&&rj.n!==l.rjVisto&&rj.offer&&l.mic){l.rjVisto=rj.n;await responder(l,rj);return}
@@ -3355,7 +3362,7 @@ const firebaseConfig = {
       }catch(e){toast("Falha na ligação.");encerrar(true)}},()=>{})}
   function encerrar(avisar){
     const l=lig;if(!l)return;lig=null;
-    clearTimeout(l.limite);clearTimeout(l.offT);clearInterval(l.relogio);clearInterval(l.toque);svGrava("jq_lig",null);
+    clearTimeout(l.limite);clearTimeout(l.offT);clearInterval(l.recT);clearInterval(l.relogio);clearInterval(l.toque);svGrava("jq_lig",null);
     if(l.fn)l.ref.off("value",l.fn);if(l.negFn)l.negIn.off("child_added",l.negFn);if(l.tela)l.tela.getTracks().forEach(t=>t.stop());$("ligVideo").hidden=true;$("ligVideo").srcObject=null;$("dLig").classList.remove("on-call","com-tela");
     if(l.pc)l.pc.close();if(l.mic)l.mic.getTracks().forEach(t=>t.stop());$("ligAudio").srcObject=null;$("ligMusAudio").srcObject=null;falaDel("r");falaDel("eu");$("ligAv").classList.remove("falando");$("ligMudo").classList.remove("falando");$("ligMusChip").hidden=true;$("ligMenu").hidden=true;altoOn=false;altoRotas();
     if(avisar&&l.ref&&!l.sala){const dur=l.t0?Math.round((Date.now()-l.t0)/1000):0;
@@ -3383,16 +3390,16 @@ const firebaseConfig = {
       const velho=l.pc,pc=conexao(l);if(velho)velho.close();
       await pc.setRemoteDescription(rj.offer);ligaMT(l);await pc.setLocalDescription(await pc.createAnswer());
       await l.ref.child("rj/answer").set({type:pc.localDescription.type,sdp:pc.localDescription.sdp});
-      l.limite=setTimeout(()=>{if(lig===l&&!l.t0){toast("A ligação caiu.");encerrar(true)}},25000)
+      clearTimeout(l.limite);l.limite=setTimeout(()=>{if(lig===l&&!l.t0){toast("A ligação caiu.");encerrar(true)}},90000)
     }catch(e){toast("A ligação caiu.");encerrar(true)}}
   async function reentrar(l){
-    l.t0Salvo=l.t0||l.t0Salvo;l.t0=null;l.rjN=db.ref().push().key;l.ses=db.ref().push().key;
+    l.t0Salvo=l.t0||l.t0Salvo;l.t0=null;clearTimeout(l.limite);clearInterval(l.relogio);l.relogio=0;l.rjOk=false;l.rjN=db.ref().push().key;l.ses=db.ref().push().key;
     await l.ref.update({ice:null,tela:null,musica:null,["off/"+eu.uid]:null,["ses/"+eu.uid]:l.ses});
     l.ref.child("off/"+eu.uid).onDisconnect().set(l.ses);
     const velho=l.pc,pc=conexao(l,true);if(velho)velho.close();
     await pc.setLocalDescription(await pc.createOffer());
     await l.ref.child("rj").set({n:l.rjN,by:eu.uid,offer:{type:pc.localDescription.type,sdp:pc.localDescription.sdp}});
-    l.limite=setTimeout(()=>{if(lig===l&&!l.t0){toast("A ligação caiu.");encerrar(true)}},25000)}
+    l.limite=setTimeout(()=>{if(lig===l&&!l.t0){toast("A ligação caiu.");encerrar(true)}},90000)}
   async function voltar(l){
     try{l.mic=await microfone()}catch(e){if(lig!==l)return;l.precisaToque=true;estadoLig("Toque para voltar à ligação");$("ligAtender").hidden=false;if(l.mini)expandir();return}
     if(lig!==l){l.mic.getTracks().forEach(t=>t.stop());return}
@@ -3502,6 +3509,23 @@ const firebaseConfig = {
       else{a.muted=false;if(a._rs){try{a._rs.disconnect()}catch(e){}a._rs=null}}})}
   $("ligAlto").onclick=()=>{if(!gc&&(!lig||lig.chegando))return;if(!audioCtx()){toast("Este navegador não permite aumentar o volume.");return}
     altoOn=!altoOn;$("ligAlto").setAttribute("aria-pressed",String(altoOn));altoRotas();toast(altoOn?"Alto-falante ligado: volume mais alto":"Volume normal")};
+  /* ---- segundo plano: religa o som ou o microfone se o celular pausar ---- */
+  function mantemAudio(){if(!(lig&&!lig.chegando)&&!gc)return;
+    [$("ligAudio"),$("ligMusAudio"),...(gc?Object.values(gc.pares).flatMap(p=>[p.audio,p.mA].filter(Boolean)):[])].forEach(a=>{if(a.srcObject&&a.paused)a.play().catch(()=>{})});
+    if(ac&&ac.state!=="running"&&(altoOn||(window.jqMus&&window.jqMus._src)))ac.resume().catch(()=>{});
+    recuperaMic()}
+  let pegandoMic=false;
+  async function recuperaMic(){const o=lig||gc;if(!o||!o.mic||pegandoMic||document.visibilityState!=="visible")return;
+    const velho=o.mic.getAudioTracks()[0];if(!velho||velho.readyState!=="ended")return;pegandoMic=true;
+    try{const m=await microfone(),novo=m.getAudioTracks()[0];if((lig||gc)!==o){novo.stop();return}
+      novo.enabled=velho.enabled;o.mic=m;
+      const pcs=o===gc?Object.values(o.pares).map(p=>p.pc):[o.pc].filter(Boolean);
+      for(const pc of pcs)for(const sn of pc.getSenders())if(sn.track===velho)await sn.replaceTrack(novo)
+    }catch(e){}finally{pegandoMic=false}}
+  setInterval(mantemAudio,3000);
+  document.addEventListener("visibilitychange",()=>{setTimeout(mantemAudio,300);
+    if(document.visibilityState==="visible"&&lig&&lig.ligou&&lig.pc&&/disconnected|failed/.test(lig.pc.connectionState))recuperar(lig)});
+  ["ligAudio","ligMusAudio"].forEach(id=>$(id).addEventListener("pause",()=>setTimeout(mantemAudio,500)));
   /* ---- menu das três barras ---- */
   $("ligMenuBtn").onclick=e=>{e.stopPropagation();const m=$("ligMenu");m.hidden=!m.hidden;$("ligMenuBtn").setAttribute("aria-expanded",String(!m.hidden))};
   $("ligMenu").addEventListener("click",()=>{$("ligMenu").hidden=true;$("ligMenuBtn").setAttribute("aria-expanded","false")});
@@ -4073,7 +4097,7 @@ const firebaseConfig = {
   function parGC(c,u,sessao,nome){
     if(c.pares[u]){if(c.pares[u].s===sessao)return c.pares[u];fechaPar(c,u)}
     const pc=new RTCPeerConnection(ICE),audio=document.createElement("audio"),p=c.pares[u]={pc,audio,s:sessao,nome:nome||"Pessoa",fila:[],nAud:0};
-    audio.autoplay=true;document.body.append(audio);
+    audio.autoplay=true;audio.onpause=()=>setTimeout(mantemAudio,500);document.body.append(audio);
     c.mic.getTracks().forEach(t=>pc.addTrack(t,c.mic));
     if(c.musOn&&c.mTr)p.sMus=pc.addTrack(c.mTr,c.mStr);
     if(c.tela)p.sTv=pc.addTrack(c.tela.getVideoTracks()[0],c.tela);
@@ -4085,9 +4109,11 @@ const firebaseConfig = {
     pc.onicecandidate=e=>{if(e.candidate&&gc===c)sinal(c,u,p,"ice",e.candidate.toJSON())};
     pc.onconnectionstatechange=()=>{if(gc!==c||c.pares[u]!==p)return;if(pc.connectionState==="connected")p.ok=true;
       if(p.gone){const st=pc.connectionState;if(st==="failed"||st==="closed"){fechaPar(c,u);pintaGente();return}
-        if(st==="disconnected"){clearTimeout(p.gT);p.gT=setTimeout(()=>{if(c.pares[u]===p&&p.gone&&pc.connectionState!=="connected"){fechaPar(c,u);pintaGente()}},8000)}}
+        if(st==="disconnected"){esperaPar(c,u,p)}}
+      if(pc.connectionState==="failed"&&p.ok&&!p.gone&&eu.uid>u&&pc.restartIce)pc.restartIce();
       if(pc.connectionState==="failed")toast("Não deu para conectar com "+p.nome+" nesta rede.");pintaGente()};
     return p}
+  function esperaPar(c,u,p){clearTimeout(p.gT);p.gT=setTimeout(()=>{if(c.pares[u]===p&&p.gone&&p.pc.connectionState!=="connected"){fechaPar(c,u);pintaGente()}},90000)}
   async function oferecer(c,u,p){try{await p.pc.setLocalDescription(await p.pc.createOffer());sinal(c,u,p,"offer",p.pc.localDescription)}catch(e){}}
   async function recebeSinal(c,m){
     if(gc!==c||m.para!==c.s)return;
@@ -4124,7 +4150,7 @@ const firebaseConfig = {
         if(!eumesmo){/* a conexão com o servidor caiu (app em segundo plano, rede): volta para a chamada sem derrubar ninguém */
           const dd={nome:meuNome,em:c.em0||agora,s:c.s};if(c.tela)dd.tv=true;if(c.musOn&&window.jqMus)dd.mu=window.jqMus.titulo();
           meu.set(dd).catch(()=>{});meu.onDisconnect().remove();caixaS.onDisconnect().remove();return}
-        Object.keys(c.pares).forEach(u=>{const q=c.pares[u];if(v[u]){if(q.gone){q.gone=false;clearTimeout(q.gT)}}else if(q.pc.connectionState==="connected")q.gone=true;else fechaPar(c,u)});
+        Object.keys(c.pares).forEach(u=>{const q=c.pares[u];if(v[u]){if(q.gone){q.gone=false;clearTimeout(q.gT)}}else if(q.ok&&(q.pc.connectionState==="connected"||q.pc.connectionState==="disconnected")){q.gone=true;if(q.pc.connectionState==="disconnected")esperaPar(c,u,q)}else fechaPar(c,u)});
         Object.entries(v).forEach(([u,x])=>{if(u===eu.uid||(c.pares[u]&&c.pares[u].s===x.s))return;
           const p=parGC(c,u,x.s,x.nome);
           /* quem entrou depois faz a oferta */
@@ -4150,8 +4176,8 @@ const firebaseConfig = {
 
   /* limpar conversa (só para você) */
   $("cmLimpar").onclick=async()=>{const k=chaveConv();$("dChatMenu").close();if(!k)return;
-    if(!await appC("Limpar esta conversa? As mensagens somem só para você."))return;
-    if(!s.limpo)s.limpo={};s.limpo[k]=Date.now()+desvio;salvar();ouvir();lista();toast("Conversa limpa")};
+    if(!await appC("Limpar esta conversa? As mensagens somem só para você e o contato continua na lista."))return;
+    excl();if(!s.limpo)s.limpo={};s.limpo[k]=Date.now()+desvio;salvar();ouvir();lista();toast("Conversa limpa")};
   $("cmSair").onclick=()=>{const g=aberto;if(!g||!g.grupo)return;$("dChatMenu").close();
     db.ref().update({["grupos/"+g.gid+"/membros/"+eu.uid]:null,["gruposDe/"+eu.uid+"/"+g.gid]:null}).then(()=>{toast("Você saiu do grupo");ir("privado")}).catch(falhaPost)};
 
