@@ -661,7 +661,7 @@ a.linha-btn{display:block;text-decoration:none;overflow-wrap:anywhere;word-break
 .st-prog{display:flex;gap:4px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 0}.st-prog i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
 .st-prog i.f::after,.st-prog i.a::after{content:"";display:block;height:100%;width:100%;background:#fff;transform-origin:left center}.st-prog i.a::after{animation:stp 5s linear forwards}@keyframes stp{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .st-top{display:flex;align-items:center;gap:8px;padding:8px 12px}.st-top .av{width:36px;height:36px}.st-top b{flex:1}.st-top .ib{color:#fff;background:rgba(255,255,255,.15)}
-#stCorpo{flex:1;min-height:0;display:grid;place-items:center}#stCorpo img{max-width:100%;max-height:100%;object-fit:contain}
+#stCorpo{flex:1;min-height:0;display:grid;place-items:center}#stCorpo img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
 #stCorpo p{margin:0;padding:32px;width:100%;height:100%;display:grid;place-items:center;text-align:center;font:800 1.5rem "Bricolage Grotesque",system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
 .chk{display:flex;gap:8px;align-items:center;font-weight:600;margin:10px 0}.chk input{width:auto;margin:0}
 .p-extra{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.p-extra:empty{display:none}
@@ -2015,7 +2015,7 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
     <div class="pc-pain" data-p="fundo" hidden><div class="np-cores" id="npCores" role="group" aria-label="Cor de fundo"></div></div>
     <div class="pc-pain" data-p="img" hidden><button type="button" class="sec" id="postFoto">Galeria</button><button type="button" class="sec" id="postCam">Câmera</button></div>
     <div class="pc-pain ed-fx" data-p="fx" id="pcFx" hidden></div>
-    <div class="pc-pain pc-col" data-p="mus" hidden><div id="pcMusSel" hidden><div class="ms-top"><span class="mid-lg" id="msCap"></span><div class="ms-tx"><b id="msNome"></b><small id="msArt"></small></div><button type="button" id="msPlay" aria-label="Ouvir o trecho">▶</button><button type="button" id="msDel" aria-label="Tirar música">✕</button></div><div class="ms-row"><span>Duração</span><div class="sd-chips" data-sd-chips></div></div><div class="ms-trilho"><div class="ms-jan" id="msJan"></div></div><input type="range" id="msIni" min="0" max="0" step="1" value="0" aria-label="Onde a música começa"><div class="ms-tempos"><span>Trecho</span><span id="msTr">0:00 – 0:15</span><span id="msT1"></span></div></div><button type="button" class="sec" id="pcMusAbre">♫ Escolher música</button></div>
+    <div class="pc-pain pc-col" data-p="mus" hidden><div id="pcMusSel" hidden><div class="ms-top"><span class="mid-lg" id="msCap"></span><div class="ms-tx"><b id="msNome"></b><small id="msArt"></small></div><button type="button" id="msPlay" aria-label="Ouvir o trecho">▶</button><button type="button" id="msDel" aria-label="Tirar música">✕</button></div><div class="ms-row"><span>Duração</span><div class="sd-chips" data-sd-chips></div></div><div class="ms-row"><span>Formato</span><div class="sd-chips" id="msFm"><button type="button" data-fm="c" aria-pressed="true">Capa</button><button type="button" data-fm="cd" aria-pressed="false">CD</button><button type="button" data-fm="s" aria-pressed="false">Só som</button></div></div><div class="ms-trilho"><div class="ms-jan" id="msJan"></div></div><input type="range" id="msIni" min="0" max="0" step="1" value="0" aria-label="Onde a música começa"><div class="ms-tempos"><span>Trecho</span><span id="msTr">0:00 – 0:15</span><span id="msT1"></span></div></div><button type="button" class="sec" id="pcMusAbre">♫ Escolher música</button></div>
     <div class="pc-pain pc-col" data-p="vid" hidden><button type="button" class="sec" id="pcVid">Escolher vídeo (até 10 MB)</button><input type="file" id="pcVidIn" accept="video/*" hidden>
       <div id="pcCapa" hidden><canvas id="cpPrev" width="108" height="192"></canvas><div class="cp-tx"><b>Capa do vídeo</b><small id="cpInfo">Arraste para escolher o quadro</small><input type="range" id="cpPos" min="0" max="1000" value="0" aria-label="Escolher o quadro da capa"></div><div class="cp-bt"><button type="button" class="sec" id="cpGal">Imagem da galeria</button></div><input type="file" id="cpIn" accept="image/*" hidden></div></div>
     <div class="pc-pain" data-p="rec" hidden><button type="button" class="sec" id="pcRec">● Começar a gravar</button></div>
@@ -4354,9 +4354,14 @@ const firebaseConfig = {
     $("edBox").append(t)};
   window.jqPoeTexto=poeTexto;
   $("edCor").oninput=()=>{const t=$("edBox").querySelector("span:last-of-type");if(t)t.style.color=$("edCor").value};
-  $("edMus").onclick=()=>$("edMusIn").click();window.jqPoeMus=(du,nome)=>{musica=du;$("edMusNome").textContent="♫ "+nome+" (vai junto, em outra mensagem)"};window.jqTiraMus=()=>{musica=null;$("edMusNome").textContent=""};
+  $("edMus").onclick=()=>$("edMusIn").click();let pvA=null;const prevEv=()=>dispatchEvent(new Event("jq-prev"));
+  const paraPrev=()=>{if(pvA){try{pvA.pause()}catch(_){}pvA=null}prevEv()};
+  const tocaPrev=()=>{paraPrev();if(!musica)return;try{window.jqMus&&window.jqMus.pausar&&window.jqMus.pausar()}catch(_){}
+    const a=new Audio();a.loop=true;a.volume=1;a.muted=false;pvA=a;a.onplay=a.onpause=prevEv;a.onerror=()=>{if(pvA===a){toast("Não consegui tocar essa música.");paraPrev()}};a.src=musica;const p=a.play();if(p&&p.catch)p.catch(()=>{prevEv();toast("Toque no ▶ para ouvir a música.")})};
+  window.jqPrevMus={toggle:()=>{if(pvA&&!pvA.paused)pvA.pause();else if(pvA)pvA.play().catch(()=>{});else tocaPrev()},on:()=>!!(pvA&&!pvA.paused)};
+  window.jqPoeMus=(du,nome)=>{musica=du;$("edMusNome").textContent="♫ "+nome+" (vai junto, em outra mensagem)";tocaPrev()};window.jqTiraMus=()=>{musica=null;paraPrev();$("edMusNome").textContent=""};
   $("edMusIn").onchange=()=>{const f=$("edMusIn").files[0];$("edMusIn").value="";if(!f)return;if(f.size>6*1024*1024){toast("Música muito grande (máx. 6 MB).");return}
-    const r=new FileReader();r.onload=()=>{musica=r.result;$("edMusNome").textContent="♫ "+f.name+" (vai junto, em outra mensagem)"};r.readAsDataURL(f)};
+    const r=new FileReader();r.onload=()=>{musica=r.result;$("edMusNome").textContent="♫ "+f.name+" (vai junto, em outra mensagem)";tocaPrev()};r.readAsDataURL(f)};
   const assar=()=>new Promise((ok,er)=>{const i=new Image();i.onerror=er;i.onload=()=>{const c=document.createElement("canvas");c.width=i.width;c.height=i.height;const x=c.getContext("2d"),box=$("edBox"),k=i.width/$("envPrev").clientWidth;
     x.filter=fx;x.drawImage(i,0,0);x.filter="none";x.textAlign="center";x.textBaseline="middle";x.shadowColor="rgba(0,0,0,.7)";x.shadowBlur=6*k;
     box.querySelectorAll("span").forEach(t=>{if(t.textContent==="Toque e escreva")return;const cs=getComputedStyle(t),tx=t.textContent.trim();x.font=cs.fontWeight+" "+parseFloat(cs.fontSize)*k+"px "+cs.fontFamily;if(t.style.background){const w=Math.min(x.measureText(tx).width,i.width)+24*k,h=parseFloat(cs.fontSize)*k*1.5;x.save();x.shadowColor="transparent";x.fillStyle="rgba(0,0,0,.6)";x.beginPath();x.roundRect(t.offsetLeft*k-w/2,t.offsetTop*k-h/2,w,h,12*k);x.fill();x.restore()}x.fillStyle=t.style.color;x.fillText(tx,t.offsetLeft*k,t.offsetTop*k,i.width)});
@@ -5071,15 +5076,23 @@ const fechaJan=()=>{$("musJan").hidden=true},abreJan=()=>{montaLista();$("musJan
 const NOTA='<svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>';
 const fmt=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const logo=(e,c)=>{e.classList.toggle("tem",!!c);e.style.backgroundImage=c?'url("'+c+'")':""};
+const aplicaFm=()=>{const t=tela.querySelector(".pc-mus"),f=mid.fm||"c";
+  document.querySelectorAll("#msFm button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.fm===f)));
+  if(t){t.classList.toggle("f-cd",f==="cd");t.classList.toggle("f-s",f==="s")}soloChk()};
+const soloChk=()=>{const so=!!mid.blob&&!!tela.querySelector(".pc-mus")&&!postImg&&!postCor&&!tela.querySelector(".pc-vid,.pc-s:not(.pc-mus)");tela.classList.toggle("solo",so)};
 const lenEf=()=>{const L=sd>0?sd:15;return mid.dur?Math.min(L,mid.dur):L};
 const miniCapa=async s=>{try{const bl=s instanceof Blob?s:await(await fetch(s)).blob(),bm=await createImageBitmap(bl),c=document.createElement("canvas");c.width=c.height=96;const m=Math.min(bm.width,bm.height);c.getContext("2d").drawImage(bm,(bm.width-m)/2,(bm.height-m)/2,m,m,0,0,96,96);return c.toDataURL("image/jpeg",.8)}catch(e){return ""}};
 const pararPv=()=>{clearInterval(iv);if(pv){const a=pv;pv=null;try{a.pause()}catch(_){}}$("msPlay").textContent="▶"};
 const tocaPv=()=>{if(!mid.src)return;pararPv();try{window.jqMus&&(window.jqMus.pausar?window.jqMus.pausar():window.jqMus.au.pause())}catch(_){}
-  const ini=mid.ini||0,L=lenEf(),a=new Audio(mid.src);pv=a;
-  a.onloadedmetadata=()=>{try{a.currentTime=ini}catch(_){}a.play().catch(()=>{})};
+  const ini=mid.ini||0,L=lenEf(),a=new Audio();a.preload="auto";a.volume=1;a.muted=false;pv=a;
+  a.onloadedmetadata=()=>{try{if(ini>0)a.currentTime=ini}catch(_){}};
   a.onplay=()=>{if(pv===a)$("msPlay").textContent="❚❚"};a.onpause=()=>{if(pv===a)$("msPlay").textContent="▶"};
-  a.onended=()=>{if(pv!==a)return;a.currentTime=ini;a.play().catch(()=>{})};
-  iv=setInterval(()=>{if(pv===a&&!a.paused&&a.currentTime>=ini+L-.03)a.currentTime=ini},80)};
+  a.onerror=()=>{if(pv===a){toast("Não consegui tocar essa música.");pararPv()}};
+  a.onended=()=>{if(pv!==a)return;try{a.currentTime=ini}catch(_){}a.play().catch(()=>{})};
+  iv=setInterval(()=>{if(pv===a&&!a.paused&&a.currentTime>=ini+L-.03)a.currentTime=ini},80);
+  a.src=mid.src;
+  const p=a.play();if(p&&p.catch)p.catch(()=>{if(pv===a)$("msPlay").textContent="▶";toast("Toque no ▶ para ouvir a música.")});
+  setTimeout(()=>{if(pv===a&&!a.paused&&a.currentTime<=ini+.05)toast("Sem som? Confira o volume de mídia do celular.")},2500)};
 const selUi=()=>{const p=$("pcMusSel"),tem=!!mid.blob;p.hidden=!tem;$("pcMusAbre").hidden=tem;if(tem)fechaJan();if(!tem)return;
   const dur=mid.dur||0,L=lenEf(),mx=Math.max(0,Math.floor(dur-L));mid.ini=Math.min(mid.ini||0,mx);
   const r=$("msIni");r.max=mx;r.value=mid.ini;r.disabled=mx<=0;
@@ -5089,19 +5102,23 @@ const setSd=v=>{sd=v;document.querySelectorAll("[data-sd-chips] button").forEach
 [[0,"Auto"],[5,"5s"],[10,"10s"],[20,"20s"],[30,"30s"]].forEach(([v,n])=>document.querySelectorAll("[data-sd-chips]").forEach(w=>{const b=document.createElement("button");b.type="button";b.dataset.sd=v;b.textContent=n;w.append(b)}));
 document.querySelectorAll("[data-sd-chips]").forEach(w=>w.addEventListener("click",e=>{const b=e.target.closest("button");if(b){e.stopPropagation();setSd(+b.dataset.sd)}}));
 setSd(0);
+$("msFm").onclick=e=>{const b=e.target.closest("button[data-fm]");if(!b)return;mid.fm=b.dataset.fm;aplicaFm()};
+new MutationObserver(soloChk).observe(tela,{childList:true});new MutationObserver(soloChk).observe($("postPrev"),{childList:true});$("npCores").addEventListener("click",()=>setTimeout(soloChk,0));
 $("msIni").oninput=()=>{mid.ini=+$("msIni").value;selUi()};$("msIni").onchange=()=>tocaPv();
 $("msPlay").onclick=()=>{if(pv&&!pv.paused)pararPv();else tocaPv()};
-const tiraMus=()=>{pararPv();if(mid.src)URL.revokeObjectURL(mid.src);["blob","src","n","art","c","dur","ini","a"].forEach(k=>delete mid[k]);tela.querySelector(".pc-mus")?.remove();selUi();abreJan()};
+const tiraMus=()=>{pararPv();if(mid.src)URL.revokeObjectURL(mid.src);["blob","src","n","art","c","big","dur","ini","a"].forEach(k=>delete mid[k]);tela.querySelector(".pc-mus")?.remove();selUi();abreJan()};
 $("msDel").onclick=tiraMus;
 const limpaMid=()=>{pararPv();if(mid.src)URL.revokeObjectURL(mid.src);mid={};cpV=null;{const pc=$("pcCapa");if(pc)pc.hidden=true}window.jqMid=null;if(rec&&rec.state==="recording")rec.stop();tela.querySelectorAll(".pc-mus,.pc-vid").forEach(t=>t.remove());fechaJan();$("fPost").classList.remove("ver");selUi()};
 const poeAudio=async(blob,nome,o={})=>{if(blob.size>10485760){toast("Áudio muito grande (máx. 10 MB).");return}
   pararPv();if(mid.src)URL.revokeObjectURL(mid.src);
   mid.blob=blob;mid.src=URL.createObjectURL(blob);mid.n=(nome||"Música").slice(0,100);mid.art=(o.art||"").slice(0,80);mid.ini=0;mid.dur=0;delete mid.a;
-  mid.c=o.cap?await miniCapa(o.cap):"";const src=mid.src;
+  mid.c=o.cap?await miniCapa(o.cap):"";mid.big=null;try{if(o.cap){const bl=o.cap instanceof Blob?o.cap:await(await fetch(o.cap)).blob();mid.big=await createImageBitmap(bl)}}catch(_){}
+  if(!mid.big&&mid.c){try{const im=new Image();im.src=mid.c;await im.decode();mid.big=im}catch(_){}}
+  mid.fm=mid.fm||"c";const src=mid.src;
   tela.querySelector(".pc-mus")?.remove();const t=document.createElement("span");t.className="pc-s pc-mus";
   t.innerHTML='<span class="mid-lg">'+NOTA+'</span><span class="mid-tx"><b></b><small><span class="mid-eq"><i></i><i></i><i></i></span><span class="ms-ar"></span></small></span>';
   t.querySelector("b").textContent=mid.n;t.querySelector(".ms-ar").textContent=mid.art||"Música";logo(t.querySelector(".mid-lg"),mid.c);
-  arrasta(t);tela.append(t);
+  arrasta(t);tela.append(t);aplicaFm();
   $("msCap").innerHTML=mid.c?"":NOTA;logo($("msCap"),mid.c);$("msNome").textContent=mid.n;$("msArt").textContent=mid.art||"Música";
   const p=new Audio();p.preload="metadata";p.onloadedmetadata=()=>{if(mid.src===src){mid.dur=isFinite(p.duration)?p.duration:0;selUi()}};p.src=src;
   fechaJan();selUi();tocaPv()};
@@ -5162,7 +5179,7 @@ const prepAudio=async()=>{const L0=lenEf(),ini=Math.min(mid.ini||0,Math.max(0,(m
 const opaca=im=>{try{const c=document.createElement("canvas");c.width=c.height=1;const x=c.getContext("2d");x.drawImage(im,0,0,4,4,0,0,1,1);return x.getImageData(0,0,1,1).data[3]>250}catch(_){return false}};
 const paraMid=()=>{(window.jqStA||[]).forEach(e=>{try{e.pause()}catch(_){}});window.jqStA=[];(window.jqLive||[]).forEach(f=>{try{f()}catch(_){}});window.jqLive=[]};
 ["dStory","dPostVer"].forEach(id=>{const e=$(id);e&&e.addEventListener("close",paraMid)});
-const cartaoMus=(nome,au,story,m)=>{m=m||{};const c=document.createElement("button");c.type="button";c.className="mid-mus pausa";c.setAttribute("aria-label","Tocar ou pausar a música");
+const cartaoMus=(nome,au,story,m)=>{m=m||{};const c=document.createElement("button");c.type="button";c.className="mid-mus pausa"+(m.fm==="cd"&&!m.so?" cd":"")+(m.so||m.fm==="s"?" mini":"");if(story&&(m.so||m.fm==="s"))c.style.display="none";c.setAttribute("aria-label","Tocar ou pausar a música");
   c.innerHTML='<span class="mid-lg"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span><span class="mid-tx"><b></b><small><span class="mid-eq"><i></i><i></i><i></i></span><span class="mid-st"></span></small></span>';
   if(typeof m.c==="string"&&m.c.startsWith("data:image/")){const lg=c.querySelector(".mid-lg");lg.classList.add("tem");lg.style.backgroundImage='url("'+m.c+'")'}
   c.querySelector("b").textContent=nome||"Música";const st=c.querySelector(".mid-st"),poe=()=>{const on=!au.paused;c.classList.toggle("pausa",!on);st.textContent=on?(m.ar||"Tocando"):(story?"Pausada":"Toque para ouvir")};
@@ -5225,11 +5242,22 @@ window.verMid=(db,u,d,onde,story)=>{const tk=onde.dataset.mid=u+d;paraMid();wind
     await monta(m)})().catch(e=>{fim();console.error("midia",e);
       if(vivo()&&(!window.jqErrT||Date.now()-window.jqErrT>60000)){window.jqErrT=Date.now();erro("Não carregou a mídia ("+((e&&(e.code||e.message))||"erro")+")")}
       if(story&&window.stDur&&vivo())window.stDur(5000,tk,true)})};
+const drawSolo=(x,W,H)=>{const f=mid.fm||"c",im=mid.big||null,S=Math.min(W*.72,320),cx=W/2,cy=H*.43;
+  if(im){x.save();x.filter="blur(40px) brightness(.45) saturate(1.4)";const m=Math.max(W/im.width,H/im.height)*1.25;x.drawImage(im,(W-im.width*m)/2,(H-im.height*m)/2,im.width*m,im.height*m);x.restore();x.filter="none"}
+  const tira=()=>{if(im){const m=Math.max(S/im.width,S/im.height);x.drawImage(im,cx-im.width*m/2,cy-im.height*m/2,im.width*m,im.height*m)}else{const g=x.createLinearGradient(cx-S/2,cy-S/2,cx+S/2,cy+S/2);g.addColorStop(0,"#ff6a88");g.addColorStop(1,"#7b5cff");x.fillStyle=g;x.fillRect(cx-S/2,cy-S/2,S,S);if(f!=="cd"){x.fillStyle="#fff";x.font="700 "+S*.42+"px system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("♫",cx,cy)}}};
+  if(f==="cd"){x.save();x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=30;x.fillStyle="#15151c";x.beginPath();x.arc(cx,cy,S/2,0,7);x.fill();x.restore();
+    x.save();x.beginPath();x.arc(cx,cy,S/2,0,7);x.clip();tira();x.restore();
+    x.strokeStyle="rgba(255,255,255,.2)";x.lineWidth=3;x.beginPath();x.arc(cx,cy,S/2,0,7);x.stroke();
+    x.fillStyle="#05070f";x.beginPath();x.arc(cx,cy,S*.09,0,7);x.fill();x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=2;x.stroke()}
+  else if(f==="s"){x.fillStyle="#e9a23b";const hs=[.45,.8,.55,1,.65,.85,.4],bw=S*.075,gp=S*.05,tw=hs.length*bw+(hs.length-1)*gp;hs.forEach((h,i)=>{const hh=S*.5*h;x.beginPath();x.roundRect(cx-tw/2+i*(bw+gp),cy-hh/2,bw,hh,bw/2);x.fill()})}
+  else{x.save();x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=30;x.fillStyle="#000";x.beginPath();x.roundRect(cx-S/2,cy-S/2,S,S,22);x.fill();x.restore();x.save();x.beginPath();x.roundRect(cx-S/2,cy-S/2,S,S,22);x.clip();tira();x.restore()}
+  x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle="#fff";x.font="800 24px system-ui,sans-serif";x.fillText(mid.n||"Música",cx,cy+S/2+56,W-48);
+  x.fillStyle="rgba(255,255,255,.7)";x.font="500 16px system-ui,sans-serif";x.fillText(mid.art||"Música",cx,cy+S/2+84,W-48)};
 const assar=()=>{const k=2,c=document.createElement("canvas"),W=tela.clientWidth,H=tela.clientHeight;c.width=W*k;c.height=H*k;const x=c.getContext("2d");x.scale(k,k);
   const vd=tela.querySelector(".pc-vid"),temV=!!(vd&&vd.src);
-  if(!temV){const cores=String(postCor).match(/#[0-9a-f]{6}/gi);if(cores){const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,cores[0]);g.addColorStop(1,cores[1]);x.fillStyle=g}else {if(postImg)x.fillStyle="#000";else{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#26408a");g.addColorStop(.55,"#142150");g.addColorStop(1,"#0d1430");x.fillStyle=g}}x.fillRect(0,0,W,H);
+  if(!temV){const cores=String(postCor).match(/#[0-9a-f]{6}/gi);if(cores){const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,cores[0]);g.addColorStop(1,cores[1]);x.fillStyle=g}else {x.fillStyle="#000"}x.fillRect(0,0,W,H);
     const im=$("postPrev").querySelector("img");if(postImg&&im){const m=Math.min(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*m,h=im.naturalHeight*m;x.filter=fx;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);x.filter="none"}}
-  x.textAlign="center";x.textBaseline="middle";tela.querySelectorAll(".pc-s:not(.pc-mus)").forEach(t=>{const v=t.textContent.trim();if(!v)return;const e=getComputedStyle(t);x.font=e.fontWeight+" "+e.fontSize+" "+e.fontFamily;
+  if(tela.classList.contains("solo"))drawSolo(x,W,H);x.textAlign="center";x.textBaseline="middle";tela.querySelectorAll(".pc-s:not(.pc-mus)").forEach(t=>{const v=t.textContent.trim();if(!v)return;const e=getComputedStyle(t);x.font=e.fontWeight+" "+e.fontSize+" "+e.fontFamily;
     if(t.style.background){const w=Math.min(x.measureText(v).width,W-20)+24,h=parseFloat(e.fontSize)*1.6;x.fillStyle="rgba(0,0,0,.6)";x.beginPath();x.roundRect(t.offsetLeft-w/2,t.offsetTop-h/2,w,h,14);x.fill()}
     x.fillStyle=e.color;x.fillText(v,t.offsetLeft,t.offsetTop,W-20)});
   return temV?c.toDataURL("image/png"):c.toDataURL("image/jpeg",.85)};
@@ -5262,7 +5290,7 @@ $("cpIn").onchange=async()=>{const f=$("cpIn").files[0];$("cpIn").value="";if(!f
 $("npEsc").onclick=async e=>{const b=e.target.closest("button");if(!b&&e.target!==$("npEsc"))return;$("npEsc").hidden=true;const o=b&&b.dataset.onde;if(!o||ocupado)return;ocupado=true;
   try{const j={};
     if(mid.blob){toast("Preparando a música…");Object.assign(j,await prepAudio(),{n:mid.n});if(mid.c)j.c=mid.c;if(mid.art)j.ar=mid.art;
-      const t=tela.querySelector(".pc-mus");if(t){const x=parseFloat(t.style.left),y=parseFloat(t.style.top);j.mx=Math.round((isNaN(x)?68:x)*10)/10;j.my=Math.round((isNaN(y)?16:y)*10)/10}}
+      const t=tela.querySelector(".pc-mus");if(t){const x=parseFloat(t.style.left),y=parseFloat(t.style.top);j.mx=Math.round((isNaN(x)?68:x)*10)/10;j.my=Math.round((isNaN(y)?16:y)*10)/10}j.fm=mid.fm||"c";if(tela.classList.contains("solo")){j.so=1;j.mx=50;j.my=90}}
     if(mid.v){j.v=mid.v;if(fx!=="none")j.f=fx}
     if(o==="story"&&sd>0)j.sd=sd;
     pararPv();window.jqMid=(j.a||j.v||j.sd)?j:null;window.jqCap=(mid.v&&o!=="story")?await capaVideo():"";publicando=true;postImg=assar();prevPost();setTimeout(()=>{publicando=false},400);$("npStory").checked=o==="story";$("fPost").requestSubmit();
@@ -5437,8 +5465,9 @@ const f=$("fImgEnv");if(f){const tela=f.querySelector(".ed-tela"),box=$("edBox")
  box.addEventListener("focusout",()=>setTimeout(()=>{if(!box.querySelector(".ed-t:focus"))est.hidden=true},150));
  /* música: logo + nome, igual ao post */
  const nome=$("edMusNome"),chip=document.createElement("div");chip.id="edChip";chip.hidden=true;
- chip.innerHTML='<span class="ed-lg">'+sv("mus")+'</span><span class="ed-ct"><b></b><small><span class="ed-eq"><i></i><i></i><i></i></span>Vai junto com a foto</small></span><button type="button" aria-label="Remover música">'+sv("x")+'</button>';
- chip.querySelector("button").onclick=()=>{window.jqTiraMus&&window.jqTiraMus()};
+ chip.innerHTML='<span class="ed-lg">'+sv("mus")+'</span><span class="ed-ct"><b></b><small><span class="ed-eq"><i></i><i></i><i></i></span>Vai junto com a foto</small></span><button type="button" class="ed-pl" aria-label="Ouvir ou pausar">'+sv("play")+'</button><button type="button" class="ed-rm" aria-label="Remover música">'+sv("x")+'</button>';
+ chip.querySelector(".ed-rm").onclick=()=>{window.jqTiraMus&&window.jqTiraMus()};
+ {const pl=chip.querySelector(".ed-pl"),pint=()=>{const on=!!(window.jqPrevMus&&window.jqPrevMus.on());pl.innerHTML=sv(on?"pausa":"play");chip.classList.toggle("tocando",on)};pl.onclick=()=>{window.jqPrevMus&&window.jqPrevMus.toggle();setTimeout(pint,80)};addEventListener("jq-prev",pint)}
  new MutationObserver(()=>{const t=nome.textContent.replace(/^♫\s*/,"").replace(/\s*\(vai junto.*$/,"").trim();chip.hidden=!t;chip.querySelector("b").textContent=t.replace(/\.(mp3|m4a|wav|ogg|aac|flac|opus|webm|mp4)$/i,"")}).observe(nome,{childList:true,characterData:true,subtree:true});
  const top=document.createElement("div");top.className="ed-top";
  const bx=document.createElement("button");bx.type="button";bx.innerHTML=sv("x");bx.setAttribute("aria-label","Cancelar");bx.onclick=()=>f.querySelector("[data-fechar]").click();
@@ -5540,5 +5569,47 @@ addEventListener("post-ver-abrir",e=>{const d=e.detail;if(!d.local||typeof s==="
 })();
 </script>
 
+<style id="jq-v11">
+/* editor de postagem: tela cheia, fundo preto */
+#dPost,#dPost #fPost{background:#000!important;color:#fff}
+#dPost{border:0;padding:0}
+#dPost #fPost{position:relative;padding:0;gap:0;overflow:hidden}
+#dPost #fPost .pc-tela{position:absolute;inset:0;z-index:0;border:0;border-radius:0;background:#000}
+#dPost #fPost .pc-topo{position:absolute;top:0;left:0;right:0;z-index:8;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 30px;background:linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,0))}
+#dPost #fPost .pc-pain{position:absolute;left:0;right:0;bottom:0;z-index:8;padding:34px 12px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.85) 30%);pointer-events:none}
+#dPost #fPost .pc-pain>*{pointer-events:auto}
+#dPost #fPost .pc-pain[hidden]{display:none}
+#fPost .pc-abas,#musJan{z-index:10}#fPost .pc-esc{z-index:12}
+#pcMusSel #msFm{display:flex;gap:8px;flex:1}
+#pcMusSel .sd-chips#msFm button{flex:1;max-width:none}
+/* formatos da música */
+@keyframes cdGira{to{transform:rotate(360deg)}}
+.f-cd .mid-lg::after,.mid-mus.cd .mid-lg::after{content:"";position:absolute;left:50%;top:50%;width:20%;height:20%;transform:translate(-50%,-50%);border-radius:50%;background:#05070f;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
+#pcTela .pc-s.pc-mus.f-cd,.mid-mus.cd{flex-direction:column;gap:6px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;text-align:center;max-width:150px}
+#pcTela .pc-s.pc-mus.f-cd .mid-lg,.mid-mus.cd .mid-lg{width:92px;height:92px;border-radius:50%;position:relative;animation:cdGira 6s linear infinite;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 10px 26px rgba(0,0,0,.55);background-color:#1b1b22}
+.mid-mus.cd.pausa .mid-lg{animation-play-state:paused}
+#pcTela .f-cd .mid-tx,.mid-mus.cd .mid-tx{text-align:center}
+#pcTela .f-cd .mid-tx small,.mid-mus.cd .mid-tx small{justify-content:center}
+#pcTela .pc-s.pc-mus.f-s,.mid-mus.mini{width:46px;height:46px;padding:0;justify-content:center;border-radius:50%;max-width:none}
+#pcTela .f-s .mid-lg,#pcTela .f-s .mid-tx b,#pcTela .f-s .ms-ar,.mid-mus.mini .mid-lg,.mid-mus.mini .mid-tx b,.mid-mus.mini .mid-st{display:none}
+#pcTela .f-s .mid-eq,.mid-mus.mini .mid-eq{height:18px}
+/* post só de música */
+#pcTela.solo .pc-s.pc-mus{left:50%!important;top:44%!important;flex-direction:column;gap:24px;width:auto;height:auto;max-width:88%;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;text-align:center;pointer-events:none;border-radius:0}
+#pcTela.solo .pc-s.pc-mus .mid-lg{display:grid;width:min(68vw,300px);height:min(68vw,300px);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#pcTela.solo .pc-s.pc-mus.f-cd .mid-lg{border-radius:50%}
+#pcTela.solo .pc-s.pc-mus .mid-lg svg{width:40%;height:40%}
+#pcTela.solo .pc-s.pc-mus .mid-tx{text-align:center}
+#pcTela.solo .pc-s.pc-mus .mid-tx b{display:block;font-size:1.4rem}
+#pcTela.solo .pc-s.pc-mus .mid-tx small{display:flex;justify-content:center;font-size:1rem}
+#pcTela.solo .pc-s.pc-mus.f-s .mid-lg{display:none}
+#pcTela.solo .pc-s.pc-mus.f-s .ms-ar{display:inline}
+#pcTela.solo .pc-s.pc-mus.f-s .mid-eq{height:56px;gap:7px}
+#pcTela.solo .pc-s.pc-mus.f-s .mid-eq i{width:9px;background:#e9a23b}
+#pcTela.solo .pc-s.pc-mus.f-s .mid-tx{display:flex;flex-direction:column;align-items:center;gap:10px}
+#pcTela.solo .pc-s.pc-mus.f-s .mid-tx small{flex-direction:column;gap:12px}
+#pcTela .f-cd .mid-lg svg,.mid-mus.cd .mid-lg svg{opacity:.3}
+/* player de prévia no chat */
+#edChip>button.ed-pl{background:#e9a23b;border-color:#e9a23b}#edChip>button.ed-pl svg{stroke:#111;fill:#111}
+</style>
 </body>
 </html>
