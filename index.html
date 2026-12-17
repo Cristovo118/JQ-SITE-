@@ -5407,7 +5407,7 @@ const firebaseConfig = {
     if(!window.RTCPeerConnection||!navigator.mediaDevices)throw new Error("sem suporte");
     /* alguns apps Android não respondem ao pedido do microfone: desiste depois de 12 s */
     let desistiu=false,t;
-    const pedido=navigator.mediaDevices.getUserMedia({audio:true}).then(m=>{if(desistiu)m.getTracks().forEach(x=>x.stop());return m});
+    const pedido=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}}).then(m=>{if(desistiu)m.getTracks().forEach(x=>x.stop());return m});
     return Promise.race([pedido,new Promise((_,erro)=>{t=setTimeout(()=>{desistiu=true;erro(new Error("sem resposta"))},6000)})]).finally(()=>clearTimeout(t))}
   const noChrome=()=>"intent://"+location.host+location.pathname+location.search+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
   const semMic=()=>{$("lfChrome").href=noChrome();$("dLigFb").showModal()};
@@ -5602,13 +5602,11 @@ const firebaseConfig = {
   const tileGC=u=>document.querySelector('#ligGrade .gt[data-u="'+u+'"]');
   function audioCtx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();ac.onstatechange=()=>{if(ac.state==="suspended"&&window.jqMus&&window.jqMus._src)ac.resume().catch(()=>{})}}
     if(ac.state==="suspended")ac.resume().catch(()=>{});return ac}
-  function altoRotas(){const c=(altoOn&&!oculto)?audioCtx():null;
-    if(c&&!gAlto){gAlto=c.createGain();gAlto.gain.value=3;const k=c.createDynamicsCompressor();gAlto.connect(k);k.connect(c.destination)}
-    [$("ligAudio"),$("ligMusAudio"),...(gc?Object.values(gc.pares).flatMap(p=>[p.audio,p.mA].filter(Boolean)):[])].forEach(a=>{const st=a.srcObject;
-      if(c&&st){a.muted=true;try{if(a._rs&&a._rst!==st){a._rs.disconnect();a._rs=null}if(!a._rs){a._rs=c.createMediaStreamSource(st);a._rst=st}a._rs.connect(gAlto)}catch(e){a.muted=false}}
-      else{a.muted=false;if(a._rs){try{a._rs.disconnect()}catch(e){}a._rs=null}}})}
-  $("ligAlto").onclick=()=>{if(!gc&&(!lig||lig.chegando))return;if(!audioCtx()){toast("Este navegador não permite aumentar o volume.");return}
-    altoOn=!altoOn;$("ligAlto").setAttribute("aria-pressed",String(altoOn));altoRotas();toast(altoOn?"Alto-falante ligado: volume mais alto":"Volume normal")};
+  /* a voz da ligação toca direto no <audio>: passar pelo Web Audio atrapalha o cancelamento de eco */
+  function altoRotas(){
+    [$("ligAudio"),$("ligMusAudio"),...(gc?Object.values(gc.pares).flatMap(p=>[p.audio,p.mA].filter(Boolean)):[])].forEach(a=>{a.muted=false;a.volume=altoOn?1:.7})}
+  $("ligAlto").onclick=()=>{if(!gc&&(!lig||lig.chegando))return;
+    altoOn=!altoOn;$("ligAlto").setAttribute("aria-pressed",String(altoOn));altoRotas();toast(altoOn?"Volume no máximo":"Volume normal")};
   /* ---- segundo plano: religa o som ou o microfone se o celular pausar ---- */
   function mantemAudio(){if(!(lig&&!lig.chegando)&&!gc)return;
     [$("ligAudio"),$("ligMusAudio"),...(gc?Object.values(gc.pares).flatMap(p=>[p.audio,p.mA].filter(Boolean)):[])].forEach(a=>{if(a.srcObject&&a.paused)a.play().catch(()=>{})});
