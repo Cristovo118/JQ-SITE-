@@ -3495,7 +3495,7 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     if(pend&&pend.k===f.k&&d>0){if(f.yt)tPara(pend.t);pend=null}
     if(!contou&&f.k!=null&&++tocSeg>=(d>0?Math.min(30,Math.max(1,d/2)):30)){contou=true;vezes()[f.k]=(vezes()[f.k]||0)+1;salvar()}
     gravaPos()}
-  function gravaPos(){const f=fila[atual];if(!f||f.k==null||pend||Date.now()-ultGrava<4000)return;const t=tAtual();if(!(t>0))return;ultGrava=Date.now();
+  function gravaPos(){const f=fila[atual];if(!f||f.k==null||miniOff||pend||Date.now()-ultGrava<4000)return;const t=tAtual();if(!(t>0))return;ultGrava=Date.now();
     try{localStorage.setItem("meusite-mu-ult",JSON.stringify({k:f.k,t}))}catch(e){}}
   function retomaMu(){if(atual>=0)return;let u;try{u=JSON.parse(localStorage.getItem("meusite-mu-ult"))}catch(e){}if(!u)return;
     const i=fila.findIndex(m=>m.k===u.k);if(i<0)return;atual=i;pend=u;
@@ -3775,8 +3775,15 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     if(atual<0&&fila.length)tocar(0);else pintaMu()};
   $("miniAbrir").onclick=()=>{muTela="p";if(location.hash==="#musicas")pintaMu();else location.hash="#musicas"};
   addEventListener("hashchange",()=>{if(location.hash!=="#musicas")muTela="l"});
-  $("miniX").onclick=()=>{au.pause();ytParar();miniOff=true;pintaMini()};
-  au.addEventListener("play",()=>{miniOff=false;pintaMu()});au.addEventListener("pause",pintaMu);
+  $("miniX").onclick=()=>{au.pause();ytParar();miniOff=true;pend=null;try{localStorage.removeItem("meusite-mu-ult")}catch(e){}try{if("mediaSession" in navigator){navigator.mediaSession.playbackState="none";navigator.mediaSession.metadata=null}}catch(e){}pintaMini()};
+  au.addEventListener("play",()=>{miniOff=false;try{if("mediaSession" in navigator)navigator.mediaSession.playbackState="playing"}catch(e){}pintaMu()});
+  au.addEventListener("pause",()=>{try{if("mediaSession" in navigator&&!ehYT())navigator.mediaSession.playbackState="paused"}catch(e){}pintaMu()});
+  /* segundo plano (músicas do celular): se o Chrome pausar ao sair do site, retoma sozinho */
+  {let auQuer=false;
+   document.addEventListener("visibilitychange",()=>{
+     if(document.visibilityState==="hidden"){auQuer=!ehYT()&&!au.paused&&!au.ended&&!!au.src;if(auQuer)[200,700,1600].forEach(t=>setTimeout(()=>{if(auQuer&&au.paused&&!miniOff)au.play().catch(()=>{})},t))}
+     else setTimeout(()=>{auQuer=false},1800)});
+   try{if("mediaSession" in navigator)navigator.mediaSession.setActionHandler("stop",()=>$("miniX").click())}catch(e){}}
   au.addEventListener("ended",acabou);
   au.addEventListener("loadedmetadata",()=>{$("muT1").textContent=fmt(au.duration)});
   au.addEventListener("timeupdate",()=>{letraTick();$("muT0").textContent=fmt(au.currentTime);if(!arrasta&&au.duration)$("muBar").value=Math.round(au.currentTime/au.duration*1000);pBar()});
@@ -5622,7 +5629,26 @@ const firebaseConfig = {
       velho.stop()
     }catch(e){}finally{pegandoMic=false}}
   setInterval(mantemAudio,3000);
-  document.addEventListener("visibilitychange",()=>{setTimeout(mantemAudio,300);
+  /* ---- ligação em segundo plano: notificação de mídia + trava que impede o Chrome de congelar a página ---- */
+  let travaLig=null,msLig=false;
+  function segPlanoLig(){
+    const em=(lig&&!lig.chegando&&lig.ligou)||gc;
+    if(em){
+      if(!travaLig&&navigator.locks&&navigator.locks.request){let solta;const p=new Promise(r=>{solta=r});travaLig={solta};navigator.locks.request("jq-ligacao",()=>p).catch(()=>{travaLig=null})}
+      try{if("mediaSession" in navigator){
+        if(!msLig){msLig=true;
+          ["hangup","togglemicrophone"].forEach(a=>{try{navigator.mediaSession.setActionHandler(a,()=>{if(a==="hangup")$("ligDesligar").click();else $("ligMudo").click()})}catch(e){}})}
+        const nome=lig&&lig.c&&lig.c.nome?lig.c.nome:"Chamada em grupo";
+        const md=navigator.mediaSession.metadata;
+        if(!md||md.title!=="Ligação em andamento"||md.artist!==nome)navigator.mediaSession.metadata=new MediaMetadata({title:"Ligação em andamento",artist:nome,album:"JQ Site"});
+        navigator.mediaSession.playbackState="playing"}}catch(e){}
+    }else{
+      if(travaLig){try{travaLig.solta()}catch(e){}travaLig=null}
+      if(msLig){msLig=false;try{["hangup","togglemicrophone"].forEach(a=>navigator.mediaSession.setActionHandler(a,null));navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}catch(e){}}
+    }}
+  setInterval(segPlanoLig,1500);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")segPlanoLig()});
+  document.addEventListener("visibilitychange",()=>{setTimeout(mantemAudio,300);if(document.visibilityState==="hidden")[1000,2500,5000].forEach(t=>setTimeout(mantemAudio,t));
     if(document.visibilityState==="visible"&&lig&&lig.ligou&&lig.pc&&/disconnected|failed/.test(lig.pc.connectionState))recuperar(lig)});
   ["ligAudio","ligMusAudio"].forEach(id=>$(id).addEventListener("pause",()=>setTimeout(mantemAudio,500)));
   /* ---- som inaudível durante a chamada: o Chrome do celular passa a contar como "tocando áudio" ---- */
