@@ -1944,6 +1944,62 @@ body:has(#financeiro:not([hidden])) nav{--card:var(--xc);--line:var(--xl);--acce
 .fx-bar button[aria-pressed="true"]{background:var(--xv);color:var(--xon)}
 @media (max-width:360px){.fx-hero b{font-size:2rem}.fx-catw{flex-direction:column;align-items:stretch}.fx-donut{align-self:center}}
 </style>
+<style id="fin-inicio">
+/* Financeiro — início compacto, tudo numa tela só */
+#financeiro .topo-sub{display:flex;align-items:center}
+#financeiro #fxMax{margin-left:auto;flex:none;width:40px;height:40px;background:var(--xs);color:var(--xt);display:grid;place-items:center;border-radius:50%}
+#financeiro #fxMax[hidden]{display:none}
+#financeiro #fxMax svg{width:20px;height:20px}
+body.fx-tc:has(#financeiro:not([hidden])) nav{display:none}
+body.fx-tc #financeiro #fxPuxa{display:none}
+.fx-ini{display:flex;flex-direction:column;gap:10px}
+.fx-ini>*{margin:0}
+.fx-hero-c{padding:12px 14px 12px;border-radius:24px}
+.fx-hero-c .fx-hero-t{min-height:34px;gap:8px}
+.fx-hero-c b{font-size:2rem;margin:4px 0 0}
+.fx-hero-c>small{font-size:.76rem}
+.fx-hero-c .fx-eye{width:34px;height:34px;flex:none}
+.fx-hero-c .fx-duo{margin-top:10px;gap:8px}
+.fx-hero-c .fx-duo>div{padding:7px 9px;border-radius:15px}
+.fx-mesh{display:flex;align-items:center;gap:2px;min-width:0}
+.fx-mesh strong{font-size:.9rem;font-weight:700;white-space:nowrap;padding:0 4px}
+.fx-mb{width:32px;height:32px;padding:0;border-radius:50%;background:rgba(255,255,255,.14);color:#ecfdf5;font-size:1.2rem;line-height:1;display:grid;place-items:center}
+.fx-mb:active{background:rgba(255,255,255,.28)}
+.fx-qc{gap:8px;margin:0}
+#financeiro .fx-qc button{flex-direction:row;justify-content:center;gap:6px;padding:9px 4px;border-radius:16px;font-size:.72rem;box-shadow:none}
+#financeiro .fx-qc i{width:26px;height:26px;border-radius:10px;flex:none}
+#financeiro .fx-qc svg{width:16px;height:16px}
+#financeiro .fx-qc button{flex-direction:column;gap:4px;padding:8px 2px}
+.fx-alc{padding:7px 12px!important;font-size:.78rem}
+.fx-alc span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-alc em{font-style:normal;font-weight:800;color:var(--xm)}
+.fx-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fx-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;text-align:left;padding:10px 12px;border-radius:18px;background:var(--xc);color:var(--xt);border:1px solid var(--xl);min-width:0;min-height:84px;transition:transform .15s}
+.fx-tile:active{transform:scale(.97)}
+.fx-tile>small{color:var(--xm);font-weight:700;font-size:.7rem;letter-spacing:.02em}
+.fx-tile>strong{font:800 1.05rem/1.2 "Bricolage Grotesque",system-ui,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-m{font-size:.72rem;color:var(--xm);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-seg2{display:flex;gap:2px;width:100%;height:8px;border-radius:99px;overflow:hidden;margin:3px 0 1px;background:var(--xs)}
+.fx-seg2 i{display:block;min-width:4px}
+.fx-mp{width:100%;display:flex;flex-direction:column;gap:5px}
+.fx-mp .trilho{height:7px}
+.fx-dv{display:flex;flex-direction:column;gap:3px;font-size:.74rem;color:var(--xm);font-weight:600;width:100%}
+.fx-dv span{display:flex;justify-content:space-between;gap:6px}
+.fx-dv b{font-size:.82rem}
+.fx-dv b.neg,.fx-r b.neg{color:var(--xout)}.fx-dv b.pos,.fx-r b.pos{color:var(--xin)}
+.fx-ult{display:flex;flex-direction:column;gap:2px}
+.fx-ult .fx-sec{margin:4px 2px 2px}
+.fx-ult .fx-sec h3{font-size:.92rem}
+.fx-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:14px;background:var(--xc);color:var(--xt);border:1px solid var(--xl);text-align:left;margin-top:5px}
+.fx-rt{display:flex;flex-direction:column;min-width:0}
+.fx-rt strong{font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-rt small{font-size:.7rem;color:var(--xm);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-r b{flex:none;font-size:.86rem}
+.fx-vz{padding:12px!important;margin:0!important}
+@media (max-height:760px){.fx-r:nth-of-type(n+3){display:none}}
+@media (max-height:640px){.fx-tile{min-height:72px}.fx-hero-c b{font-size:1.7rem}}
+@media (min-width:900px){.fx-ini{max-width:560px;margin:0 auto}}
+</style>
 <style id="fin-v2">
 body[data-fx-tema="claro"]:has(#financeiro:not([hidden])){--xb:#f5f8f6;--xc:#fff;--xt:#0a1d15;--xm:#5b7066;--xl:#e1eae4;--xs:#edf3ef;--xv:#0e6b45;--xon:#fff;--xin:#0f8f4f;--xout:#d93a40;--xsh:0 6px 22px rgba(6,60,38,.07);color-scheme:light}
 body[data-fx-tema="escuro"]:has(#financeiro:not([hidden])){--xb:#000;--xc:#0c130f;--xt:#ecf6f0;--xm:#8aa296;--xl:#1b2a22;--xs:#131d17;--xv:#34d399;--xon:#04150d;--xin:#34d399;--xout:#ff6b70;--xsh:0 6px 22px rgba(0,0,0,.55);color-scheme:dark}
@@ -2239,7 +2295,7 @@ body:has(#financeiro:not([hidden])) #toast{inset:calc(12px + env(safe-area-inset
 </section>
 
 <section class="tela" id="financeiro" hidden>
-  <header class="topo-tela topo-sub"><button type="button" class="ib" data-voltar aria-label="Voltar"><svg><use href="#i-back"/></svg></button><h1><img class="i3 h1i" data-i3="fin" alt=""> Financeiro</h1></header>
+  <header class="topo-tela topo-sub"><button type="button" class="ib" data-voltar aria-label="Voltar"><svg><use href="#i-back"/></svg></button><h1><img class="i3 h1i" data-i3="fin" alt=""> Financeiro</h1><button type="button" class="ib" id="fxMax" hidden aria-label="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></header>
   <div class="fx-mes" id="fiNav"><button type="button" class="ib" id="fiAnt" aria-label="Período anterior">‹</button><strong id="fiMes"></strong><button type="button" class="ib" id="fiProx" aria-label="Próximo período">›</button></div>
   <div class="corpo fx-corpo" id="fiCorpo"></div>
   <dialog id="fxD" aria-label="Financeiro"></dialog>
@@ -4481,21 +4537,31 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
         ib("edit","Editar",()=>formMeta(m)),ib("trash","Excluir",()=>lixo("finMetas",m,"Excluir “"+m.n+"”? O valor guardado volta a ficar livre."))))}
 
   /* ===== 1. INÍCIO ===== */
-  function vInicio(){const l=doMesDe(ano,mes),tt=saldo(),res=reservado(),lv=r2(tt-res),pv=previsao(30),P2=porCat(l,"d");
-    const ult=F().slice().sort((a,b)=>b.dt-a.dt).slice(0,5),venc=pendentes(ts(hoje())+30*864e5).slice(0,4),al=alertas();
+  function vInicio(){const l=doMesDe(ano,mes),tt=saldo(),res=reservado(),lv=r2(tt-res),P2=porCat(l,"d"),gasto=tot(l,"d");
+    const ult=F().slice().sort((a,b)=>b.dt-a.dt).slice(0,3),venc=pendentes(ts(hoje())+30*864e5),al=alertas();
     const dv=D().filter(d=>d.tipo!=="dado"&&restaDiv(d)>0),ar=D().filter(d=>d.tipo==="dado"&&restaDiv(d)>0),mt=M().filter(m=>!m.feito);
-    const hero=h("div","fx-hero",h("div","fx-hero-t",h("small",null,"Saldo disponível (livre)"),h("button",{class:"fx-eye","aria-label":CF().oc?"Mostrar valores":"Ocultar valores",onclick:()=>{CF().oc=!CF().oc;salva()}},ico(CF().oc?"eyeoff":"eye"))),
-      h("b",lv<0?"neg":null,$$(lv)),h("small",null,"Total "+$$(tt)+" · Reservado "+$$(res)),
-      h("div","fx-duo",h("div","in",h("i",null,ico("in")),h("span",null,h("small",null,"Entradas"),h("strong",null,$$(tot(l,"r"))))),h("div","out",h("i",null,ico("out")),h("span",null,h("small",null,"Saídas"),h("strong",null,$$(tot(l,"d")))))));
-    const quick=h("div","fx-quick",[["in","Entrada",()=>novo("r")],["out","Despesa",()=>novo("d")],["tr","Transferir",()=>novo("t")],["Contas","Contas",()=>ir("a","contas")]].map(([i,n,f])=>h("button",{onclick:f},h("i",null,ico(i)),n)));
-    const col1=[hero,quick,al.length?h("div","fx-als",al.map(([c,t,k])=>h("button",{class:"fx-al "+c,onclick:()=>irAlerta(k)},ico("bell"),h("span",null,t)))):null,
-      card("Gráfico do mês",P2.length?donut(P2,tot(l,"d"),"Despesas"):vazio("Sem despesas neste mês.")),card("Entradas × saídas de "+ano,barrasAno(ano)),
-      card("Previsão de saldo (30 dias)",stat([["A entrar",$$(pv.ent),"pos"],["A sair",$$(pv.sai),"neg"],["Previsto",$$(pv.fim),pv.fim<0?"neg":""]]),h("small","fx-muted","Considera contas, parcelas, dívidas com prazo e lançamentos agendados."))];
-    const col2=[sec("Próximos vencimentos","Ver contas",()=>ir("a","contas")),venc.length?venc.map(o=>linhaOc(o)):vazio("Nada a vencer nos próximos 30 dias."),
-      sec("Últimas movimentações","Ver tudo",()=>ir("a","hist")),ult.length?ult.map(linha):vazio("Nenhum lançamento ainda. Toque em Entrada ou Despesa."),
-      sec("Dívidas","Abrir",()=>ir("a","div")),stat([["Devo",$$(soma(dv,restaDiv)),"neg"],["Me devem",$$(soma(ar,restaDiv)),"pos"],["Em aberto",String(dv.length+ar.length)]]),
-      sec("Metas","Abrir",()=>ir("m","")),mt.length?card(null,mt.slice(0,3).map(m=>h("div","fx-mm",h("div","top",h("span",null,m.n),h("em",null,$$(m.g||0)+(m.v?" / "+$$(m.v):""))),m.v?barra(m.g/m.v):null))):vazio("Crie uma meta ou cofrinho para reservar dinheiro.")];
-    return[h("div","fx-cols",h("div",null,col1),h("div",null,col2))]}
+    const seta=(t,n,lb)=>h("button",{class:"fx-mb",type:"button","aria-label":lb,onclick:()=>passo(n)},t);
+    const hero=h("div","fx-hero fx-hero-c",
+      h("div","fx-hero-t",h("div","fx-mesh",seta("‹",-1,"Mês anterior"),h("strong",null,mesNome(ano,mes)+" de "+ano),seta("›",1,"Próximo mês")),
+        h("button",{class:"fx-eye","aria-label":CF().oc?"Mostrar valores":"Ocultar valores",onclick:()=>{CF().oc=!CF().oc;salva()}},ico(CF().oc?"eyeoff":"eye"))),
+      h("b",lv<0?"neg":null,$$(lv)),h("small",null,"Saldo livre · Total "+$$(tt)+" · Reservado "+$$(res)),
+      h("div","fx-duo",h("div","in",h("i",null,ico("in")),h("span",null,h("small",null,"Entradas"),h("strong",null,$$(tot(l,"r"))))),h("div","out",h("i",null,ico("out")),h("span",null,h("small",null,"Saídas"),h("strong",null,$$(gasto))))));
+    const quick=h("div","fx-quick fx-qc",[["in","Entrada",()=>novo("r")],["out","Despesa",()=>novo("d")],["tr","Transferir",()=>novo("t")],["Contas","Contas",()=>ir("a","contas")]].map(([i,n,f])=>h("button",{onclick:f},h("i",null,ico(i)),n)));
+    const chip=al.length?h("button",{class:"fx-al fx-alc "+al[0][0],type:"button",onclick:()=>irAlerta(al[0][2])},ico("bell"),h("span",null,al[0][1]),al.length>1?h("em",null,"+"+(al.length-1)):null):null;
+    /* quadradinhos: cada um leva para a área completa */
+    const tile=(tit,fn,...c)=>h("button",{class:"fx-tile",type:"button",onclick:fn},h("small",null,tit),c);
+    const seg=h("div","fx-seg2",P2.slice(0,5).map(x=>{const e=h("i");e.style.flex=String(Math.max(.02,x.v));e.style.background=x.c;return e}));
+    const prox=venc.find(o=>!o.tx&&o.dt>=ts(hoje()))||venc.find(o=>!o.tx),nv=venc.filter(o=>!o.tx).length;
+    const dias=prox?Math.round((prox.dt-ts(hoje()))/864e5):0;
+    const m1=mt[0];
+    const tiles=h("div","fx-tiles",
+      tile("Gastos do mês",()=>ir("r"),h("strong",null,$$(gasto)),P2.length?seg:h("span","fx-m","Sem despesas"),P2.length?h("span","fx-m","Maior: "+P2[0].n+" · "+Math.round(P2[0].v/Math.max(1,gasto)*100)+"%"):null),
+      tile("A vencer · 30 dias",()=>ir("a","contas"),h("strong",null,nv?nv+(nv>1?" contas":" conta"):"Tudo em dia"),prox?h("span","fx-m",(prox.c.n||"Conta")+" · "+(dias<0?"atrasada":dias===0?"hoje":dias===1?"amanhã":"em "+dias+" dias")):h("span","fx-m","Nada a vencer ✓")),
+      tile("Metas",()=>ir("m",""),h("strong",null,mt.length?mt.length+(mt.length>1?" ativas":" ativa"):"Nenhuma"),m1&&m1.v?h("div","fx-mp",h("span","fx-m",m1.n+" · "+Math.round(Math.min(1,(m1.g||0)/m1.v)*100)+"%"),barra((m1.g||0)/m1.v)):h("span","fx-m",mt.length?"Toque para ver":"Crie uma meta")),
+      tile("Dívidas",()=>ir("a","div"),h("div","fx-dv",h("span",null,"Devo ",h("b","neg",$$(soma(dv,restaDiv)))),h("span",null,"Me devem ",h("b","pos",$$(soma(ar,restaDiv)))))));
+    const ultimas=h("div","fx-ult",sec("Últimas movimentações","Ver tudo",()=>ir("a","hist")),
+      ult.length?ult.map(x=>{const t=x.t==="t";return h("button",{class:"fx-r",type:"button",onclick:()=>ir("a","hist")},h("span","fx-rt",h("strong",null,x.d||(t?"Transferência":x.c)),h("small",null,(t?"Transferência":x.c)+" · "+dm(x.dt))),h("b",t?"":x.t==="d"?"neg":"pos",(t?"":x.t==="d"?"− ":"+ ")+$$(x.v)))}):h("p","fx-vazio fx-vz","Nenhum lançamento ainda.")) ;
+    return[h("div","fx-ini",hero,quick,chip,tiles,ultimas)]}
 
   /* ===== 2. MOVIMENTOS ===== */
   function vMov(){const s2=sub.a,add=(t,f)=>h("button",{class:"fx-btn fx-full",onclick:f},"+ "+t),out=[h("div","fx-quick tres",[["in","Entrada",()=>novo("r")],["out","Despesa",()=>novo("d")],["tr","Transferir",()=>novo("t")]].map(([i,n,f])=>h("button",{onclick:f},h("i",null,ico(i)),n))),
@@ -4664,11 +4730,21 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     b.addEventListener("touchstart",e=>{y0=e.touches[0].clientY;arrastou=false},{passive:true});
     b.addEventListener("touchend",e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(Math.abs(dy)>18){arrastou=true;fechaMenu(dy>0);setTimeout(()=>arrastou=false,400)}},{passive:true})}
 
+  /* ===== tela cheia (some a barra do navegador e o menu do site) ===== */
+  {const b=$("fxMax"),de=document.documentElement,pode=!!(de.requestFullscreen||de.webkitRequestFullscreen);
+    const em=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+    const pintaMax=()=>{const f=em();document.body.classList.toggle("fx-tc",f);b.setAttribute("aria-label",f?"Sair da tela cheia":"Tela cheia");b.setAttribute("aria-pressed",String(f));
+      b.querySelector("path").setAttribute("d",f?"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5":"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5")};
+    if(pode){b.hidden=false;
+      b.onclick=()=>{try{if(em())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(de.requestFullscreen||de.webkitRequestFullscreen).call(de)}catch(e){toast("Seu navegador não permitiu tela cheia.")}};
+      ["fullscreenchange","webkitfullscreenchange"].forEach(n=>document.addEventListener(n,pintaMax));
+      addEventListener("hashchange",()=>{if(location.hash!=="#financeiro"&&em())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}})}}
+
   /* ===== tela ===== */
   function pinta(q){const c=CF(),tela=$("financeiro");
     tela.classList.toggle("fx-noanim",q===false||c.anim==="off");menuSite();
     document.querySelectorAll("[data-fxa]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.fxa===aba)));
-    $("fiNav").hidden=!(aba==="g"||aba==="a"&&["hist","contas"].includes(sub.a)||aba==="r"||aba==="o"&&sub.o==="cal");
+    $("fiNav").hidden=!(aba==="a"&&["hist","contas"].includes(sub.a)||aba==="r"||aba==="o"&&sub.o==="cal");
     $("fiMes").textContent=aba==="r"&&per==="a"?String(ano):mesNome(ano,mes)+" de "+ano;
     const y=box().scrollTop;box().replaceChildren(h("div","fx-pane",{g:vInicio,a:vMov,r:vRel,m:vMetas,o:vMais}[aba]()));if(q===false)box().scrollTop=y}
   const passo=n=>{if(aba==="r"&&per==="a")ano+=n;else{const d=new Date(ano,mes+n,1);ano=d.getFullYear();mes=d.getMonth()}pinta()};
