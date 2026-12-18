@@ -2138,6 +2138,123 @@ body:has(#financeiro:not([hidden])) #toast{inset:calc(12px + env(safe-area-inset
 #financeiro .fx-mm .trilho i[style*="background"]{filter:none}
 #financeiro .fx-tot strong{white-space:normal;overflow-wrap:anywhere;font-size:clamp(.72rem,3.2vw,.86rem)}
 </style>
+<style id="fin-v3">
+/* ===== Financeiro v3 — Movimentos, Relatórios, Metas e Mais ===== */
+.fx-card{border-radius:26px;padding:18px}
+.fx-h{display:flex;align-items:center;gap:9px;font-size:1.02rem}
+.fx-h::before{content:"";flex:none;width:4px;height:16px;border-radius:4px;background:var(--xv)}
+.fx-tot{gap:10px}
+.fx-tot div{display:flex;flex-direction:column;gap:3px;background:var(--xs);border:1px solid var(--xl);border-radius:18px;padding:11px 12px}
+.fx-tot small{text-transform:uppercase;letter-spacing:.05em;font-size:.6rem;font-weight:800}
+#financeiro .fx-tot strong{font:800 clamp(.8rem,3.6vw,.98rem)/1.2 "Bricolage Grotesque",system-ui,sans-serif}
+
+/* atalhos coloridos */
+#financeiro .fx-quick{gap:10px}
+#financeiro .fx-quick button{padding:11px 4px;border-radius:22px;font-weight:700}
+#financeiro .fx-quick i{width:40px;height:40px;border-radius:14px}
+.fx-quick .q-in i{background:color-mix(in srgb,var(--xin) 18%,transparent);color:var(--xin)}
+.fx-quick .q-out i{background:color-mix(in srgb,var(--xout) 18%,transparent);color:var(--xout)}
+.fx-quick .q-tr i{background:rgba(59,130,246,.18);color:#60a5fa}
+.fx-quick .q-alvo i{background:rgba(244,63,94,.18);color:#fb7185}
+.fx-quick .q-wallet i{background:rgba(245,158,11,.18);color:#fbbf24}
+.fx-quick .q-Compras i{background:rgba(167,139,250,.2);color:#a78bfa}
+
+/* resumo do mês (Movimentos) */
+.fx-sum{display:grid;grid-template-columns:1fr 1fr 1.15fr;margin-bottom:14px;background:var(--xc);border:1px solid var(--xl);border-radius:22px;box-shadow:var(--xsh);overflow:hidden}
+.fx-sum>div{display:flex;flex-direction:column;gap:2px;padding:12px 12px;min-width:0}
+.fx-sum>div+div{border-left:1px solid var(--xl)}
+.fx-sum small{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--xm)}
+.fx-sum strong{font:800 .95rem/1.2 "Bricolage Grotesque",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-sum .in strong{color:var(--xin)}.fx-sum .out strong{color:var(--xout)}
+.fx-sum .sal{background:var(--xs)}.fx-sum .sal.neg strong{color:var(--xout)}
+
+/* abas/chips, busca e filtros */
+.fx-chips{padding:2px 0 4px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+.fx-chips button{padding:9px 16px;font-weight:700;border:1px solid var(--xl);background:var(--xc)}
+.fx-chips button[aria-pressed="true"]{border-color:transparent;background:var(--xv);color:var(--xon);box-shadow:0 4px 12px color-mix(in srgb,var(--xv) 35%,transparent)}
+#financeiro .fx-pane>input[type=search]{height:50px;padding:0 16px 0 46px;border:1px solid var(--xl);border-radius:18px;background:var(--xc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238aa296' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") no-repeat 15px center/20px;-webkit-appearance:none;appearance:none}
+#financeiro .fx-pane>.row select{-webkit-appearance:none;appearance:none;height:44px;padding:0 30px 0 14px;border:1px solid var(--xl);border-radius:99px;font-weight:700;background:var(--xc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238aa296' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center/14px}
+
+/* lista agrupada por dia */
+.fx-dia{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 4px 8px;font-size:.78rem;font-weight:800;letter-spacing:.03em;color:var(--xm)}
+.fx-dia span::first-letter{text-transform:uppercase}
+.fx-dia:first-child{margin-top:4px}
+.fx-dia em{font-style:normal;text-transform:none;font-size:.74rem;padding:3px 9px;border-radius:99px;background:var(--xs)}
+.fx-dia em.pos{color:var(--xin)}.fx-dia em.neg{color:var(--xout)}
+.fx-pane .fx-l{padding:13px 14px;border-radius:22px;gap:13px}
+.fx-pane .fx-ic{width:46px;height:46px;border-radius:16px}
+.fx-pane .fx-ic svg{width:22px;height:22px}
+.fx-pane .fx-l>b{font:800 1rem/1.2 "Bricolage Grotesque",system-ui,sans-serif}
+.fx-pane .fx-tx strong{font-weight:700;font-size:.95rem}
+.fx-l.fut{border-style:dashed;background:transparent}
+.fx-l.fut .fx-tx small{color:#d98a00}
+
+/* relatórios */
+.fx-res{border-radius:28px;padding:18px;margin-bottom:14px;color:#ecfdf5;background:radial-gradient(120% 90% at 100% 0,rgba(16,185,129,.5),transparent 55%),linear-gradient(150deg,#065f46,#022c22);box-shadow:var(--xsh)}
+.fx-res.neg{background:radial-gradient(120% 90% at 100% 0,rgba(244,63,94,.42),transparent 55%),linear-gradient(150deg,#7f1d1d,#26090d)}
+.fx-res>small{display:block;opacity:.8;font-weight:700;font-size:.78rem}
+.fx-res>b{display:block;margin:2px 0 0;font:800 2.2rem/1.15 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.fx-split{display:flex;gap:3px;height:10px;border-radius:99px;overflow:hidden;margin:14px 0;background:rgba(255,255,255,.12)}
+.fx-split i{display:block;min-width:4px;border-radius:99px}.fx-split .in{background:#6ee7b7}.fx-split .out{background:#fda4af}
+.fx-rd{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fx-rd>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.1);border-left:3px solid;min-width:0}
+.fx-rd .in{border-color:#6ee7b7}.fx-rd .out{border-color:#fda4af}
+.fx-rd small{font-size:.7rem;font-weight:700;opacity:.8}
+.fx-rd strong{font:800 1rem/1.2 "Bricolage Grotesque",system-ui,sans-serif;overflow-wrap:anywhere}
+.fx-pane>.fx-seg{padding:5px;border:1px solid var(--xl);background:var(--xc)}
+.fx-pane>.fx-seg button[aria-pressed="true"]{background:var(--xv);color:var(--xon);box-shadow:none;font-weight:800}
+.fx-big{font-size:2.1rem;letter-spacing:-.02em}
+.fx-kv{padding:12px 0}.fx-kv strong{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.fx-kv:last-child{border-bottom:0}
+.fx-delta{padding:4px 10px}
+.fx-mm .top{font-weight:700}
+
+/* metas */
+.fx-hero .trilho{height:8px;margin:12px 0 10px;background:rgba(255,255,255,.18)}
+#financeiro .fx-hero .trilho i{background:#6ee7b7}
+.fx-hr{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;font-weight:600;opacity:.92}
+.fx-hr strong{display:block;font:800 .98rem/1.25 "Bricolage Grotesque",system-ui,sans-serif}
+.fx-hr span:last-child{text-align:right}
+.fx-mt{position:relative;border-radius:26px;overflow:hidden}
+.fx-mt.p1{border-left:4px solid var(--xout)}.fx-mt.p2{border-left:4px solid #f59e0b}.fx-mt.p3{border-left:4px solid var(--xm)}
+.fx-mt.feito{opacity:.72}
+.fx-mt .fx-foto{height:190px;border-radius:20px;margin-bottom:14px}
+.fx-mt .hd>b{flex:none;padding:5px 12px;border-radius:99px;background:color-mix(in srgb,var(--xv) 16%,transparent);color:var(--xv);font-size:.82rem}
+.fx-mt .hd .fx-tx strong{font:800 1.08rem/1.25 "Bricolage Grotesque",system-ui,sans-serif}
+.fx-mt .trilho{height:10px;margin:2px 0 6px}
+.fx-mt .acts{gap:6px;flex-wrap:nowrap}
+.fx-mt .acts .fx-btn,.fx-mt .acts .fx-ghost{border-radius:14px;padding:10px 6px;font-size:.84rem;white-space:nowrap}
+#financeiro .fx-mt .acts .ib{width:36px;height:38px;flex:none}
+
+/* mais */
+.fx-mg{margin-bottom:18px}
+.fx-mgt{margin:0 6px 8px;font:800 .7rem/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--xm)}
+.fx-ml{background:var(--xc);border:1px solid var(--xl);border-radius:24px;overflow:hidden;box-shadow:var(--xsh)}
+#financeiro .fx-ml button{display:flex;align-items:center;gap:14px;width:100%;margin:0;padding:13px 16px;background:transparent;color:var(--xt);text-align:left;border-radius:0;border-bottom:1px solid var(--xl)}
+#financeiro .fx-ml button:last-child{border-bottom:0}
+#financeiro .fx-ml button:active{background:var(--xs)}
+.fx-ml i{flex:none;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 17%,transparent);color:var(--c)}
+.fx-ml span{flex:1;min-width:0}
+.fx-ml strong,.fx-ml small{display:block}
+.fx-ml strong{font-size:.95rem;font-weight:700}
+.fx-ml small{color:var(--xm);font-weight:600;font-size:.76rem;margin-top:1px}
+.fx-ml em{font-style:normal;color:var(--xm);font-size:1.5rem;line-height:1}
+@container (min-width:760px){.fx-mg{max-width:640px;margin-left:auto;margin-right:auto}}
+/* comparação */
+.fx-cmp{gap:12px}
+.fx-cp{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:20px;background:var(--xs);border:1px solid var(--xl)}
+.fx-cp .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fx-cp .hd strong{font:800 .95rem "Bricolage Grotesque",system-ui,sans-serif}
+.fx-cr{display:flex;flex-direction:column;gap:6px}
+.fx-cr .t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--xm);font-weight:600}
+.fx-cr .t span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-cr .t b{flex:none;color:var(--xt);font:800 .92rem "Bricolage Grotesque",system-ui,sans-serif}
+.fx-cr .trilho{height:10px;background:var(--xc)}
+.fx-cp .fx-delta{background:var(--xc)}
+#financeiro .fx-card>select{-webkit-appearance:none;appearance:none;width:100%;height:46px;padding:0 36px 0 16px;border:1px solid var(--xl);border-radius:99px;font-weight:700;background:var(--xs) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238aa296' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/14px}
+</style>
+
+
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -4447,8 +4564,8 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     const r=h("div",{class:"fx-l"+(on?" clic":"")},ic,h("div","fx-tx",h("strong",null,titulo),h("small",null,sub2)),h("b",dcls||null,dir),extra||null);
     r.style.setProperty("--i",Math.min(i||0,10));if(on){r.onclick=on;r.tabIndex=0;r.onkeydown=e=>{if(e.key==="Enter")on()}}return r};
   const linha=(x,i)=>{const t=x.t==="t",fut=x.dt>fimHoje();
-    return bloco(t?"tr":x.c,x.d||(t?"Transferência":x.c),(t?wNome(wDe(x))+" → "+wNome(x.w2):x.c+(W().length>1?" · "+wNome(wDe(x)):""))+" · "+dm(x.dt)+(fut?" · agendado":"")+(x.att&&x.att.length?" · 📎":""),
-      (t?"":x.t==="d"?"− ":"+ ")+$$(x.v),t?"":x.t==="d"?"neg":"pos",null,()=>detalhe(x),i)};
+    const r=bloco(t?"tr":x.c,x.d||(t?"Transferência":x.c),(t?wNome(wDe(x))+" → "+wNome(x.w2):x.c+(W().length>1?" · "+wNome(wDe(x)):""))+" · "+dm(x.dt)+(fut?" · agendado":"")+(x.att&&x.att.length?" · 📎":""),
+      (t?"":x.t==="d"?"− ":"+ ")+$$(x.v),t?"":x.t==="d"?"neg":"pos",null,()=>detalhe(x),i);if(fut)r.classList.add("fut");return r};
   function donut(parts,total,rot){const R=40,CI=2*Math.PI*R;let acc=0;const svg=sv("svg",{viewBox:"0 0 100 100"},sv("circle",{cx:50,cy:50,r:R,fill:"none",stroke:"var(--xs)","stroke-width":13}));
     const c=h("div",null,h("small",null,rot),h("strong",null,$$(total)));
     const sel=p=>{c.replaceChildren(h("small",null,p.n),h("strong",null,$$(p.v)),h("small",null,Math.round(p.v/total*100)+"%"))};
@@ -4579,7 +4696,7 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     if(m.prazo){const n=Math.ceil((ts(m.prazo)-ts(hoje()))/864e5/dias);if(n<=0)return"Prazo encerrado ("+dBR(ts(m.prazo))+")";return"Guarde "+$$(Math.ceil(falta/n*100)/100)+" por "+per+" até "+dBR(ts(m.prazo))}
     if(m.aporte>0){const n=Math.ceil(falta/m.aporte);return"Guardando "+$$(m.aporte)+" por "+per+": faltam "+n+(per==="mês"?(n>1?" meses":" mês"):(n>1?" semanas":" semana"))}return null}
   function cardMeta(m){const w=m.tipo==="desejo",p=m.v?Math.min(1,(m.g||0)/m.v):0,pl=plano(m);
-    return h("div","fx-card fx-meta",w&&arqOk(m.foto)?h("img",{class:"fx-foto",src:m.foto,alt:m.n,onclick:()=>ver(m.foto)}):null,
+    return h("div","fx-card fx-meta fx-mt"+(w?" p"+(m.pri||2):"")+(m.feito?" feito":""),w&&arqOk(m.foto)?h("img",{class:"fx-foto",src:m.foto,alt:m.n,onclick:()=>ver(m.foto)}):null,
       h("div","hd",h("div","fx-tx",h("strong",null,m.n),h("small",null,(w?"Prioridade "+(PRI[m.pri]||"Média").toLowerCase():m.tipo==="cofre"?"Cofrinho":"Meta")+(m.prazo?" · até "+dBR(ts(m.prazo)):""))),h("b",null,m.v?Math.round(p*100)+"%":"")),
       w&&m.desc?h("p","fx-desc",m.desc):null,m.v?barra(p):null,
       h("p","fx-info",h("strong",null,$$(m.g||0)),m.v?" de "+$$(m.v)+(m.feito?"":m.g>=m.v?" · alcançada 🎉":" · faltam "+$$(r2(m.v-m.g))):" guardados"),
@@ -4615,11 +4732,21 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     return[h("div","fx-ini",hero,quick,chip,tiles,ultimas)]}
 
   /* ===== 2. MOVIMENTOS ===== */
-  function vMov(){const s2=sub.a,add=(t,f)=>h("button",{class:"fx-btn fx-full",onclick:f},"+ "+t),out=[h("div","fx-quick tres",[["in","Entrada",()=>novo("r")],["out","Despesa",()=>novo("d")],["tr","Transferir",()=>novo("t")]].map(([i,n,f])=>h("button",{onclick:f},h("i",null,ico(i)),n))),
+  const diaRot=t=>{const d=new Date(t),h0=new Date();h0.setHours(0,0,0,0);const n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-h0)/864e5);
+    return n===0?"Hoje":n===-1?"Ontem":n===1?"Amanhã":d.toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"")};
+  function pintaLista(lista,H){if(!H.length){lista.replaceChildren(vazio("Nenhum lançamento encontrado."));return}
+    const G=new Map();H.slice(0,200).forEach(x=>{const k=iso(new Date(x.dt));if(!G.has(k))G.set(k,[]);G.get(k).push(x)});
+    const o=[];let i=0;G.forEach(L=>{const net=r2(L.reduce((a,x)=>a+(x.t==="r"?x.v:x.t==="d"?-x.v:0),0));
+      o.push(h("div","fx-dia",h("span",null,diaRot(L[0].dt)),net?h("em",net<0?"neg":"pos",(net>0?"+ ":"− ")+$$(Math.abs(net))):null));
+      L.forEach(x=>o.push(linha(x,i++)))});
+    lista.replaceChildren(...o)}
+  function resumoMes(){const l=doMesDe(ano,mes),r=tot(l,"r"),d=tot(l,"d"),res=r2(r-d);
+    return h("div","fx-sum",h("div","in",h("small",null,"Entradas"),h("strong",null,$$(r))),h("div","out",h("small",null,"Saídas"),h("strong",null,$$(d))),h("div",res<0?"sal neg":"sal",h("small",null,"Saldo do mês"),h("strong",null,$$(res))))}
+  function vMov(){const s2=sub.a,add=(t,f)=>h("button",{class:"fx-btn fx-full",onclick:f},"+ "+t),out=[h("div","fx-quick tres",[["in","Entrada",()=>novo("r")],["out","Despesa",()=>novo("d")],["tr","Transferir",()=>novo("t")]].map(([i,n,f])=>h("button",{class:"q-"+i,onclick:f},h("i",null,ico(i)),n))),
       seg([["hist","Histórico"],["contas","A pagar/receber"],["div","Dívidas"],["emp","Empréstimos"],["parc","Parcelas"],["ass","Assinaturas"],["cat","Categorias"]],s2,k=>ir("a",k))];
-    if(s2==="hist"){const lista=h("div","fx-grid");
+    if(s2==="hist"){const lista=h("div","fx-grid");out.splice(1,0,resumoMes());
       const draw=()=>{const q=fil.q.toLowerCase(),H=(fil.q?F():doMesDe(ano,mes)).filter(x=>(fil.t==="t"||x.t===fil.t)&&(!fil.c||x.c===fil.c)&&(!fil.w||wDe(x)===fil.w||x.w2===fil.w)&&(!q||((x.d||"")+" "+x.c).toLowerCase().includes(q))).sort((a,b)=>b.dt-a.dt);
-        lista.replaceChildren(...(H.length?H.slice(0,200).map(linha):[vazio("Nenhum lançamento encontrado.")]))};
+        pintaLista(lista,H)};
       const sel=(k,ops,rot)=>{const e=h("select",{"aria-label":rot},ops.map(([a,b])=>h("option",{value:a},b)));e.value=fil[k];e.onchange=()=>{fil[k]=e.value;draw()};return e};
       const busca=h("input",{type:"search",placeholder:"Buscar em todo o histórico","aria-label":"Buscar",value:fil.q,oninput:e=>{fil.q=e.target.value.trim();draw()}});
       out.push(busca,h("div","row",sel("t",[["t","Todos os tipos"],["r","Entradas"],["d","Despesas"]],"Tipo"),sel("c",[["","Categorias"],...[...new Set([...cats("d"),...cats("r")])].map(c=>[c,c])],"Categoria"),W().length>1?sel("w",[["","Carteiras"],...W().map(w=>[w.id,w.n])],"Carteira"):null),lista);draw()}
@@ -4643,6 +4770,9 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     return out}
 
   /* ===== 3. RELATÓRIOS ===== */
+  function resumoRel(r,d){const res=r2(r-d),a=h("i","in"),b=h("i","out");a.style.flex=String(r+d?r:1);b.style.flex=String(r+d?d:0);
+    return h("div","fx-res"+(res<0?" neg":""),h("small",null,"Resultado · "+perNome()),h("b",null,$$(res)),h("div","fx-split",a,b),
+      h("div","fx-rd",h("div","in",h("small",null,"Entradas"),h("strong",null,$$(r))),h("div","out",h("small",null,"Saídas"),h("strong",null,$$(d)))))}
   const periodo=()=>per==="m"?doMesDe(ano,mes):F().filter(x=>new Date(x.dt).getFullYear()===ano);
   const perNome=()=>per==="m"?mesNome(ano,mes)+" de "+ano:String(ano);
   function delta(c,p,bom){if(!p)return h("span","fx-delta",c?"novo":"—");const v=Math.round((c-p)/p*100),e=h("span","fx-delta",(v>0?"▲ ":v<0?"▼ ":"")+Math.abs(v)+"%");if(v)e.classList.add((v>0)===bom?"bom":"ruim");return e}
@@ -4652,12 +4782,12 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     if(rel==="geral"){const pt=patrimonio(),dias=per==="m"?((new Date().getFullYear()===ano&&new Date().getMonth()===mes)?new Date().getDate():new Date(ano,mes+1,0).getDate()):365,maior=l.filter(x=>x.t==="d").sort((a,b)=>b.v-a.v)[0];
       const om=new Date(ano,mes-cmp,1),ol=per==="m"?doMesDe(om.getFullYear(),om.getMonth()):F().filter(x=>new Date(x.dt).getFullYear()===ano-1),onome=per==="m"?mesNome(om.getFullYear(),om.getMonth())+"/"+om.getFullYear():String(ano-1);
       const sel=per==="m"?h("select",{"aria-label":"Comparar com",onchange:e=>{cmp=+e.target.value;pinta(false)}},Array.from({length:12},(_,i)=>{const x=new Date(ano,mes-i-1,1);return h("option",{value:i+1},"Comparar com "+mesNome(x.getFullYear(),x.getMonth())+"/"+x.getFullYear())})):null;if(sel)sel.value=cmp;
-      const ln=(n,a,b,bom,c)=>h("div",null,h("div","hd",h("span",null,n),delta(a,b,bom)),[[perNome(),a,c],[onome,b,"var(--xm)"]].map(([nm,v,cc])=>h("div","fx-mb",h("span",null,nm),barra(v/Math.max(a,b,1),cc),h("b",null,$$(v)))));
+      const ln=(n,a,b,bom,c)=>h("div","fx-cp",h("div","hd",h("strong",null,n),delta(a,b,bom)),[[perNome(),a,c],[onome,b,"var(--xm)"]].map(([nm,v,cc])=>h("div","fx-cr",h("div","t",h("span",null,nm),h("b",null,$$(v))),barra(v/Math.max(a,b,1),cc))));
       /* evolução das economias: soma do que foi guardado até o fim de cada mês */
       const meses=Array.from({length:6},(_,i)=>new Date(ano,mes-5+i,1)),fim=x=>new Date(x.getFullYear(),x.getMonth()+1,0,23,59,59).getTime(),
         eco=meses.map(x=>soma(M().filter(m=>!m.feito),m=>m.h?soma(m.h.filter(k=>k.dt<=fim(x))):m.g||0)),rot=meses.map(x=>mesNome(x.getFullYear(),x.getMonth(),"short"));
-      out.push(stat([["Entradas",$$(r),"pos"],["Saídas",$$(d),"neg"],["Resultado",$$(r2(r-d)),r<d?"neg":""]]),
-        card("Estatísticas",stat([["Gasto por dia",$$(r2(d/dias))],["Maior despesa",maior?$$(maior.v):"—"],["Lançamentos",String(l.length)]]),h("p","fx-info",r>0?"Você poupou "+Math.round((r-d)/r*100)+"% do que entrou.":"Sem entradas no período.")),
+      out.push(resumoRel(r,d),
+        card("Estatísticas",stat([["Gasto por dia",$$(r2(d/dias))],["Maior despesa",maior?$$(maior.v):"—"],["Lançamentos",String(l.length)]]),h("p","fx-info",r>0?(r>=d?"Você poupou "+Math.round((r-d)/r*100)+"% do que entrou.":"Você gastou "+Math.round((d-r)/r*100)+"% a mais do que entrou."):(d>0?"Sem entradas no período, só "+$$(d)+" em saídas.":"Sem movimentos no período."))),
         card("Patrimônio total",h("p","fx-big",$$(pt.total)),stat([["Em carteiras",$$(saldo())],["A receber",$$(pt.ar),"pos"],["Dívidas + parcelas",$$(r2(pt.dv+pt.parc)),"neg"]])),
         card("Comparação",sel,h("div","fx-cmp",ln("Entradas",r,tot(ol,"r"),true,"var(--xin)"),ln("Saídas",d,tot(ol,"d"),false,"var(--xout)"))),
         card("Ano de "+ano,barrasAno(ano)),card("Evolução do saldo",linhaG(meses.map(x=>saldo(Math.min(fim(x),fimHoje()))),rot)),card("Evolução das economias",linhaG(eco,rot)),
@@ -4703,8 +4833,8 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
 
   /* ===== 4. METAS ===== */
   function vMetas(){const s2=sub.m||"todos",all=M(),l=all.filter(m=>s2==="todos"||(m.tipo||"meta")===s2).sort((a,b)=>(!!a.feito-!!b.feito)||(s2==="desejo"?(a.pri||2)-(b.pri||2):0)),ab=all.filter(m=>!m.feito),falta=soma(ab,m=>Math.max(0,(m.v||0)-(m.g||0)));
-    return[h("div","fx-hero",h("small",null,"Dinheiro reservado"),h("b",null,$$(reservado())),h("small",null,"Livre: "+$$(livre())+" · falta guardar "+$$(falta))),
-      h("div","fx-quick",[["alvo","Meta",()=>formMeta(null,"meta")],["wallet","Cofrinho",()=>formMeta(null,"cofre")],["Compras","Desejo",()=>formMeta(null,"desejo")],["tr","Transferir",transferirCofre]].map(([i,n,f])=>h("button",{onclick:f},h("i",null,ico(i)),n))),
+    return[h("div","fx-hero",h("small",null,"Dinheiro reservado"),h("b",null,$$(reservado())),barra(soma(ab,m=>m.g||0)/Math.max(1,soma(ab,m=>m.v||0))),h("div","fx-hr",h("span",null,"Livre ",h("strong",null,$$(livre()))),h("span",null,"Falta guardar ",h("strong",null,$$(falta))))),
+      h("div","fx-quick",[["alvo","Meta",()=>formMeta(null,"meta")],["wallet","Cofrinho",()=>formMeta(null,"cofre")],["Compras","Desejo",()=>formMeta(null,"desejo")],["tr","Transferir",transferirCofre]].map(([i,n,f])=>h("button",{class:"q-"+i,onclick:f},h("i",null,ico(i)),n))),
       h("button",{class:"fx-ghost fx-full",onclick:dividir},"Dividir dinheiro entre objetivos"),seg([["todos","Todos"],["meta","Metas"],["cofre","Cofrinhos"],["desejo","Lista de desejos"]],s2,k=>ir("m",k)),
       h("div","fx-grid",l.length?l.map(cardMeta):vazio("Nada aqui ainda. Crie uma meta, um cofrinho ou um desejo."))]}
 
@@ -4746,7 +4876,10 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
       const antes={};CHAVES.forEach(k=>antes[k]=s[k]);CHAVES.forEach(k=>{const v=o.dados[k];if(k==="finCfg")s[k]=v&&typeof v==="object"?v:{lim:0};else s[k]=Array.isArray(v)?v.filter(x=>x&&typeof x==="object"):[]});
       if(!salvar()){CHAVES.forEach(k=>s[k]=antes[k]);salvar();toast("Sem espaço para este backup.","erro")}else toast("Backup restaurado","ok");pinta()}catch(x){toast("Arquivo de backup inválido.","erro")}}
   function vMais(){const s2=sub.o;
-    if(!s2)return[h("div","fx-tools",TOOLS.map(([k,i,n])=>h("button",{onclick:()=>k==="perfil"?location.hash="#perfil":ir("o",k)},h("i",null,ico(i)),n)))];
+    if(!s2){const G=[["Dinheiro","#10b981",["cart","cal","lemb","calc"]],["Organização","#f59e0b",["diario","docs","gar"]],["Dados","#3b82f6",["lixo","bkp"]],["Conta","#a78bfa",["perfil","cfg","apar"]]],
+      DS={cart:"Saldos e transferências",cal:"Vencimentos e eventos do mês",lemb:"Avisos de datas importantes",calc:"Contas rápidas e simulador",diario:"Anotações sobre seu dia",docs:"Arquivos e comprovantes",gar:"Garantias e notas fiscais",lixo:"Recupere o que apagou",bkp:"Exportar e importar seus dados",perfil:"Seus dados pessoais",cfg:"Limites, alertas e opções",apar:"Tema, cores e animações"};
+      return G.map(([t,c,ks])=>h("section","fx-mg",h("h3","fx-mgt",t),h("div","fx-ml",ks.map(k=>{const [,i,n]=TOOLS.find(x=>x[0]===k);
+        return h("button",{style:"--c:"+c,onclick:()=>k==="perfil"?location.hash="#perfil":ir("o",k)},h("i",null,ico(i)),h("span",null,h("strong",null,n),h("small",null,DS[k])),h("em",null,"›"))}))))}
     const out=[h("button",{class:"fx-link fx-volta",onclick:()=>ir("o","")},"‹ Mais"),h("h2","fx-tit",(TOOLS.find(t=>t[0]===s2)||[])[2])],add=(t,f)=>h("button",{class:"fx-btn fx-full",onclick:f},"+ "+t);
     if(s2==="cart")out.push(add("Nova carteira",()=>formW()),btn("Transferir entre carteiras",()=>novo("t"),"fx-ghost fx-full"),h("div","fx-grid",W().map(w=>bloco("wallet",w.n,"Saldo inicial "+$$(w.ini||0),$$(saldoW(w.id)),saldoW(w.id)<0?"neg":"",h("div","fx-acts",ib("edit","Editar",()=>formW(w)),
       w.id!=="main"?ib("trash","Excluir",()=>{if(F().some(x=>x.w===w.id||x.w2===w.id)){toast("Essa carteira tem lançamentos. Mova ou apague-os antes.","erro");return}lixo("finW",w)}):null)))));
