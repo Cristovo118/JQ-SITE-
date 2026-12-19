@@ -5434,7 +5434,7 @@ Regras:
       ult.length>0&&h("h2",{class:"hs-h"},"Últimos capítulos"),
       ...ult.slice(0,5).map(([o,c])=>h("button",{class:"hs-li",type:"button",onclick:()=>hGo("ler",o.id,c.id)},h("span",{class:"hs-lb"},h("strong",null,o.t+" · "+c.t),h("small",null,"Publicado em "+hData(c.pub))))))}
 
-  /* ----- importar capítulo(s) de um arquivo Word (.docx): título, cenas e imagens na ordem ----- */
+  /* ----- importar capítulo(s) de um arquivo (.docx, .odt, .epub, .pdf, .html, .md, .rtf, .txt): título, cenas e imagens na ordem ----- */
   const hSEP=/^\s*([*\-_=•·~#+]\s*){3,}$/,hSEC=/^(cena|parte)\s*\d*\s*[:.\-–—]?$/i,hCAP=/^cap[ií]tulo\s+\S+/i;
   const hMonta=B=>{const caps=[];let cap=null,cena=null;
     const novaCap=t=>{cap={id:uid(),t:t.slice(0,80),res:"",pub:0,pubS:false,cr:Date.now(),cenas:[]};cena=null;caps.push(cap)};
@@ -5448,25 +5448,107 @@ Regras:
       if(b.k==="img"){if(!cena||cena.tx||cena._i)novaCena();cena._i=b.src;continue}
       if(!cena)novaCena();cena.tx+=(cena.tx?"\n\n":"")+b.t}
     return caps.filter(c=>c.cenas.length)};
-  const hCarrega=async()=>{if(window.mammoth)return;
-    for(const u of ["https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js","https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"]){
-      try{await new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});if(window.mammoth)return}catch(_){}}
+  const hCls=(t,nv)=>hSEP.test(t)||hSEC.test(t)?{k:"sep"}:nv===1||(hCAP.test(t)&&t.length<90)?{k:"cap",t}:nv>1?{k:"sec",t}:{k:"p",t};
+  const hExt=f=>((f.name||"").split(".").pop()||"").toLowerCase();
+  const hMime=p=>({png:"image/png",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml"})[(p.split(".").pop()||"").toLowerCase()]||"image/jpeg";
+  /* carrega uma biblioteca externa (tenta 2 servidores) */
+  const hBaixaLib=async(ok,urls)=>{if(ok())return;
+    for(const u of urls){try{await new Promise((res,no)=>{const e=document.createElement("script");e.src=u;e.onload=res;e.onerror=no;document.head.append(e)});if(ok())return}catch(_){}}
     throw new Error("net")};
+  const hCarrega=()=>hBaixaLib(()=>window.mammoth,["https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js","https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"]);
+  const hZip=()=>hBaixaLib(()=>window.JSZip,["https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"]);
+  const hPdfLib=async()=>{await hBaixaLib(()=>window.pdfjsLib,["https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"]);
+    if(pdfjsLib.GlobalWorkerOptions.workerSrc)return;
+    for(const u of ["https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js","https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"]){
+      try{const s=await(await fetch(u)).text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([s],{type:"text/javascript"}));return}catch(_){}}
+    throw new Error("net")};
+  const hLe=async f=>{const b=await f.arrayBuffer();let s;try{s=new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(_){s=new TextDecoder("windows-1252").decode(b)}return s.replace(/^\uFEFF/,"")};
+
+  /* HTML (também vindo de Word/EPUB): parágrafos, títulos e imagens na ordem */
+  const hDom=(doc,capPrimeiro)=>{const B=[];let usou=false;
+    const partes=el=>{const out=[];let t="";const fim=()=>{t=t.replace(/[ \t]+/g," ").trim();if(t)out.push({t});t=""};
+      (function w(n){n.childNodes.forEach(c=>{if(c.nodeName==="IMG"){fim();out.push({i:c.getAttribute("src")})}else if(c.nodeName==="BR")t+="\n";else if(c.nodeType===3)t+=c.textContent;else w(c)})})(el);fim();return out};
+    [...doc.body.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,figure")].filter(e=>!(e.tagName==="P"&&e.closest("li"))).forEach(el=>{
+      let nv=/^H(\d)$/.test(el.tagName)?+el.tagName[1]:0;if(capPrimeiro&&nv&&!usou){nv=1;usou=true}
+      partes(el).forEach(p=>{if(p.i)return B.push({k:"img",src:p.i});B.push(hCls(p.t,nv))})});
+    if(!B.length){const t=(doc.body.textContent||"").trim();if(t)return hTxt(t,false)}
+    return B};
+
+  /* texto puro e Markdown: linha em branco separa parágrafos; sem linhas em branco, cada linha é um parágrafo */
+  const hTxt=(s,md)=>{const B=[],L=String(s).replace(/\r\n?/g,"\n").split("\n"),nb=L.filter(l=>l.trim()).length,blocos=(L.length-nb)>=nb/3;let cur=[];
+    const um=t=>{t=t.trim();if(!t)return;if(hSEP.test(t))return B.push({k:"sep"});let nv=0;
+      if(md){const m=/^(#{1,6})\s+(.*)$/.exec(t);if(m){nv=m[1].length;t=m[2]}
+        const re=/!\[[^\]]*\]\(([^)\s]+)[^)]*\)/g;let x,ult=0,ok=false;const tr=[];
+        while((x=re.exec(t))){ok=true;tr.push({t:t.slice(ult,x.index)},{i:x[1]});ult=re.lastIndex}
+        if(ok){tr.push({t:t.slice(ult)});tr.forEach(p=>{if(p.i)B.push({k:"img",src:p.i});else{const q=p.t.trim();if(q)B.push(hCls(q,nv))}});return}
+        t=t.replace(/^>\s?/,"").replace(/(\*\*|__)(.+?)\1/g,"$2").replace(/(^|\s)([*_])([^*_]+?)\2(?=\s|[.,;:!?]|$)/g,"$1$3").trim();if(!t)return}
+      B.push(hCls(t,nv))};
+    const fim=()=>{if(cur.length)um(cur.join(" "));cur=[]};
+    for(const l of L){if(!l.trim()){fim();continue}if(blocos&&!/^(#{1,6}\s|[*\-_=]{3,}\s*$)/.test(l.trim()))cur.push(l.trim());else{fim();um(l)}}fim();return B};
+
+  /* RTF: tira os códigos e fica só o texto (sem imagens) */
+  const hRtf=s=>{let a;do{a=s;s=s.replace(/\{\\(fonttbl|colortbl|stylesheet|info|pict|header|footer)[^{}]*(\{[^{}]*\}[^{}]*)*\}/g,"")}while(a!==s);
+    return s.replace(/\{\\\*[^{}]*\}/g,"").replace(/\\'([0-9a-f]{2})/gi,(_,x)=>String.fromCharCode(parseInt(x,16))).replace(/\\u(-?\d+)\??/g,(_,n)=>String.fromCharCode(n<0?+n+65536:+n))
+      .replace(/\\par\b ?/g,"\n").replace(/\\(line|tab)\b ?/g," ").replace(/\\[a-z]+-?\d* ?/gi,"").replace(/\\([\\{}])/g,"$1").replace(/[{}]/g,"")};
+
+  /* EPUB: cada arquivo do livro vira um capítulo (o 1º título dele) */
+  async function hEpub(f){await hZip();const z=await JSZip.loadAsync(await f.arrayBuffer()),xml=s=>new DOMParser().parseFromString(s,"application/xml"),B=[];
+    const rd=async p=>{const e=z.file(p);return e?await e.async("string"):null};
+    const res=(de,h)=>{const o=[];for(const s of(de.replace(/[^/]*$/,"")+decodeURIComponent(h.split("#")[0])).split("/")){if(s===".."&&o.length)o.pop();else if(s&&s!==".")o.push(s)}return o.join("/")};
+    const opfP=xml(await rd("META-INF/container.xml")).querySelector("rootfile").getAttribute("full-path"),opf=xml(await rd(opfP)),man={};
+    opf.querySelectorAll("manifest > item").forEach(i=>man[i.getAttribute("id")]=i.getAttribute("href"));
+    for(const r of[...opf.querySelectorAll("spine > itemref")]){const hr=man[r.getAttribute("idref")];if(!hr)continue;const p=res(opfP,hr),tx=await rd(p);if(!tx)continue;
+      const doc=new DOMParser().parseFromString(tx,"text/html");
+      for(const im of[...doc.querySelectorAll("img")]){const s=im.getAttribute("src")||"",q=/^(data:|https?:)/.test(s)?null:z.file(res(p,s));
+        if(q)im.setAttribute("src","data:"+hMime(s)+";base64,"+await q.async("base64"));else if(!/^(data:|https?:)/.test(s))im.remove()}
+      B.push(...hDom(doc,true))}
+    return B}
+
+  /* ODT (LibreOffice / Google Docs): títulos, parágrafos e imagens */
+  async function hOdt(f){await hZip();const z=await JSZip.loadAsync(await f.arrayBuffer()),B=[],ce=z.file("content.xml");if(!ce)throw new Error("x");
+    const x=new DOMParser().parseFromString(await ce.async("string"),"application/xml");
+    const inl=el=>{const out=[];let t="";const fim=()=>{t=t.replace(/[ \t]+/g," ").trim();if(t)out.push({t});t=""};
+      (function w(n){n.childNodes.forEach(c=>{const nm=c.nodeName;if(c.nodeType===3)t+=c.textContent;else if(nm==="text:s"||nm==="text:tab")t+=" ";else if(nm==="text:line-break")t+="\n";
+        else if(nm==="draw:image"){fim();out.push({i:c.getAttribute("xlink:href")})}else if(nm!=="text:note")w(c)})})(el);fim();return out};
+    (function w(n){n.childNodes.forEach(c=>{if(c.nodeName==="text:h"||c.nodeName==="text:p"){const nv=c.nodeName==="text:h"?+(c.getAttribute("text:outline-level")||1):0;
+      inl(c).forEach(p=>B.push(p.i?{k:"img",src:p.i}:hCls(p.t,nv)))}else if(c.nodeType===1)w(c)})})(x.getElementsByTagName("office:text")[0]||x.documentElement);
+    for(const b of B)if(b.k==="img"){const e=z.file(b.src);b.src=e?"data:"+hMime(b.src)+";base64,"+await e.async("base64"):""}
+    return B.filter(b=>b.k!=="img"||b.src)}
+
+  /* PDF: só o texto (PDF escaneado, que é foto, não tem texto para ler) */
+  async function hPdf(f){await hPdfLib();const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,P=[];let cur="";
+    const fim=()=>{const t=cur.replace(/\s+/g," ").trim();if(t)P.push(t);cur=""};
+    for(let n=1;n<=pdf.numPages;n++){const tc=await(await pdf.getPage(n)).getTextContent(),L=[];let ln=null;
+      for(const it of tc.items){if(!("str"in it))continue;const y=it.transform[5];
+        if(ln&&Math.abs(y-ln.y)<=2){ln.t+=it.str;ln.w+=it.width||0}else{ln={t:it.str,y,w:it.width||0};L.push(ln)}
+        if(it.hasEOL)ln=null}
+      const V=L.filter(l=>l.t.trim());while(V.length&&/^\d{1,4}$/.test(V[V.length-1].t.trim()))V.pop();while(V.length&&/^\d{1,4}$/.test(V[0].t.trim()))V.shift();
+      if(!V.length)continue;
+      const gs=[];for(let i=1;i<V.length;i++)gs.push(Math.abs(V[i-1].y-V[i].y));gs.sort((a,b)=>a-b);const med=gs.length?gs[gs.length>>1]:0,mw=Math.max(...V.map(l=>l.w));
+      if(/[.!?…”"»)]$/.test(cur.trim()))fim();
+      V.forEach((l,i)=>{if(i>0){const g=Math.abs(V[i-1].y-l.y),fimFrase=/[.!?…”"»)]$/.test(V[i-1].t.trim());
+          if((med&&g>med*1.5)||(fimFrase&&V[i-1].w<mw*.78))fim()}
+        const t=l.t.trim();if(/[a-zà-ú]-$/.test(cur)&&/^[a-zà-ú]/.test(t))cur=cur.slice(0,-1)+t;else cur+=(cur?" ":"")+t})}
+    fim();return P.map(t=>hCls(t,0))}
+
   async function hImporta(f,o){
-    try{toast("Lendo o arquivo…");await hCarrega();
-      const r=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()}),doc=new DOMParser().parseFromString(r.value,"text/html"),B=[];
-      const partes=el=>{const out=[];let t="";const fim=()=>{t=t.replace(/[ \t]+/g," ").trim();if(t)out.push({t});t=""};
-        (function w(n){n.childNodes.forEach(c=>{if(c.nodeName==="IMG"){fim();out.push({i:c.getAttribute("src")})}else if(c.nodeName==="BR")t+="\n";else if(c.nodeType===3)t+=c.textContent;else w(c)})})(el);fim();return out};
-      [...doc.body.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li")].filter(e=>!(e.tagName==="P"&&e.closest("li"))).forEach(el=>{const nv=/^H(\d)$/.test(el.tagName)?+el.tagName[1]:0;
-        partes(el).forEach(p=>{if(p.i)return B.push({k:"img",src:p.i});const t=p.t;
-          B.push(hSEP.test(t)||hSEC.test(t)?{k:"sep"}:nv===1||(hCAP.test(t)&&t.length<90)?{k:"cap",t}:nv>1?{k:"sec",t}:{k:"p",t})})});
-      const caps=hMonta(B);if(!caps.length)return toast("Não achei texto nesse arquivo.");
+    try{const ext=hExt(f);toast("Lendo o arquivo…");let B;
+      if(ext==="docx"){await hCarrega();const r=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});B=hDom(new DOMParser().parseFromString(r.value,"text/html"))}
+      else if(/^(html?|xhtml)$/.test(ext))B=hDom(new DOMParser().parseFromString(await hLe(f),"text/html"));
+      else if(ext==="epub")B=await hEpub(f);
+      else if(ext==="odt")B=await hOdt(f);
+      else if(ext==="pdf")B=await hPdf(f);
+      else if(ext==="rtf")B=hTxt(hRtf(await hLe(f)),false);
+      else if(ext==="md"||ext==="markdown")B=hTxt(await hLe(f),true);
+      else if(ext==="txt"||ext===""||(f.type||"").startsWith("text/"))B=hTxt(await hLe(f),false);
+      else return toast(ext==="doc"?"Arquivo .doc antigo não dá. Salve como .docx e tente de novo.":"Formato não suportado. Use .docx, .odt, .epub, .pdf, .html, .md, .rtf ou .txt.");
+      const caps=hMonta(B);if(!caps.length)return toast(ext==="pdf"?"Não achei texto nesse PDF. Se for escaneado (foto), não dá para ler.":"Não achei texto nesse arquivo.");
       let im=0;for(const c of caps)for(const z of c.cenas){if(z._i){try{const bl=await(await fetch(z._i)).blob(),u=await lerImagem(bl,1100,false,"image/jpeg",.78),id=uid();await iPut(id,u);z.img=id;im++}catch(_){}}delete z._i}
       o.cap=o.cap||[];caps.forEach(c=>o.cap.push(c));
       toast((salvar()?"Importado: "+caps.length+(caps.length===1?" capítulo, ":" capítulos, ")+caps.reduce((a,c)=>a+c.cenas.length,0)+" cenas, "+im+" imagens. Confira e publique.":"Sem espaço para salvar."));
       hGo(caps.length===1?"ec":"obra",o.id,caps[0].id)
-    }catch(e){toast(e&&e.message==="net"?"Não consegui carregar o leitor de Word. Verifique a internet.":"Não consegui ler esse arquivo. Use .docx.")}}
-  const hImpBtn=o=>{const i=h("input",{type:"file",accept:".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",hidden:true});i.onchange=()=>{const f=i.files[0];i.value="";if(f)hImporta(f,o)};return h("label",{class:"hs-pk hs-imp"},"📥 Importar .docx",i)};
+    }catch(e){toast(e&&e.message==="net"?"Não consegui carregar o leitor desse formato. Verifique a internet.":"Não consegui ler esse arquivo. Formatos: .docx, .odt, .epub, .pdf, .html, .md, .rtf, .txt.")}}
+  const hImpBtn=o=>{const i=h("input",{type:"file",accept:".docx,.odt,.epub,.pdf,.html,.htm,.md,.markdown,.rtf,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,application/epub+zip,application/pdf,text/html,text/markdown,application/rtf,text/rtf,text/plain",hidden:true});i.onchange=()=>{const f=i.files[0];i.value="";if(f)hImporta(f,o)};return h("label",{class:"hs-pk hs-imp"},"📥 Importar arquivo",i)};
 
   /* gêneros: aceita vírgula, * , lista, "e"; e vira etiquetas */
   const hGen=t=>[...new Set(String(t||"").replace(/\*\*?|__/g,"|").split(/[,;\n|•·\/]+|\s+e\s+/i).map(x=>x.replace(/^[\s\-–—.]+|[\s.]+$/g,"")).filter(x=>x&&x.length<28).map(x=>x[0].toUpperCase()+x.slice(1)))];
