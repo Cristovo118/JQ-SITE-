@@ -2343,7 +2343,7 @@ body:has(#financeiro:not([hidden])) #toast{inset:calc(12px + env(safe-area-inset
       <button type="button" class="area-card escola" data-go="escola"><span class="ai"><img class="i3 g" data-i3="escola" alt=""></span><strong>Escola</strong><small>Central de organização</small></button>
       <button type="button" class="area-card fin" data-go="financeiro"><span class="ai"><img class="i3 g" data-i3="fin" alt=""></span><strong>Financeiro</strong><small>Saldo, contas e metas</small></button>
       <button type="button" class="area-card apps" data-go="meusapps"><span class="ai"><img class="i3 g" data-i3="apps" alt=""></span><strong>Apps</strong><small>Seus atalhos favoritos</small></button>
-      <button type="button" class="area-card notas" data-go="notas"><span class="ai"><img class="i3 g" data-i3="notas" alt=""></span><strong>Notas e Metas</strong><small id="ntCard">Ideias e lembretes</small><small id="mtCard">Objetivos e progresso</small></button>
+      <button type="button" class="area-card notas" data-go="notas"><span class="ai"><img class="i3 g" data-i3="notas" alt=""></span><strong>Mais</strong><small id="ntCard">Ideias e lembretes</small><small id="mtCard">Objetivos e progresso</small></button>
     </div>
   </div>
 </section>
@@ -2390,7 +2390,7 @@ body:has(#financeiro:not([hidden])) #toast{inset:calc(12px + env(safe-area-inset
 </section>
 
 <section class="tela" id="notas" hidden>
-  <header class="topo-tela topo-sub"><button type="button" class="ib" data-voltar aria-label="Voltar"><svg><use href="#i-back"/></svg></button><h1><img class="i3 h1i" data-i3="notas" alt=""> <span class="ec-h">Notas e Metas<small id="nmSub"></small></span></h1><button type="button" class="ib" id="nmBusca" aria-label="Busca geral"></button></header>
+  <header class="topo-tela topo-sub"><button type="button" class="ib" data-voltar aria-label="Voltar"><svg><use href="#i-back"/></svg></button><h1><img class="i3 h1i" data-i3="notas" alt=""> <span class="ec-h">Mais<small id="nmSub"></small></span></h1><button type="button" class="ib" id="nmBusca" aria-label="Busca geral"></button></header>
   <div class="corpo">
     <div class="ec-nav" id="nmNav" role="group" aria-label="Áreas de Notas e Metas"></div>
     <div id="nmBox"></div>
@@ -5192,7 +5192,7 @@ Regras:
     fogo:"M12 21c-4 0-6-2.600-6-6 0-4 4-6 4-11 3 1.500 4 4 4 6 1-.5 1.500-1.500 1.500-2.500C17.500 9.500 18 12 18 15c0 3.400-2 6-6 6z"});
   Object.assign(COR,{meta:"#e11d48",nota:"#f59e0b",lixo:"#64748b",busca:"#0ea5e9",alerta:"#ef4444",ok:"#10b981",fogo:"#f97316"});
   const AREAS=[["metas","meta","Metas","Objetivos e prazos"],["notas","nota","Notas","Anotações e ideias"],["plan","agenda","Planejar","Agenda e prioridades"],
-    ["prog","prog","Progresso","Estatísticas e evolução"],["conq","trofeu","Conquistas","Medalhas e desafios pessoais"]];
+    ["prog","prog","Progresso","Estatísticas e evolução"],["conq","trofeu","Conquistas","Medalhas e desafios pessoais"],["hist","livro","Histórias","Sua biblioteca de histórias e mangás"]];
   const PER={u:"Única",d:"Diária",s:"Semanal",m:"Mensal",a:"Anual"},PRI={1:"Alta",2:"Média",3:"Baixa"};
   const CATS=["Pessoal","Estudos","Finanças","Saúde","Trabalho","Projetos"];
   const NC=["#fde68a","#fecdd3","#bfdbfe","#bbf7d0","#e9d5ff","#fed7aa"];
@@ -5406,22 +5406,145 @@ Regras:
     dlg.replaceChildren(h("div",{class:"folha"},h("h2",null,"Busca geral"),inp,res,btn("Fechar",()=>dlg.close(),"sec ec-fecha")));mostraDlg();inp.focus()}
 
   /* ===== tela ===== */
+  /* ---------- Histórias: biblioteca própria (texto + imagens por cena); imagens ficam no aparelho (IndexedDB) ---------- */
+  Object.assign(IC,{livro:"M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 2h13M9 8h6"});Object.assign(COR,{livro:"#8b5cf6"});
+  const hbanco=new Promise((ok,no)=>{const r=indexedDB.open("meusite-historias",1);r.onupgradeneeded=()=>r.result.createObjectStore("i");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+  const iPut=async(k,v)=>{const b=await hbanco;return new Promise((ok,no)=>{const t=b.transaction("i","readwrite");t.objectStore("i").put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})};
+  const iGet=async k=>{try{const b=await hbanco;return await new Promise(ok=>{const r=b.transaction("i").objectStore("i").get(k);r.onsuccess=()=>ok(r.result||"");r.onerror=()=>ok("")})}catch(_){return""}};
+  const iDel=async k=>{try{(await hbanco).transaction("i","readwrite").objectStore("i").delete(k)}catch(_){}};
+  const hImg=(id,c)=>{const e=h("img",{class:c,alt:""});if(id)iGet(id).then(u=>{if(u)e.src=u});return e};
+  const hCv=(id,c)=>id?hImg(id,c):h("span",{class:"hs-sem "+c},ico("livro",false));
+  const HS=()=>{if(!s.hist||typeof s.hist!=="object")s.hist={};const d=s.hist;if(!Array.isArray(d.obras))d.obras=[];if(!d.prog)d.prog={};return d};
+  const HST={em:"Em publicação",fim:"Concluída",pausa:"Em pausa"};
+  let hv={v:"lib"},hT=0;
+  const hGo=(v,o,c)=>{clearTimeout(hT);hv={v,o,c};pinta()},hObra=id=>HS().obras.find(o=>o.id===id),hPub=o=>(o.cap||[]).filter(c=>c.pub),hData=t=>new Date(t).toLocaleDateString("pt-BR");
+  const hD=(c,...k)=>h("div",{class:c},...k),hRolo=(...k)=>h("div",{class:"nm-rolo hs"},...k);
+  const hIn=(v,fn,tag,ph)=>{const e=h(tag||"input",{placeholder:ph});if(tag==="textarea")e.rows=6;e.value=v||"";e.oninput=()=>fn(e.value);return e};
+  const hSel=(v,ops,fn)=>{const e=h("select",null,...ops.map(([a,b])=>h("option",{value:a},b)));e.value=v;e.onchange=()=>fn(e.value);return e};
+  const hF=(r,e)=>h("label",null,r,e);
+  const hPick=(max,txt,cb)=>{const i=h("input",{type:"file",accept:"image/*",hidden:true});i.onchange=async()=>{const f=i.files[0];i.value="";if(!f)return;try{const u=await lerImagem(f,max,false,"image/jpeg",.78),id=uid();await iPut(id,u);cb(id)}catch(_){toast("Não consegui abrir a imagem.")}};return h("label",{class:"hs-pk"},txt,i)};
+
+  function hLib(){const d=HS(),L=d.obras,u=d.ult&&hObra(d.ult),p=u&&d.prog[u.id],cc=p&&(u.cap||[]).find(c=>c.id===p.c&&c.pub),ult=[];
+    L.forEach(o=>hPub(o).forEach(c=>ult.push([o,c])));ult.sort((a,b)=>b[1].pub-a[1].pub);
+    return hRolo(
+      cc&&h("button",{class:"hs-cont",type:"button",onclick:()=>hGo("ler",u.id,cc.id)},hCv(u.cv,"hs-cont-i"),h("div",null,h("small",null,"Continuar lendo"),h("strong",null,u.t),h("span",null,cc.t))),
+      L.length>0&&hD("hs-bar",h("strong",null,"Minhas obras"),btn("+ Nova obra",()=>hGo("eo"))),
+      !L.length&&hD("hs-vazio",hD("hs-vazio-i",ico("livro",false)),h("strong",null,"Sua biblioteca está vazia"),h("p",{class:"muted"},"Crie uma obra para escrever e publicar capítulos, com imagens em cada cena."),btn("+ Criar obra",()=>hGo("eo"),"hs-prim")),
+      hD("hs-grade",...L.map(o=>h("button",{class:"hs-capa",type:"button",onclick:()=>hGo("obra",o.id)},hCv(o.cv,"hs-capa-i"),o.fav&&h("i",{class:"hs-fav"},"★"),h("span",null,h("strong",null,o.t),h("small",null,hPub(o).length+" cap. · "+HST[o.st||"em"]))))),
+      ult.length>0&&h("h2",{class:"hs-h"},"Últimos capítulos"),
+      ...ult.slice(0,5).map(([o,c])=>h("button",{class:"hs-li",type:"button",onclick:()=>hGo("ler",o.id,c.id)},h("span",{class:"hs-lb"},h("strong",null,o.t+" · "+c.t),h("small",null,"Publicado em "+hData(c.pub))))))}
+
+  /* ----- importar capítulo(s) de um arquivo Word (.docx): título, cenas e imagens na ordem ----- */
+  const hSEP=/^\s*([*\-_=•·~#+]\s*){3,}$/,hSEC=/^(cena|parte)\s*\d*\s*[:.\-–—]?$/i,hCAP=/^cap[ií]tulo\s+\S+/i;
+  const hMonta=B=>{const caps=[];let cap=null,cena=null;
+    const novaCap=t=>{cap={id:uid(),t:t.slice(0,80),res:"",pub:0,pubS:false,cr:Date.now(),cenas:[]};cena=null;caps.push(cap)};
+    const novaCena=()=>{cena={tx:"",img:"",_i:""};cap.cenas.push(cena)};
+    for(const b of B){
+      if(b.k==="cap"){novaCap(b.t);continue}
+      if(!cap){if(b.k==="p"||b.k==="sec"){novaCap(b.t);continue}if(b.k==="sep")continue;novaCap("Capítulo sem título")}
+      if(b.k==="sep"){cena=null;continue}
+      if(b.k==="p"&&!cena&&!cap.cenas.length&&/^cap[ií]tulo\s+\S+[:.\-–—]?$/i.test(cap.t)&&b.t.length<70&&!/[.!?…]["”']?$/.test(b.t)){cap.t=cap.t.replace(/[:.\-–—]$/,"")+": "+b.t;continue}
+      if(b.k==="sec"){novaCena();cena.tx=b.t;continue}
+      if(b.k==="img"){if(!cena||cena.tx||cena._i)novaCena();cena._i=b.src;continue}
+      if(!cena)novaCena();cena.tx+=(cena.tx?"\n\n":"")+b.t}
+    return caps.filter(c=>c.cenas.length)};
+  const hCarrega=async()=>{if(window.mammoth)return;
+    for(const u of ["https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js","https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"]){
+      try{await new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});if(window.mammoth)return}catch(_){}}
+    throw new Error("net")};
+  async function hImporta(f,o){
+    try{toast("Lendo o arquivo…");await hCarrega();
+      const r=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()}),doc=new DOMParser().parseFromString(r.value,"text/html"),B=[];
+      const partes=el=>{const out=[];let t="";const fim=()=>{t=t.replace(/[ \t]+/g," ").trim();if(t)out.push({t});t=""};
+        (function w(n){n.childNodes.forEach(c=>{if(c.nodeName==="IMG"){fim();out.push({i:c.getAttribute("src")})}else if(c.nodeName==="BR")t+="\n";else if(c.nodeType===3)t+=c.textContent;else w(c)})})(el);fim();return out};
+      [...doc.body.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li")].filter(e=>!(e.tagName==="P"&&e.closest("li"))).forEach(el=>{const nv=/^H(\d)$/.test(el.tagName)?+el.tagName[1]:0;
+        partes(el).forEach(p=>{if(p.i)return B.push({k:"img",src:p.i});const t=p.t;
+          B.push(hSEP.test(t)||hSEC.test(t)?{k:"sep"}:nv===1||(hCAP.test(t)&&t.length<90)?{k:"cap",t}:nv>1?{k:"sec",t}:{k:"p",t})})});
+      const caps=hMonta(B);if(!caps.length)return toast("Não achei texto nesse arquivo.");
+      let im=0;for(const c of caps)for(const z of c.cenas){if(z._i){try{const bl=await(await fetch(z._i)).blob(),u=await lerImagem(bl,1100,false,"image/jpeg",.78),id=uid();await iPut(id,u);z.img=id;im++}catch(_){}}delete z._i}
+      o.cap=o.cap||[];caps.forEach(c=>o.cap.push(c));
+      toast((salvar()?"Importado: "+caps.length+(caps.length===1?" capítulo, ":" capítulos, ")+caps.reduce((a,c)=>a+c.cenas.length,0)+" cenas, "+im+" imagens. Confira e publique.":"Sem espaço para salvar."));
+      hGo(caps.length===1?"ec":"obra",o.id,caps[0].id)
+    }catch(e){toast(e&&e.message==="net"?"Não consegui carregar o leitor de Word. Verifique a internet.":"Não consegui ler esse arquivo. Use .docx.")}}
+  const hImpBtn=o=>{const i=h("input",{type:"file",accept:".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",hidden:true});i.onchange=()=>{const f=i.files[0];i.value="";if(f)hImporta(f,o)};return h("label",{class:"hs-pk hs-imp"},"📥 Importar do Word (.docx)",i)};
+
+  function hObraV(){const o=hObra(hv.o);if(!o){hv={v:"lib"};return hLib()}
+    const pr=HS().prog[o.id],L=hPub(o),gen=(o.gen||"").split(",").map(x=>x.trim()).filter(Boolean).join(" · ");
+    return hRolo(btn("← Biblioteca",()=>hGo("lib"),"sec"),
+      hD("hs-hero",hCv(o.cv,"hs-hero-i"),h("div",null,h("h2",null,o.t),h("small",null,gen),h("small",null,HST[o.st||"em"]+" · "+L.length+" cap. publicados"))),
+      h("p",null,o.sin||"Sem sinopse."),
+      hD("row",btn(pr?"Continuar":"Ler do início",()=>{const c=pr&&L.find(x=>x.id===pr.c)||L[0];c?hGo("ler",o.id,c.id):toast("Nenhum capítulo publicado ainda.")}),
+        btn(o.fav?"★ Favorita":"☆ Favoritar",()=>{o.fav=o.fav?0:1;salvar();pinta()},"sec"),btn("Editar",()=>hGo("eo",o.id),"sec")),
+      o.pers&&h("h2",{class:"hs-h"},"Personagens"),o.pers&&h("p",{class:"hs-pers"},o.pers),
+      hD("hs-bar",h("h2",{class:"hs-h"},"Capítulos"),btn("+ Capítulo",()=>hGo("ec",o.id))),hImpBtn(o),
+      !(o.cap||[]).length&&h("p",{class:"muted"},"Sem capítulos. Toque em + Capítulo."),
+      ...(o.cap||[]).map(c=>hD("hs-li",h("button",{class:"hs-lb",type:"button",onclick:()=>c.pub?hGo("ler",o.id,c.id):hGo("ec",o.id,c.id)},h("strong",null,c.t),h("small",null,c.res||(c.pub?"Publicado em "+hData(c.pub):""))),
+        h("em",{class:c.pub?"ok":""},c.pub?"Publicado":"Rascunho"),btn("✎",()=>hGo("ec",o.id,c.id),"sec"))))}
+
+  function hLer(){const o=hObra(hv.o),L=o?hPub(o):[],i=L.findIndex(c=>c.id===hv.c),c=L[i];
+    if(!c){hv={v:o?"obra":"lib",o:hv.o};return o?hObraV():hLib()}
+    const d=HS(),p=d.prog[o.id];if(d.ult!==o.id||!p||p.c!==c.id){d.ult=o.id;d.prog[o.id]={c:c.id,y:0};salvar()}
+    const y=d.prog[o.id].y||0,w=h("div",{class:"nm-rolo hs-ler"});
+    const salvaY=()=>{const m=w.scrollHeight-w.clientHeight;d.prog[o.id]={c:c.id,y:m>0?w.scrollTop/m:0};salvar()};
+    const vai=n=>{if(!n)return;d.prog[o.id]={c:n.id,y:0};salvar();hGo("ler",o.id,n.id)};
+    const nav=()=>hD("hs-nav",Object.assign(btn("← Anterior",()=>vai(L[i-1]),"sec"),{disabled:!L[i-1]}),btn("Capítulos",()=>{salvaY();hGo("obra",o.id)},"sec"),Object.assign(btn("Próximo →",()=>vai(L[i+1]),"sec"),{disabled:!L[i+1]}));
+    w.onscroll=()=>{clearTimeout(hT);hT=setTimeout(salvaY,900)};
+    w.append(hD("hs-ch",h("small",null,o.t),h("h2",null,c.t)),...(c.cenas||[]).map(z=>hD("hs-cena",z.img&&hImg(z.img,"hs-cena-i"),...String(z.tx||"").split(/\n\s*\n/).filter(Boolean).map(t=>h("p",null,t)))),nav());
+    const volta=()=>{const m=w.scrollHeight-w.clientHeight;if(y>0&&m>0)w.scrollTop=y*m};setTimeout(volta,80);setTimeout(volta,600);
+    return w}
+
+  function hEc(){const o=hObra(hv.o);if(!o){hv={v:"lib"};return hLib()}
+    const x=hv.c&&(o.cap||[]).find(c=>c.id===hv.c),c=hv.dr||(hv.dr=x?{...JSON.parse(JSON.stringify(x)),pubS:!!x.pub}:{id:uid(),t:"",res:"",pub:0,pubS:false,cr:Date.now(),cenas:[{tx:"",img:""}]});
+    const salvarC=()=>{const t=c.t.trim();if(!t)return toast("Dê um título ao capítulo.");
+      const nv={...c,t,cenas:c.cenas.filter(z=>z.tx.trim()||z.img)};nv.pub=c.pubS?(c.pub||Date.now()):0;delete nv.pubS;
+      o.cap=o.cap||[];const k=o.cap.findIndex(a=>a.id===nv.id);k<0?o.cap.push(nv):o.cap[k]=nv;
+      toast(salvar()?"Capítulo salvo ✅":"Sem espaço para salvar.");hGo("obra",o.id)};
+    return hRolo(btn("← Voltar",()=>hGo("obra",o.id),"sec"),h("h2",{class:"hs-h"},x?"Editar capítulo":"Novo capítulo"),
+      card("Capítulo",hF("Título",hIn(c.t,v=>c.t=v,0,"Título do capítulo")),hF("Resumo",hIn(c.res,v=>c.res=v)),
+        hF("Situação",hSel(c.pubS?"p":"r",[["r","Rascunho"],["p","Publicado"]],v=>{c.pubS=v==="p"}))),
+      ...c.cenas.map((z,n)=>hD("hs-ed",h("strong",null,"Cena "+(n+1)),hIn(z.tx,v=>z.tx=v,"textarea","Texto da cena. Linha em branco separa parágrafos."),z.img&&hImg(z.img,"hs-prev"),
+        hD("row",hPick(1100,z.img?"Trocar imagem":"📷 Imagem",id=>{z.img=id;pinta()}),z.img&&btn("Tirar imagem",()=>{z.img="";pinta()},"sec"),c.cenas.length>1&&btn("Remover cena",()=>{c.cenas.splice(n,1);pinta()},"sec perigo")))),
+      btn("+ Cena",()=>{c.cenas.push({tx:"",img:""});pinta()},"sec"),btn("Salvar capítulo",salvarC,"hs-prim"),
+      x&&btn("Excluir capítulo",async()=>{if(!await appC("Excluir este capítulo?"))return;o.cap=o.cap.filter(k=>k.id!==x.id);salvar();hGo("obra",o.id)},"sec perigo"))}
+
+  function hEo(){const d=HS(),x=hv.o&&hObra(hv.o),o=hv.dr||(hv.dr=x?(({cap,...r})=>r)(x):{id:uid(),t:"",sin:"",gen:"",st:"em",pers:"",cv:"",fav:0});
+    const salvarO=()=>{const t=o.t.trim();if(!t)return toast("Dê um título à obra.");const nv={...o,t};
+      if(x)Object.assign(x,nv);else d.obras.push({...nv,cap:[]});toast(salvar()?"Obra salva ✅":"Sem espaço para salvar.");hGo("obra",o.id)};
+    return hRolo(btn("← Voltar",()=>x?hGo("obra",x.id):hGo("lib"),"sec"),h("h2",{class:"hs-h"},x?"Editar obra":"Nova obra"),
+      card("Capa",hD("hs-capaed",hD("hs-poster",hCv(o.cv,"hs-poster-i")),hD("hs-capatx",h("small",{class:"muted"},"Imagem vertical funciona melhor."),hPick(700,o.cv?"Trocar capa":"📷 Escolher capa",id=>{o.cv=id;pinta()})))),
+      card("Informações",hF("Título",hIn(o.t,v=>o.t=v,0,"Título da obra")),hF("Sinopse",hIn(o.sin,v=>o.sin=v,"textarea")),
+        hF("Gêneros (separe por vírgula)",hIn(o.gen,v=>o.gen=v,0,"Gêneros")),hF("Status",hSel(o.st||"em",Object.entries(HST),v=>o.st=v))),
+      card("Personagens",hF("Um por linha",hIn(o.pers,v=>o.pers=v,"textarea","Nome e descrição"))),
+      btn("Salvar obra",salvarO,"hs-prim"),
+      x&&btn("Excluir obra",async()=>{if(!await appC("Excluir esta obra e todos os capítulos?"))return;[x.cv,...(x.cap||[]).flatMap(c=>(c.cenas||[]).map(z=>z.img))].filter(Boolean).forEach(iDel);
+        d.obras=d.obras.filter(k=>k.id!==x.id);delete d.prog[x.id];if(d.ult===x.id)d.ult="";salvar();hGo("lib")},"sec perigo"))}
+  const vHist=()=>({lib:hLib,obra:hObraV,ler:hLer,ec:hEc,eo:hEo})[hv.v]();
+
   const box=$("nmBox");
   $("nmBusca").append(ico("busca",false));$("nmBusca").onclick=busca;
   function cards(){const n=N().filter(x=>!x.arq).length,m=M().filter(x=>!x.ok).length;
     $("ntCard").textContent=n?n+(n===1?" nota":" notas"):"Ideias e lembretes";$("mtCard").textContent=M().length?m+(m===1?" meta ativa":" metas ativas"):"Objetivos e progresso"}
+  let hub=true,estava=false,ultVis="";
+  const HUBC={hist:"nm-hist nm-full",metas:"nm-metas",notas:"nm-notas",plan:"nm-plan",prog:"nm-prog",conq:"nm-conq nm-full"};
+  function vHub(){const nm=M().filter(m=>!m.ok).length,nn=N().filter(x=>!x.arq).length,no=HS().obras.length,
+      sub={metas:nm&&nm+(nm===1?" meta ativa":" metas ativas"),notas:nn&&nn+(nn===1?" nota":" notas"),hist:no&&no+(no===1?" obra":" obras")};
+    return h("div",{class:"nm-rolo"},h("div",{class:"areas-grade nm-hub"},...["hist","metas","notas","plan","prog","conq"].map(k=>{const a=AREAS.find(x=>x[0]===k);
+      return h("button",{type:"button",class:"area-card "+HUBC[k],onclick:()=>{area=k;hub=false;if(k==="hist")hv={v:"lib"};pinta()}},
+        h("span",{class:"ai"},ico(a[1],false)),h("strong",null,a[2]),h("small",null,sub[k]||a[3]))})))}
   function pinta(){renova();cards();if(!/^#(notas|metas)$/.test(location.hash))return;
-    const A=AREAS.find(a=>a[0]===area),r=box.querySelector(".nm-rolo"),y=r?r.scrollTop:0;
-    $("nmNav").replaceChildren(...AREAS.map(a=>h("button",{type:"button","aria-pressed":String(a[0]===area),onclick:()=>{area=a[0];pinta();const l=box.querySelector(".nm-rolo");if(l)l.scrollTop=0}},ico(a[1]),a[2])));
-    $("nmSub").textContent=A[3];box.className="fixo";
-    box.replaceChildren(...[({metas:vMetas,notas:vNotas,plan:vPlan,prog:vProg,conq:vConq})[area]()].flat(9).filter(Boolean));
+    const A=AREAS.find(a=>a[0]===area),r=box.querySelector(".nm-rolo"),vis=hub?"hub":area+(area==="hist"?hv.v:"");let y=r?r.scrollTop:0;if(vis!==ultVis){y=0;ultVis=vis}
+    $("nmNav").hidden=true;$("nmSub").textContent=hub?"Suas ferramentas":A[3];box.className="fixo";
+    box.replaceChildren(...[hub?vHub():({metas:vMetas,notas:vNotas,plan:vPlan,prog:vProg,conq:vConq,hist:vHist})[area]()].flat(9).filter(Boolean));
     const l=box.querySelector(".nm-rolo");if(l)l.scrollTop=y;if(folha&&dlg.open)desenha()}
+  /* seta de voltar: dentro de uma área volta para os cards */
+  $("notas").querySelector("[data-voltar]").addEventListener("click",e=>{if(!hub&&/^#(notas|metas)$/.test(location.hash)){e.preventDefault();e.stopImmediatePropagation();hub=true;pinta()}},true);
+  addEventListener("hashchange",()=>{if(!/^#(notas|metas)$/.test(location.hash))estava=false});
   /* lembretes: avisam enquanto o site está aberto */
   function lembra(){const agora=Date.now();let mudou=false;[...M(),...D().tar].forEach(x=>{if(!x.lem||x.ok||x.avisado||new Date(x.lem).getTime()>agora)return;x.avisado=1;mudou=true;toast("🔔 Lembrete: "+x.t);
       try{if("Notification" in window&&Notification.permission==="granted")new Notification("Lembrete",{body:x.t,tag:"nm"+x.id})}catch(e){}});if(mudou)salvar()}
   setInterval(lembra,30000);setTimeout(lembra,4000);
   addEventListener("salvou",()=>setTimeout(()=>{if(location.hash.match(/^#(notas|metas)$/)&&!dlg.open&&!box.contains(document.activeElement))pinta();else cards()},0));
-  return{abrir:h2=>{if(h2==="metas")area="metas";pinta()},cards}})();
+  return{abrir:h2=>{if(h2==="metas"){area="metas";hub=false}else if(!estava)hub=true;estava=true;pinta()},cards}})();
 
   /* ---------- Vídeos: do celular, de outros apps, YouTube ou link .mp4 ---------- */
   const VID_RX=/\.(mp4|webm|ogv|mov|m4v)(\?|#|$)/i;
@@ -7756,6 +7879,69 @@ html[data-paleta="azul"] #financeiro .fx-hero{background:radial-gradient(120% 90
 .fx-ia.ocup{opacity:.6;pointer-events:none}
 .fx-ia-cfg{display:block;margin:4px auto 0;font-size:.8rem}
 .fx-ia-st{display:block;margin-top:6px;text-align:center;color:var(--xm,var(--muted));font-size:.8rem}
+</style>
+<style id="hs-css">
+.hs-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px}.hs-bar strong,.hs-bar h2{margin:0}.hs-h{margin:14px 0 6px}
+.hs-grade{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.hs-capa{position:relative;aspect-ratio:2/3;padding:0;overflow:hidden;border-radius:18px;background:linear-gradient(160deg,var(--hero),#000);border:1px solid var(--line);color:#fff;text-align:left}
+.hs-capa-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hs-capa>span{position:absolute;left:0;right:0;bottom:0;padding:36px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.9));display:flex;flex-direction:column}
+.hs-capa small{opacity:.8;font-weight:600}
+.hs-fav{position:absolute;top:8px;right:10px;font-style:normal;color:#ffc24b;font-size:1.25rem;text-shadow:0 1px 4px #000}
+.hs-cont{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:20px;background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff;margin-bottom:6px}
+.hs-cont-i{width:56px;height:80px;border-radius:12px;object-fit:cover;background:rgba(0,0,0,.35);flex:none}
+.hs-cont div{display:flex;flex-direction:column;min-width:0}
+.hs-li{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;margin-top:8px;border-radius:14px;background:var(--soft);color:var(--fg);text-align:left}
+.hs-lb{flex:1;min-width:0;background:none;color:inherit;padding:0;text-align:left;display:flex;flex-direction:column}
+.hs-li em{font-style:normal;font-size:.75rem;font-weight:700;color:var(--muted)}.hs-li em.ok{color:var(--accent)}
+.hs-hero{display:flex;gap:14px;align-items:flex-end;margin:8px 0}
+.hs-hero-i{width:110px;aspect-ratio:2/3;object-fit:cover;border-radius:16px;background:var(--soft);flex:none}
+.hs-hero div{display:flex;flex-direction:column;gap:2px;min-width:0}.hs-hero h2{margin:0}
+.hs-pers{white-space:pre-line}
+.hs-ler{max-width:640px;margin:0 auto}.hs-ch{margin:8px 0 14px;text-align:center}.hs-ch h2{font-size:1.5rem}
+.hs-cena p{font-size:1.06rem;line-height:1.75;margin:0 0 14px}
+.hs-cena+.hs-cena{border-top:1px dashed var(--line);padding-top:16px;margin-top:6px}
+.hs-cena-i{display:block;width:100%;border-radius:16px;margin:0 0 14px;background:var(--soft)}
+.hs-nav{display:flex;gap:8px;margin:18px 0 28px}.hs-nav button{flex:1;padding:10px 6px}.hs-nav button:disabled{opacity:.35}
+.hs-ed{padding:12px;margin:10px 0;border-radius:16px;background:var(--soft);display:flex;flex-direction:column;gap:8px}.hs-ed textarea{margin:0}
+.hs-prev{max-height:170px;width:100%;border-radius:12px;object-fit:cover}
+.hs-pk{display:inline-block;margin:0;padding:8px 12px;border-radius:12px;border:1px solid var(--line);color:var(--accent);font-weight:700;font-size:.875rem;cursor:pointer}
+</style>
+<style id="nm-hub-css">
+.nm-hub{padding-top:2px}
+.nm-hub .area-card{min-height:128px}
+.nm-hub .area-card.nm-full{grid-column:1/-1;min-height:118px}
+.nm-hub .area-card.nm-hist{min-height:150px;background:linear-gradient(135deg,#8b5cf6,#2e1065 62%,#0b0420)}
+.nm-hub .area-card.nm-metas{background:linear-gradient(145deg,#e11d48,#4c0519)}
+.nm-hub .area-card.nm-notas{background:linear-gradient(145deg,#f59e0b,#78350f)}
+.nm-hub .area-card.nm-plan{background:linear-gradient(145deg,#f97316,#7c2d12)}
+.nm-hub .area-card.nm-prog{background:linear-gradient(145deg,#10b981,#064e3b)}
+.nm-hub .area-card.nm-conq{background:linear-gradient(145deg,#eab308,#713f12)}
+.nm-hub .area-card:active{transform:scale(.97)}
+.nm-hub .ai{display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:rgba(255,255,255,.2);font-size:0}
+.nm-hub .ai svg{width:28px;height:28px;stroke:#fff}
+.hs-capaed{display:flex;gap:14px;align-items:flex-end}
+.hs-poster{width:110px;aspect-ratio:2/3;flex:none;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,var(--soft),var(--line));border:1px solid var(--line)}
+.hs-poster-i{width:100%;height:100%;object-fit:cover;display:block}
+.hs-capatx{display:flex;flex-direction:column;gap:8px;min-width:0}
+.hs-ed{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+</style>
+<style id="hs-css2">
+.hs-vazio{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:34px 22px;margin-top:6px;border-radius:26px;border:1.5px dashed var(--line);background:linear-gradient(160deg,rgba(139,92,246,.14),transparent 70%)}
+.hs-vazio strong{font:800 1.2rem "Bricolage Grotesque",system-ui,sans-serif}.hs-vazio p{margin:0 0 10px;max-width:280px}
+.hs-vazio-i{display:grid;place-items:center;width:78px;height:78px;margin-bottom:6px;border-radius:24px;color:#fff;background:linear-gradient(145deg,#8b5cf6,#2e1065);box-shadow:0 12px 26px rgba(139,92,246,.35)}
+.hs-vazio-i svg{width:40px;height:40px}
+.hs-sem{display:grid;place-items:center;color:rgba(255,255,255,.38);background:linear-gradient(160deg,#3b1d8a,#12062e)}
+.hs-sem svg{width:42%;height:42%}
+.hs-poster .hs-sem{height:100%}
+.hs-prim{width:100%;padding:14px;font-size:1rem;margin-top:6px}
+.hs .card label{margin-bottom:12px;font-size:.8rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.hs .card label:last-child{margin-bottom:0}
+.hs .card input,.hs .card textarea,.hs .card select{text-transform:none;letter-spacing:0;font-weight:400}
+.hs .card h2{font-size:1rem;margin-bottom:12px}
+</style>
+<style id="hs-css3">
+.hs-imp{display:block;text-align:center;padding:12px;margin:0 0 4px;border-style:dashed}
 </style>
 </body>
 </html>
