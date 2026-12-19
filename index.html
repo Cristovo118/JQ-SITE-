@@ -5466,20 +5466,46 @@ Regras:
       toast((salvar()?"Importado: "+caps.length+(caps.length===1?" capítulo, ":" capítulos, ")+caps.reduce((a,c)=>a+c.cenas.length,0)+" cenas, "+im+" imagens. Confira e publique.":"Sem espaço para salvar."));
       hGo(caps.length===1?"ec":"obra",o.id,caps[0].id)
     }catch(e){toast(e&&e.message==="net"?"Não consegui carregar o leitor de Word. Verifique a internet.":"Não consegui ler esse arquivo. Use .docx.")}}
-  const hImpBtn=o=>{const i=h("input",{type:"file",accept:".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",hidden:true});i.onchange=()=>{const f=i.files[0];i.value="";if(f)hImporta(f,o)};return h("label",{class:"hs-pk hs-imp"},"📥 Importar do Word (.docx)",i)};
+  const hImpBtn=o=>{const i=h("input",{type:"file",accept:".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",hidden:true});i.onchange=()=>{const f=i.files[0];i.value="";if(f)hImporta(f,o)};return h("label",{class:"hs-pk hs-imp"},"📥 Importar .docx",i)};
+
+  /* gêneros: aceita vírgula, * , lista, "e"; e vira etiquetas */
+  const hGen=t=>[...new Set(String(t||"").replace(/\*\*?|__/g,"|").split(/[,;\n|•·\/]+|\s+e\s+/i).map(x=>x.replace(/^[\s\-–—.]+|[\s.]+$/g,"")).filter(x=>x&&x.length<28).map(x=>x[0].toUpperCase()+x.slice(1)))];
+  /* limpa o que foi colado em estilo markdown: título, subtítulo, "Gêneros:" e "Sinopse" */
+  const hInfo=o=>{const L=String(o.sin||"").replace(/\r/g,"").split("\n");let t=o.t||"",sub=o.sub||"",gen=o.gen||"";
+    const i0=L.findIndex(l=>l.trim());
+    if(i0>=0&&/^\s*#{1,6}\s+/.test(L[i0])){const x=L[i0].replace(/^\s*#{1,6}\s+/,"").replace(/[*_`]/g,"").trim();if(!t.trim())t=x;L.splice(i0,1);
+      const j=L.findIndex(l=>l.trim());if(j>=0&&/^\s*[*_][^*_].*[^*_][*_]\s*$/.test(L[j])){if(!sub)sub=L[j].replace(/[*_]/g,"").trim();L.splice(j,1)}}
+    const gi=L.findIndex(l=>/^[\s*_#>]*g[êe]neros?\s*[*_]*\s*[:：]/i.test(l));
+    if(gi>=0){const v=L[gi].replace(/^[^:：]*[:：][\s*_]*/,"");if(!String(gen).trim())gen=v;L.splice(gi,1)}
+    const r=L.filter(l=>!/^[\s*_#>]*sinopse[\s*_]*[:：]?[\s*_]*$/i.test(l)).map(l=>l.replace(/^[\s*_#>]*sinopse[\s*_]*[:：]?[\s*_]+(?=\S)/i,""));
+    return{t,sub,gen:hGen(gen),sin:r.join("\n").replace(/\n{3,}/g,"\n\n").trim()}};
+  /* texto "do jeito que escreve": **negrito**, *itálico*, # títulos, listas, > citação, --- e quebras de linha */
+  const hIl=t=>{const out=[];String(t).split(/(\*\*[^*\n]+\*\*|__[^_\n]+__|\*[^*\n]+\*)/).forEach(p=>{if(!p)return;
+    if(p.length>4&&/^(\*\*|__)/.test(p)&&/(\*\*|__)$/.test(p))out.push(h("strong",null,p.slice(2,-2)));else if(p.length>2&&/^\*[^*]/.test(p)&&/\*$/.test(p))out.push(h("em",null,p.slice(1,-1)));else out.push(p)});return out};
+  const hMd=t=>{const out=[];let par=[],ul=null;
+    const fimP=()=>{if(par.length){out.push(h("p",null,...par.flatMap((l,i)=>i?[h("br"),...hIl(l)]:hIl(l))));par=[]}};
+    String(t||"").replace(/\r/g,"").split("\n").forEach(raw=>{const l=raw.trim();let m;
+      if(!l){fimP();ul=null;return}
+      if((m=l.match(/^(#{1,6})\s+(.*)$/))){fimP();ul=null;out.push(h("h"+Math.min(m[1].length+2,6),{class:"hs-mh"},...hIl(m[2])));return}
+      if(/^([*\-_=]\s*){3,}$/.test(l)){fimP();ul=null;out.push(h("hr"));return}
+      if((m=l.match(/^(?:[-•]|\*(?!\*)|\d+[.)])\s+(.*)$/))){fimP();if(!ul){ul=h("ul");out.push(ul)}ul.append(h("li",null,...hIl(m[1])));return}
+      if((m=l.match(/^>\s?(.*)$/))){fimP();ul=null;out.push(h("blockquote",null,...hIl(m[1])));return}
+      ul=null;par.push(l)});
+    fimP();return out};
 
   function hObraV(){const o=hObra(hv.o);if(!o){hv={v:"lib"};return hLib()}
-    const pr=HS().prog[o.id],L=hPub(o),gen=(o.gen||"").split(",").map(x=>x.trim()).filter(Boolean).join(" · ");
-    return hRolo(btn("← Biblioteca",()=>hGo("lib"),"sec"),
-      hD("hs-hero",hCv(o.cv,"hs-hero-i"),h("div",null,h("h2",null,o.t),h("small",null,gen),h("small",null,HST[o.st||"em"]+" · "+L.length+" cap. publicados"))),
-      h("p",null,o.sin||"Sem sinopse."),
-      hD("row",btn(pr?"Continuar":"Ler do início",()=>{const c=pr&&L.find(x=>x.id===pr.c)||L[0];c?hGo("ler",o.id,c.id):toast("Nenhum capítulo publicado ainda.")}),
-        btn(o.fav?"★ Favorita":"☆ Favoritar",()=>{o.fav=o.fav?0:1;salvar();pinta()},"sec"),btn("Editar",()=>hGo("eo",o.id),"sec")),
-      o.pers&&h("h2",{class:"hs-h"},"Personagens"),o.pers&&h("p",{class:"hs-pers"},o.pers),
-      hD("hs-bar",h("h2",{class:"hs-h"},"Capítulos"),btn("+ Capítulo",()=>hGo("ec",o.id))),hImpBtn(o),
+    const pr=HS().prog[o.id],L=hPub(o),I=hInfo(o),longa=I.sin.length>170||I.sin.split("\n").length>3,
+      chips=()=>hD("hs-chips",...I.gen.map(g=>h("span",null,g)));
+    const ler=()=>{const c=pr&&L.find(x=>x.id===pr.c)||L[0];c?hGo("ler",o.id,c.id):toast("Nenhum capítulo publicado ainda.")};
+    return hRolo(btn("← Biblioteca",()=>hGo("lib"),"sec hs-back"),
+      hD("hs-hero",hCv(o.cv,"hs-hero-i"),h("div",null,h("h2",null,o.t),I.sub&&h("em",{class:"hs-sub"},I.sub),chips(),h("small",null,HST[o.st||"em"]+" · "+L.length+(L.length===1?" capítulo":" capítulos")))),
+      hD("hs-acoes",btn(pr?"▶ Continuar":"▶ Ler do início",ler,"hs-play"),btn(o.fav?"★":"☆",()=>{o.fav=o.fav?0:1;salvar();pinta()},"sec hs-ib","Favoritar"),btn("✎",()=>hGo("eo",o.id),"sec hs-ib","Editar obra")),
+      I.sin&&h("button",{type:"button",class:"hs-sin",onclick:()=>abre("Sinopse",()=>[chips(),hD("hs-md",...hMd(I.sin))])},hD("hs-md hs-clamp",...hMd(I.sin)),longa&&h("b",null,"Ver sinopse completa ›")),
+      hD("hs-bar",h("h2",{class:"hs-h"},"Capítulos"),hD("row",hImpBtn(o),btn("+ Capítulo",()=>hGo("ec",o.id)))),
       !(o.cap||[]).length&&h("p",{class:"muted"},"Sem capítulos. Toque em + Capítulo."),
       ...(o.cap||[]).map(c=>hD("hs-li",h("button",{class:"hs-lb",type:"button",onclick:()=>c.pub?hGo("ler",o.id,c.id):hGo("ec",o.id,c.id)},h("strong",null,c.t),h("small",null,c.res||(c.pub?"Publicado em "+hData(c.pub):""))),
-        h("em",{class:c.pub?"ok":""},c.pub?"Publicado":"Rascunho"),btn("✎",()=>hGo("ec",o.id,c.id),"sec"))))}
+        h("em",{class:c.pub?"ok":""},c.pub?"Publicado":"Rascunho"),btn("✎",()=>hGo("ec",o.id,c.id),"sec"))),
+      o.pers&&h("h2",{class:"hs-h"},"Personagens"),o.pers&&hD("hs-md hs-pers",...hMd(o.pers)))}
 
   function hLer(){const o=hObra(hv.o),L=o?hPub(o):[],i=L.findIndex(c=>c.id===hv.c),c=L[i];
     if(!c){hv={v:o?"obra":"lib",o:hv.o};return o?hObraV():hLib()}
@@ -5489,7 +5515,7 @@ Regras:
     const vai=n=>{if(!n)return;d.prog[o.id]={c:n.id,y:0};salvar();hGo("ler",o.id,n.id)};
     const nav=()=>hD("hs-nav",Object.assign(btn("← Anterior",()=>vai(L[i-1]),"sec"),{disabled:!L[i-1]}),btn("Capítulos",()=>{salvaY();hGo("obra",o.id)},"sec"),Object.assign(btn("Próximo →",()=>vai(L[i+1]),"sec"),{disabled:!L[i+1]}));
     w.onscroll=()=>{clearTimeout(hT);hT=setTimeout(salvaY,900)};
-    w.append(hD("hs-ch",h("small",null,o.t),h("h2",null,c.t)),...(c.cenas||[]).map(z=>hD("hs-cena",z.img&&hImg(z.img,"hs-cena-i"),...String(z.tx||"").split(/\n\s*\n/).filter(Boolean).map(t=>h("p",null,t)))),nav());
+    w.append(hD("hs-ch",h("small",null,o.t),h("h2",null,c.t)),...(c.cenas||[]).map(z=>hD("hs-cena hs-md",z.img&&hImg(z.img,"hs-cena-i"),...hMd(z.tx))),nav());
     const volta=()=>{const m=w.scrollHeight-w.clientHeight;if(y>0&&m>0)w.scrollTop=y*m};setTimeout(volta,80);setTimeout(volta,600);
     return w}
 
@@ -5508,12 +5534,12 @@ Regras:
       x&&btn("Excluir capítulo",async()=>{if(!await appC("Excluir este capítulo?"))return;o.cap=o.cap.filter(k=>k.id!==x.id);salvar();hGo("obra",o.id)},"sec perigo"))}
 
   function hEo(){const d=HS(),x=hv.o&&hObra(hv.o),o=hv.dr||(hv.dr=x?(({cap,...r})=>r)(x):{id:uid(),t:"",sin:"",gen:"",st:"em",pers:"",cv:"",fav:0});
-    const salvarO=()=>{const t=o.t.trim();if(!t)return toast("Dê um título à obra.");const nv={...o,t};
+    const salvarO=()=>{const I=hInfo(o),t=I.t.trim();if(!t)return toast("Dê um título à obra.");const nv={...o,t,sin:I.sin,sub:I.sub,gen:I.gen.join(", ")};
       if(x)Object.assign(x,nv);else d.obras.push({...nv,cap:[]});toast(salvar()?"Obra salva ✅":"Sem espaço para salvar.");hGo("obra",o.id)};
     return hRolo(btn("← Voltar",()=>x?hGo("obra",x.id):hGo("lib"),"sec"),h("h2",{class:"hs-h"},x?"Editar obra":"Nova obra"),
       card("Capa",hD("hs-capaed",hD("hs-poster",hCv(o.cv,"hs-poster-i")),hD("hs-capatx",h("small",{class:"muted"},"Imagem vertical funciona melhor."),hPick(700,o.cv?"Trocar capa":"📷 Escolher capa",id=>{o.cv=id;pinta()})))),
-      card("Informações",hF("Título",hIn(o.t,v=>o.t=v,0,"Título da obra")),hF("Sinopse",hIn(o.sin,v=>o.sin=v,"textarea")),
-        hF("Gêneros (separe por vírgula)",hIn(o.gen,v=>o.gen=v,0,"Gêneros")),hF("Status",hSel(o.st||"em",Object.entries(HST),v=>o.st=v))),
+      card("Informações",hF("Título",hIn(o.t,v=>o.t=v,0,"Título da obra")),hF("Sinopse",hIn(o.sin,v=>o.sin=v,"textarea","Escreva ou cole a sinopse. Aceita **negrito**, *itálico* e # títulos.")),
+        hF("Gêneros (vírgula ou lista)",hIn(o.gen,v=>o.gen=v,0,"Gêneros")),hF("Status",hSel(o.st||"em",Object.entries(HST),v=>o.st=v))),
       card("Personagens",hF("Um por linha",hIn(o.pers,v=>o.pers=v,"textarea","Nome e descrição"))),
       btn("Salvar obra",salvarO,"hs-prim"),
       x&&btn("Excluir obra",async()=>{if(!await appC("Excluir esta obra e todos os capítulos?"))return;[x.cv,...(x.cap||[]).flatMap(c=>(c.cenas||[]).map(z=>z.img))].filter(Boolean).forEach(iDel);
@@ -7942,6 +7968,28 @@ html[data-paleta="azul"] #financeiro .fx-hero{background:radial-gradient(120% 90
 </style>
 <style id="hs-css3">
 .hs-imp{display:block;text-align:center;padding:12px;margin:0 0 4px;border-style:dashed}
+</style>
+<style id="hs-css4">
+.hs button.sec.hs-back{align-self:flex-start;padding:5px 12px;margin-bottom:2px}
+.hs-hero{align-items:center;margin:6px 0}
+.hs-hero-i{width:96px}
+.hs-hero h2{font-size:1.25rem;line-height:1.2;overflow-wrap:anywhere}
+.hs-sub{font-size:.85rem;color:var(--muted)}
+.hs-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.hs-chips:empty{display:none}
+.hs-chips span{padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:700;color:color-mix(in srgb,#8b5cf6 72%,var(--fg));background:rgba(139,92,246,.16);border:1px solid rgba(139,92,246,.35)}
+.hs-acoes{display:flex;gap:8px;margin:10px 0}
+.hs-play{flex:1;padding:13px;font-size:1rem;border-radius:16px}
+.hs-acoes .hs-ib{width:52px;padding:0;font-size:1.25rem;border-radius:16px}
+button.hs-sin{display:block;width:100%;text-align:left;padding:14px 16px;margin:4px 0 6px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--fg);font-weight:400;box-shadow:var(--shadow)}
+.hs-sin b{display:block;margin-top:8px;color:var(--accent);font-size:.85rem}
+.hs-clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hs-clamp p{margin:0 0 2px}.hs-clamp .hs-mh{font-size:1rem;margin:0 0 2px}
+.hs-md p{margin:0 0 .85em;line-height:1.7}.hs-md ul{margin:0 0 .85em;padding-left:1.2em}.hs-md li{margin-bottom:4px}
+.hs-md .hs-mh{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:1em 0 .4em;line-height:1.25}
+.hs-md blockquote{margin:0 0 .85em;padding:2px 0 2px 12px;border-left:3px solid var(--accent);color:var(--muted)}
+.hs-md hr{border:0;border-top:1px dashed var(--line);margin:14px 0}
+.hs-imp{display:inline-block;margin:0;padding:8px 10px;border-style:dashed}
 </style>
 </body>
 </html>
