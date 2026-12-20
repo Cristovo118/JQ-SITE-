@@ -1619,6 +1619,22 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
 #dVid .vd-base{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 #dVid .vd-base small{color:#9fb0d6;font-weight:600}
 #dVid .vd-ctl{display:flex;gap:10px}#dVid .vd-ctl button{flex:1}
+#dVid .vd-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;padding:0;color:#fff;border-radius:10px}
+#dVid .vd-tt b{font-size:1.02rem}#dVid .vd-tt small{color:#9fb0d6;font-weight:600;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dVid .vd-acoes{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}#dVid .vd-acoes::-webkit-scrollbar{display:none}
+#dVid .vd-acoes button{flex:none;display:flex;align-items:center;gap:7px;height:42px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:.88rem;box-shadow:none}
+#dVid .vd-acoes button[hidden]{display:none}#dVid .vd-acoes i{font-style:normal;font-size:.9rem;font-weight:800}
+#dVid .vd-acoes button.on{background:var(--accent,#e9a23b);border-color:transparent;color:#1b1200}
+#dVid .vd-ctl button{border-radius:999px}
+#dVid .vd-mbar{display:none}
+#dVid.mini{position:fixed;inset:auto 10px calc(92px + env(safe-area-inset-bottom,0px)) auto;width:min(62vw,270px);height:auto;max-height:none;margin:0;padding:0;border-radius:16px;overflow:hidden;z-index:80;box-shadow:0 14px 40px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.18)}
+#dVid.mini[open]{display:block}
+#dVid.mini .vd-topo,#dVid.mini .vd-base{display:none}
+#dVid.mini .vd-palco{aspect-ratio:16/9;width:100%}
+#dVid.mini #vdEl{max-height:none;height:100%;object-fit:contain}
+#dVid.mini .vd-mbar{display:flex;position:absolute;top:4px;right:4px;gap:6px;z-index:3}
+#dVid.mini .vd-mbar button{width:32px;height:32px;padding:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;border:0;font-size:1rem;display:grid;place-items:center}
+#vdEl::cue{font-size:1.15em;background:rgba(0,0,0,.72);color:#fff}
 #dVid .ib{color:#fff;background:rgba(255,255,255,.14)}#dVid .vd-ctl button{color:#fff;border-color:rgba(255,255,255,.3)}
 #nvL{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .nv-it{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px 12px 12px;border-radius:22px;background:var(--soft);color:var(--fg);text-align:left;border:1px solid var(--line);transition:transform .12s}
@@ -2591,9 +2607,10 @@ body:has(#financeiro:not([hidden])) #toast{inset:calc(12px + env(safe-area-inset
 <p class="muted" id="vdMsg" role="status" style="min-height:1.3em;margin-top:6px"></p>
 <div id="vdPrev" aria-live="polite"></div>
 <div class="acoes"><button type="button" class="sec" data-fechar>Fechar</button><button type="button" id="vdAddOk" disabled>Adicionar</button></div></div></dialog>
-<dialog id="dVid" class="cheia" aria-label="Player de vídeo"><div class="vd-topo"><button type="button" class="ib" data-fechar aria-label="Fechar"><svg><use href="#i-back"/></svg></button><b id="vdT"></b></div>
-<div class="vd-palco"><video id="vdEl" controls playsinline controlslist="nodownload"></video><div id="vdYt" hidden><div id="vdYtAlvo"></div></div></div>
-<div class="vd-base"><small id="vdS"></small><div class="vd-ctl"><button type="button" class="sec" id="vdAnt">⏮ Anterior</button><button type="button" class="sec" id="vdProx">Próximo ⏭</button></div></div></dialog>
+<dialog id="dVid" class="cheia" aria-label="Player de vídeo"><div class="vd-topo"><button type="button" class="ib" data-fechar aria-label="Fechar"><svg><use href="#i-back"/></svg></button><button type="button" id="vdTb" class="vd-tt" aria-label="Editar nome do vídeo"><b id="vdT"></b><small id="vdS"></small></button><button type="button" class="ib" id="vdMiniB" aria-label="Mini janela" title="Mini janela">⧉</button></div>
+<div class="vd-palco"><video id="vdEl" controls playsinline controlslist="nodownload"></video><div id="vdYt" hidden><div id="vdYtAlvo"></div></div><div class="vd-mbar"><button type="button" id="vdMEx" aria-label="Abrir em tela cheia">⤢</button><button type="button" id="vdMX" aria-label="Fechar vídeo">✕</button></div></div>
+<div class="vd-base"><div class="vd-acoes" id="vdAcoes"><button type="button" id="vdBNome"><i>✎</i>Nome</button><button type="button" id="vdBLeg"><i>CC</i><span>Legendas</span></button><button type="button" id="vdBVel"><i>⏩</i><span>1x</span></button><button type="button" id="vdBRep"><i>🔁</i>Repetir</button><button type="button" id="vdBMini"><i>⧉</i>Mini janela</button><button type="button" id="vdBOff" hidden><i>⬇</i>Offline</button></div>
+<div class="vd-ctl"><button type="button" class="sec" id="vdAnt">⏮ Anterior</button><button type="button" class="sec" id="vdProx">Próximo ⏭</button></div></div></dialog>
 <dialog id="dPl" aria-labelledby="plT"><div class="folha"><h2 id="plT">Playlist</h2><div id="plL"></div>
   <form class="row" id="fPl2" style="margin-top:12px"><input id="plN2" placeholder="Nova playlist" maxlength="30" autocomplete="off"><button>Criar</button></form>
   <button type="button" id="plOk" style="width:100%;margin-top:12px">Pronto</button></div></dialog>
@@ -5417,7 +5434,8 @@ Regras:
   const HS=()=>{if(!s.hist||typeof s.hist!=="object")s.hist={};const d=s.hist;if(!Array.isArray(d.obras))d.obras=[];if(!d.prog)d.prog={};return d};
   const HST={em:"Em publicação",fim:"Concluída",pausa:"Em pausa"};
   let hv={v:"lib"},hT=0;
-  const hGo=(v,o,c)=>{clearTimeout(hT);hv={v,o,c};pinta()},hObra=id=>HS().obras.find(o=>o.id===id),hPub=o=>(o.cap||[]).filter(c=>c.pub),hData=t=>new Date(t).toLocaleDateString("pt-BR");
+  let hTtsGen=0,hTtsAuto=false;const hTtsStop=()=>{hTtsGen++;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}};addEventListener("hashchange",hTtsStop);
+  const hGo=(v,o,c)=>{clearTimeout(hT);if(!hTtsAuto)hTtsStop();hv={v,o,c};pinta()},hObra=id=>HS().obras.find(o=>o.id===id),hPub=o=>(o.cap||[]).filter(c=>c.pub),hData=t=>new Date(t).toLocaleDateString("pt-BR");
   const hD=(c,...k)=>h("div",{class:c},...k),hRolo=(...k)=>h("div",{class:"nm-rolo hs"},...k);
   const hIn=(v,fn,tag,ph)=>{const e=h(tag||"input",{placeholder:ph});if(tag==="textarea")e.rows=6;e.value=v||"";e.oninput=()=>fn(e.value);return e};
   const hSel=(v,ops,fn)=>{const e=h("select",null,...ops.map(([a,b])=>h("option",{value:a},b)));e.value=v;e.onchange=()=>fn(e.value);return e};
@@ -5621,7 +5639,7 @@ Regras:
       o.pers&&h("h2",{class:"hs-h"},"Personagens"),o.pers&&hD("hs-md hs-pers",...hMd(o.pers)))}
 
   const hSv=d=>{const e=h("span",{class:"hs-sv"});e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';return e};
-  const HI={volta:"M15 5l-7 7 7 7",lista:"M4 6h16M4 12h16M4 18h11",prox:"M9 5l7 7-7 7",play:"M8 5v14l11-7z"};
+  const HI={volta:"M15 5l-7 7 7 7",lista:"M4 6h16M4 12h16M4 18h11",prox:"M9 5l7 7-7 7",play:"M8 5v14l11-7z",som:"M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"};
   const hTb=(d,t,fn)=>{const b=h("button",{type:"button",class:"hs-tb",title:t,onclick:fn},hSv(d));b.setAttribute("aria-label",t);return b};
   function hLer(){const o=hObra(hv.o),A=o?(o.cap||[]):[],cc=A.find(x=>x.id===hv.c),L=o?(cc&&!cc.pub?A:hPub(o)):[],i=L.findIndex(c=>c.id===hv.c),c=L[i];
     if(!c){hv={v:o?"obra":"lib",o:hv.o};return o?hObraV():hLib()}
@@ -5633,12 +5651,33 @@ Regras:
     const lista=()=>abre("Capítulos",()=>[hD("hs-caps",...A.map((k,n)=>h("button",{type:"button",class:"hs-cp"+(k.id===c.id?" on":""),onclick:()=>{try{dlg.close()}catch(_){}vai(k)}},
       h("b",null,String(n+1)),h("span",null,h("strong",null,k.t),h("small",null,k.pub?"Publicado em "+hData(k.pub):"Rascunho")),k.id===c.id&&h("i",null,"lendo"))))]);
     const nb=(ic,t,fn,off,fim)=>{const b=h("button",{type:"button",class:"sec hs-nb",onclick:fn},...(fim?[h("span",null,t),hSv(ic)]:[hSv(ic),h("span",null,t)]));b.disabled=!!off;return b};
-    const bar=hD("hs-lbar",hTb(HI.volta,"Voltar para os capítulos",()=>{salvaY();hGo("obra",o.id)}),hD("hs-lt",h("small",null,o.t),h("strong",null,c.t)),hTb(HI.lista,"Capítulos",lista));
+    const corpo=c.rico?hRicoV(c):hD("hs-txt",hD("hs-ch",h("h2",null,c.t)),...(c.cenas||[]).map(z=>hD("hs-cena hs-md",z.img&&hImg(z.img,"hs-cena-i"),...hMd(z.tx))));
+    /* ----- ouvir o capítulo (voz do aparelho; funciona offline se houver voz em português instalada) ----- */
+    const TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),autoI=hTtsAuto;hTtsAuto=false;
+    let ch=[],ci=0,tOn=false,tPausa=false,taxa=1;try{taxa=+localStorage.getItem("hs_tts_taxa")||1}catch(e){}
+    const strip=hD("hs-tts"),bPp=h("button",{type:"button",class:"sec"}),bVel=h("button",{type:"button",class:"sec"}),bX=h("button",{type:"button",class:"sec"},"✕ Parar"),info=h("small",null);
+    strip.hidden=true;strip.append(bPp,bVel,bX,info);
+    const voz=()=>{const V=speechSynthesis.getVoices().filter(v=>/^pt/i.test((v.lang||"").replace("_","-")));return V.find(v=>v.localService&&/pt-br/i.test(v.lang.replace("_","-")))||V.find(v=>v.localService)||V.find(v=>/pt-br/i.test(v.lang.replace("_","-")))||V[0]||null};
+    const pedacos=t=>{const fr=(t.replace(/\s+/g," ").trim().match(/[^.!?…]+[.!?…]*\s*/g)||[]),out=[];let a="";fr.forEach(f=>{if((a+f).length>220&&a){out.push(a);a=""}a+=f;while(a.length>260){out.push(a.slice(0,240));a=a.slice(240)}});if(a.trim())out.push(a);return out};
+    const pinT=()=>{strip.hidden=!tOn;bPp.textContent=tPausa?"▶ Continuar":"⏸ Pausar";bVel.textContent=taxa+"x";info.textContent=ch.length?Math.min(ci+1,ch.length)+"/"+ch.length:"";ttsBtn.classList.toggle("on",tOn)};
+    const fala=()=>{if(!tOn||tPausa)return;if(ci>=ch.length){tOn=false;pinT();const n=L[i+1];if(n){hTtsAuto=true;vai(n)}else toast("Fim do capítulo.");return}
+      const g=hTtsGen,u=new SpeechSynthesisUtterance(ch[ci]),v=voz();u.lang="pt-BR";if(v)u.voice=v;u.rate=taxa;
+      u.onend=()=>{if(g===hTtsGen&&tOn&&!tPausa){ci++;pinT();fala()}};
+      u.onerror=e=>{if(g===hTtsGen&&tOn&&e.error!=="canceled"&&e.error!=="interrupted"){tOn=false;pinT();toast("Não consegui ler em voz alta. Confira se há uma voz em português instalada.")}};
+      pinT();speechSynthesis.speak(u)};
+    const comeca=()=>{if(!TTS){toast("Seu navegador não tem leitura em voz alta.");return}
+      const t=(corpo.innerText||corpo.textContent||"").trim();if(!t){toast("Esse capítulo não tem texto para ler.");return}
+      hTtsStop();ch=pedacos(t);ci=0;tOn=true;tPausa=false;fala()};
+    const pausa=()=>{if(!tOn)return;if(tPausa){tPausa=false;pinT();fala()}else{tPausa=true;hTtsStop();pinT()}};
+    const ttsBtn=hTb(HI.som,"Ouvir capítulo",()=>{if(!tOn)comeca();else pausa()});
+    bPp.onclick=pausa;bX.onclick=()=>{tOn=false;tPausa=false;hTtsStop();ch=[];pinT()};
+    bVel.onclick=()=>{const V=[1,1.25,1.5,.85];taxa=V[(V.indexOf(taxa)+1)%V.length];try{localStorage.setItem("hs_tts_taxa",String(taxa))}catch(e){}if(tOn&&!tPausa){hTtsStop();fala()}else pinT()};
+    if(TTS&&speechSynthesis.getVoices)speechSynthesis.getVoices();
+    const bar=hD("hs-lbar",hTb(HI.volta,"Voltar para os capítulos",()=>{salvaY();hGo("obra",o.id)}),hD("hs-lt",h("small",null,o.t),h("strong",null,c.t)),ttsBtn,hTb(HI.lista,"Capítulos",lista));
     const nav=hD("hs-nav",nb(HI.volta,"Anterior",()=>vai(L[i-1]),!L[i-1]),nb(HI.lista,"Capítulos",lista),nb(HI.prox,"Próximo",()=>vai(L[i+1]),!L[i+1],1));
     w.onscroll=()=>{clearTimeout(hT);hT=setTimeout(salvaY,900)};
     const ras=!c.pub&&hD("hs-rasc",h("span",null,"Rascunho · só você vê"),btn("Publicar",()=>{c.pub=Date.now();salvar();toast("Capítulo publicado ✅");pinta()},"hs-prim"));
-    const corpo=c.rico?hRicoV(c):hD("hs-txt",hD("hs-ch",h("h2",null,c.t)),...(c.cenas||[]).map(z=>hD("hs-cena hs-md",z.img&&hImg(z.img,"hs-cena-i"),...hMd(z.tx))));
-    w.append(...[bar,ras,corpo,nav].filter(Boolean));
+    w.append(...[bar,strip,ras,corpo,nav].filter(Boolean));if(autoI)setTimeout(comeca,500);
     const volta=()=>{if(tocou)return;const m=w.scrollHeight-w.clientHeight;if(y>0&&m>0)w.scrollTop=y*m};setTimeout(volta,80);setTimeout(volta,600);if(c.rico){setTimeout(volta,1800);setTimeout(volta,4000)}
     return w}
 
@@ -5708,7 +5747,7 @@ Regras:
     t.onsuccess=()=>{const c=t.result;if(c){loc.push(vdItemLocal(c.key,c.value));c.continue()}else{vdMonta(loc);pintaVid()}};
     t.onerror=()=>{vdMonta([]);pintaVid()}}).catch(()=>{vdMonta([]);pintaVid()});
   const vdLocais=()=>vids.filter(m=>m.id!=null);
-  const vdSub=m=>{const d=dados(m);return m.sem?"Carregando…":m.yt?(d.a||"YouTube"):m.u?(d.a||"Link"):(d.a||"No aparelho")};
+  const vdSub=m=>{const d=dados(m);if(!navigator.onLine&&(m.yt||m.u))return"Precisa de internet";return m.sem?"Carregando…":m.yt?(d.a||"YouTube"):m.u?(d.a||"Link"):(d.a||"No aparelho")};
   function pintaVid(){
     const q=vdQ.trim().toLowerCase(),L=vids.filter(m=>!q||(m.n+" "+m.art).toLowerCase().includes(q));
     $("vdCard").textContent=vids.length?vids.length+(vids.length===1?" vídeo":" vídeos"):"Vídeos e filmes";
@@ -5717,7 +5756,7 @@ Regras:
       th.type=b.type="button";if(m.capU)th.style.backgroundImage='url("'+m.capU+'")';if(m.dur)th.append(el("i",vdDur(m.dur)));
       b.append(el("span",d.t),el("small",vdSub(m)));
       const abre=()=>vdAbre(m,L);th.onclick=abre;b.onclick=abre;
-      r.append(th,b,ib("⋯","Mais opções",()=>acoes(m,[["✎  Renomear",()=>vdRenomeia(m)],["🗑  Remover",()=>vdRemove(m)]])));return r}):[el("p",vids.length?"Nada encontrado.":"Nenhum vídeo ainda. Toque em “+ Adicionar”.","vazio-msg")]))}
+      r.append(th,b,ib("⋯","Mais opções",()=>acoes(m,[...(m.u?[["⬇  Salvar para ver offline",()=>vdOffline(m)]]:[]),...(m.yt?[["ℹ  Vídeo do YouTube precisa de internet",()=>toast("O YouTube não permite salvar vídeo no aparelho.")]]:[]),...(m.id!=null?[["🖼  Trocar capa",()=>vdCapa(m)]]:[]),["✎  Renomear",()=>vdRenomeia(m)],["🗑  Remover",()=>vdRemove(m)]])));return r}):[el("p",vids.length?"Nada encontrado.":"Nenhum vídeo ainda. Toque em “+ Adicionar”.","vazio-msg")]))}
   $("vdQ").oninput=()=>{vdQ=$("vdQ").value;pintaVid()};
   $("vdAdd").onclick=()=>nvAbre("Adicionar vídeo",[{i:"cel",t:"Do celular ou de outros apps",s:"Galeria, Downloads, Drive… use a lupa para buscar pelo nome.",f:()=>$("vdIn").click()},{i:"yt",t:"Do YouTube ou por link",s:"Cole o link e confira o nome antes de adicionar.",f:abreVd}]);
   async function vdRenomeia(m){const n=((await appP("Nome do vídeo",dados(m).t,{max:80}))||"").trim();if(!n)return;m.n=n;m.art="";m.sem=0;m._dk=null;
@@ -5780,25 +5819,106 @@ Regras:
     novos.filter(m=>m.sem).forEach(async m=>{const r=await ytMeta(m.yt);if(r&&vids.includes(m)){const a=ytNA(r.t,r.a);m.n=a.n;m.art=a.art;m.sem=0;m._dk=null;const e=VL().find(x=>x.yt===m.yt);if(e){e.n=a.n;e.art=a.art;delete e.sem}salvar();pintaVid()}});
     const alvo=novos[0]||vids.find(m=>m.k===L[0].k);if(alvo)vdAbre(alvo,vids)};
 
+  /* ===== offline: baixar vídeo de link (.mp4) para o aparelho ===== */
+  async function vdOffline(m){
+    if(!m.u)return;
+    if(!navigator.onLine){toast("Sem internet agora. Tente de novo quando conectar.");return}
+    let db;try{db=await vdBanco}catch(e){toast("Não consegui guardar o vídeo no aparelho.");return}
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+    toast("Baixando vídeo… não feche o app.");
+    let blob;try{const r=await fetch(m.u);if(!r.ok)throw 0;blob=await r.blob()}catch(e){toast("Não consegui baixar. O site desse vídeo não deixa salvar.");return}
+    if(!blob||!blob.size){toast("O arquivo veio vazio.");return}
+    const f=new File([blob],m.n+".mp4",{type:/^video\//.test(blob.type)?blob.type:"video/mp4"}),r={n:m.n,arq:f,th:null,dur:0,d:m.d||Date.now()};
+    try{const t=await vdThumb(f);r.th=t.th;r.dur=t.dur}catch(e){}
+    try{
+      const k=await new Promise((ok,no)=>{const tx=db.transaction("v","readwrite"),q=tx.objectStore("v").add(r);tx.oncomplete=()=>ok(q.result);tx.onabort=()=>no(tx.error)});
+      s.vidLinks=VL().filter(x=>!(x.u&&x.u===m.u));salvar();
+      vids=vids.filter(x=>x!==m);vids.unshift(vdItemLocal(k,r));vids.sort((a,b)=>(b.d||0)-(a.d||0));pintaVid();
+      toast("Pronto! Esse vídeo agora toca sem internet.");
+    }catch(e){toast("Sem espaço no aparelho para guardar esse vídeo.")}}
+  /* trocar a capa de um vídeo salvo no aparelho */
+  function vdCapa(m){
+    if(m.id==null)return;
+    const i=document.createElement("input");i.type="file";i.accept="image/*";
+    i.onchange=async()=>{const f=i.files[0];if(!f)return;
+      try{
+        const u=await lerImagem(f,480,false,"image/jpeg",.8),bl=await(await fetch(u)).blob(),db=await vdBanco;
+        await new Promise((ok,no)=>{const tx=db.transaction("v","readwrite"),st=tx.objectStore("v"),g=st.get(m.id);g.onsuccess=()=>{if(g.result){g.result.th=bl;st.put(g.result,m.id)}};tx.oncomplete=ok;tx.onabort=()=>no(tx.error)});
+        if(m.capU)URL.revokeObjectURL(m.capU);m.capU=URL.createObjectURL(bl);pintaVid();toast("Capa trocada.");
+      }catch(e){toast("Não consegui trocar a capa.")}};
+    i.click()}
+  addEventListener("online",()=>pintaVid());addEventListener("offline",()=>pintaVid());
+
+  /* ===== player melhorado: nome, legendas, velocidade, repetir, mini janela ===== */
+  let vdVel=1,vdRep=false,vdCcYt=false,vdTrans=false,vdLegOn=true;
+  const vdAtual=()=>vdLista[vdAt]||null;
+  const LEGK="meusite-vd-leg";
+  const legLe=()=>{try{return JSON.parse(localStorage.getItem(LEGK)||"{}")}catch(e){return{}}};
+  const legGrava=(k,t)=>{try{const o=legLe();if(t)o[k]=t;else delete o[k];localStorage.setItem(LEGK,JSON.stringify(o));return true}catch(e){return false}};
+  function srt2vtt(t){t=String(t||"").replace(/^\uFEFF/,"").replace(/\r/g,"");if(/^WEBVTT/.test(t))return t;
+    return"WEBVTT\n\n"+t.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,"$1.$2").replace(/(\d{1,2}:\d{2}),(\d{3})/g,"$1.$2")}
+  function vdLegPoe(m){const v=$("vdEl");[...v.querySelectorAll("track")].forEach(x=>{try{URL.revokeObjectURL(x.src)}catch(e){}x.remove()});
+    const t=m&&legLe()[m.k];if(!t)return;
+    const tr=document.createElement("track");tr.kind="subtitles";tr.label="Legenda";tr.srclang="pt";
+    tr.src=URL.createObjectURL(new Blob([t],{type:"text/vtt"}));tr.default=true;v.append(tr);
+    const ap=()=>{if(v.textTracks[0])v.textTracks[0].mode=vdLegOn?"showing":"hidden"};tr.addEventListener("load",ap);setTimeout(ap,300)}
+  function vdLegCarrega(m){const i=document.createElement("input");i.type="file";i.accept=".srt,.vtt,text/vtt,text/plain";
+    i.onchange=async()=>{const f=i.files[0];if(!f)return;if(f.size>400*1024){toast("Arquivo de legenda muito grande.");return}
+      try{const t=srt2vtt(await f.text());if(!/-->/.test(t)){toast("Esse arquivo não parece uma legenda (.srt ou .vtt).");return}
+        if(!legGrava(m.k,t)){toast("Sem espaço para guardar a legenda.");return}
+        vdLegOn=true;vdLegPoe(m);vdBarra(m);toast("Legenda carregada. Ela também funciona offline.")}catch(e){toast("Não consegui ler esse arquivo.")}};
+    i.click()}
+  function vdYtCc(on){vdCcYt=on;try{if(!vdP||!vdPronto)return;if(on){vdP.loadModule("captions");try{vdP.setOption("captions","track",{languageCode:"pt"})}catch(e){}}else vdP.unloadModule("captions")}catch(e){}}
+  function vdYtVelAplica(){try{if(vdP&&vdPronto&&vdP.setPlaybackRate)vdP.setPlaybackRate(vdVel)}catch(e){}if(vdCcYt)try{vdP.loadModule("captions")}catch(e){}}
+  function vdBarra(m){m=m||vdAtual();if(!m)return;
+    $("vdBLeg").classList.toggle("on",m.yt?vdCcYt:(!!legLe()[m.k]&&vdLegOn));
+    $("vdBVel").querySelector("span").textContent=vdVel+"x";$("vdBVel").classList.toggle("on",vdVel!==1);
+    $("vdBRep").classList.toggle("on",vdRep);$("vdBOff").hidden=!m.u;
+    $("vdT").textContent=dados(m).t;$("vdS").textContent=vdSub(m)}
+  $("vdBNome").onclick=$("vdTb").onclick=async()=>{const m=vdAtual();if(!m)return;await vdRenomeia(m);vdBarra(m)};
+  $("vdBLeg").onclick=()=>{const m=vdAtual();if(!m)return;
+    if(m.yt){acoes(m,[[vdCcYt?"✕  Desligar legendas do YouTube":"CC  Ligar legendas automáticas",()=>{vdYtCc(!vdCcYt);vdBarra(m);toast(vdCcYt?"Legendas ligadas (se o vídeo tiver).":"Legendas desligadas.")}]]);return}
+    const tem=!!legLe()[m.k];
+    acoes(m,[...(tem?[[vdLegOn?"✕  Esconder legenda":"CC  Mostrar legenda",()=>{vdLegOn=!vdLegOn;vdLegPoe(m);vdBarra(m)}]]:[]),["＋  "+(tem?"Trocar arquivo de legenda":"Carregar legenda (.srt ou .vtt)"),()=>vdLegCarrega(m)],...(tem?[["🗑  Remover legenda",()=>{legGrava(m.k,null);vdLegPoe(m);vdBarra(m)}]]:[])])};
+  $("vdBVel").onclick=()=>{const m=vdAtual();if(!m)return;
+    acoes(m,[.5,.75,1,1.25,1.5,1.75,2].map(x=>[(x===vdVel?"✓  ":"")+x+"x"+(x===1?" (normal)":""),()=>{vdVel=x;const v=$("vdEl");v.defaultPlaybackRate=x;v.playbackRate=x;vdYtVelAplica();vdBarra(m)}]))};
+  $("vdBRep").onclick=()=>{vdRep=!vdRep;$("vdEl").loop=vdRep;vdBarra();toast(vdRep?"Repetindo este vídeo.":"Repetição desligada.")};
+  $("vdBOff").onclick=()=>{const m=vdAtual();if(m&&m.u)vdOffline(m)};
+  /* mini janela */
+  const vdTocando=()=>{const m=vdAtual();try{if(m&&m.yt)return vdP&&vdPronto&&vdP.getPlayerState()===1}catch(e){}return!$("vdEl").paused};
+  const vdRetoma=on=>{if(!on)return;setTimeout(()=>{const m=vdAtual();try{if(m&&m.yt)vdP.playVideo();else $("vdEl").play().catch(()=>{})}catch(e){}},120)};
+  function vdMini(){const d=$("dVid"),on=vdTocando();vdTrans=true;d.close();d.classList.add("mini");d.show();vdRetoma(on)}
+  function vdExpande(){const d=$("dVid"),on=vdTocando();vdTrans=true;d.close();d.classList.remove("mini");d.showModal();vdRetoma(on)}
+  async function vdPip(){const v=$("vdEl");try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else await v.requestPictureInPicture()}catch(e){toast("Seu navegador não abriu a mini janela do celular.")}}
+  function vdMiniMenu(){const m=vdAtual();if(!m)return;
+    const pip=!m.yt&&document.pictureInPictureEnabled&&$("vdEl").requestPictureInPicture;
+    acoes(m,[["⧉  Mini janela aqui no app (mexer em outras telas)",vdMini],...(pip?[["📱  Mini janela do celular (fora do app)",vdPip]]:[]),...(m.yt?[["ℹ  YouTube só abre mini janela dentro do app",()=>toast("Use a mini janela aqui no app.")]]:[])])}
+  $("vdBMini").onclick=$("vdMiniB").onclick=vdMiniMenu;
+  $("vdMEx").onclick=vdExpande;$("vdMX").onclick=()=>$("dVid").close();
+
   /* player */
   function vdPararTudo(){const v=$("vdEl");try{v.pause()}catch(e){}try{if(vdP&&vdPronto&&vdP.pauseVideo)vdP.pauseVideo()}catch(e){}}
   function vdAbre(m,L){
     if(window.jqMus)try{window.jqMus.pausar()}catch(e){}
+    if(!navigator.onLine&&(m.yt||m.u)){toast(m.u?"Sem internet. Salve esse vídeo antes em “⋯ › Salvar para ver offline”.":"O YouTube precisa de internet.");return}
     vdLista=L&&L.includes(m)?L:vids;vdAt=vdLista.indexOf(m);
     const d=dados(m);$("vdT").textContent=d.t;$("vdS").textContent=vdSub(m);
-    if(!$("dVid").open)$("dVid").showModal();
+    if($("dVid").open&&$("dVid").classList.contains("mini"))vdExpande();else if(!$("dVid").open)$("dVid").showModal();
     const v=$("vdEl");
     if(m.yt){v.pause();v.hidden=true;$("vdYt").hidden=false;vdYtCarrega(m.yt)}
     else{try{if(vdP&&vdPronto)vdP.pauseVideo()}catch(e){}$("vdYt").hidden=true;v.hidden=false;
       if(m.id!=null){if(!m.url)m.url=URL.createObjectURL(m.arq);v.src=m.url}else v.src=m.u;
-      v.play().catch(()=>{})}}
+      v.loop=vdRep;v.defaultPlaybackRate=vdVel;v.playbackRate=vdVel;vdLegPoe(m);
+      v.play().catch(()=>{})}
+    if(m.yt){vdYtVelAplica()}
+    vdBarra(m)}
   async function vdYtCarrega(id){
     try{await ytApi()}catch(e){toast("Não consegui conectar ao YouTube. Confira a internet.");return}
     if(vdP){if(vdPronto)vdP.loadVideoById(id);else vdYtIni=id;return}
     vdYtIni=id;
-    const o={width:"100%",height:"100%",videoId:id,playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1,fs:1,iv_load_policy:3},
+    const o={width:"100%",height:"100%",videoId:id,playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1,fs:1,iv_load_policy:3,cc_load_policy:vdCcYt?1:0,cc_lang_pref:"pt",hl:"pt"},
       events:{onReady:()=>{vdPronto=true;if(vdYtIni)try{vdP.loadVideoById(vdYtIni)}catch(e){}},
-        onStateChange:e=>{if(e.data===0)vdProx(1)},
+        onStateChange:e=>{if(e.data===0)vdProx(1);if(e.data===1)vdYtVelAplica()},
         onError:e=>{const c=e&&e.data;toast(c===101||c===150?"O dono desse vídeo não deixa tocar fora do YouTube.":c===100?"Esse vídeo não existe mais ou é privado.":"Não consegui tocar esse vídeo.")}}};
     if(/^https?:/.test(location.origin))o.playerVars.origin=location.origin;
     vdP=new YT.Player("vdYtAlvo",o)}
@@ -5806,7 +5926,7 @@ Regras:
   $("vdProx").onclick=()=>vdProx(1);$("vdAnt").onclick=()=>vdProx(-1);
   $("vdEl").addEventListener("ended",()=>vdProx(1));
   $("vdEl").addEventListener("error",()=>{if($("dVid").open&&$("vdEl").getAttribute("src"))toast("Não consegui abrir esse vídeo.")});
-  $("dVid").addEventListener("close",()=>{vdPararTudo();try{$("vdEl").removeAttribute("src");$("vdEl").load()}catch(e){}});
+  $("dVid").addEventListener("close",()=>{if(vdTrans){vdTrans=false;return}$("dVid").classList.remove("mini");vdPararTudo();try{$("vdEl").removeAttribute("src");$("vdEl").load()}catch(e){}});
 
   const mostra=()=>{const h=location.hash.slice(1);if(h==="escola")pintaEsc();else if(h==="meusapps")pintaApps();else if(h==="financeiro")pintaFin();else if(h==="musicas")pintaMu();else if(h==="videos")pintaVid();else if(h==="notas"||h==="metas")NM.abrir(h);else if(h==="areas"){NM.cards();pintaVid()}pintaMini()};
   addEventListener("hashchange",mostra);mostra();
@@ -8147,6 +8267,9 @@ button.hs-sin{display:block;width:100%;text-align:left;padding:14px 16px;margin:
 .hs-md blockquote{margin:0 0 .85em;padding:2px 0 2px 12px;border-left:3px solid var(--accent);color:var(--muted)}
 .hs-md hr{border:0;border-top:1px dashed var(--line);margin:14px 0}
 .hs-imp{display:inline-block;margin:0;padding:8px 10px;border-style:dashed}
+
+.hs-tts{display:flex;align-items:center;gap:8px;max-width:640px;width:calc(100% - 24px);margin:10px auto 0}.hs-tts[hidden]{display:none}.hs-tts button{padding:8px 12px;border-radius:14px}.hs-tts small{margin-left:auto;opacity:.65}
+.hs-tb.on{background:var(--accent);color:#1b1200;border-color:transparent}
 </style>
 </body>
 </html>
