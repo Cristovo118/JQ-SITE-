@@ -1635,6 +1635,19 @@ body.chat-jogo #chat #fabs .fab{height:48px;min-width:48px;padding:0 16px 0 13px
 #dVid.mini .vd-mbar{display:flex;position:absolute;top:4px;right:4px;gap:6px;z-index:3}
 #dVid.mini .vd-mbar button{width:32px;height:32px;padding:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;border:0;font-size:1rem;display:grid;place-items:center}
 #vdEl::cue{font-size:1.15em;background:rgba(0,0,0,.72);color:#fff}
+.vi{width:20px;height:20px;flex:none}
+#dVid .vd-vw{position:relative;width:100%;max-height:100%;display:flex;justify-content:center}
+#dVid .vd-vw[hidden]{display:none}
+#dVid.mini .vd-vw{height:100%}
+.vd-leg{position:absolute;left:0;right:0;bottom:13%;text-align:center;padding:0 10px;pointer-events:none;z-index:2}
+.vd-leg[hidden]{display:none}
+.vd-leg span{display:inline-block;max-width:94%;background:rgba(0,0,0,.74);color:#fff;padding:3px 10px;border-radius:8px;font-weight:600;line-height:1.35;white-space:pre-line;font-size:var(--legsz,1rem)}
+#dVid.mini .vd-leg span{font-size:.6rem;padding:1px 6px}
+#dVid .vd-acoes .vi{width:19px;height:19px}
+#dVid .vd-ctl button{display:flex;align-items:center;justify-content:center;gap:8px}#dVid .vd-ctl .vi{width:18px;height:18px}
+#dVid .vd-topo .ib .vi,#dVid .vd-mbar .vi{width:20px;height:20px}
+#dVid .vd-topo .ib{display:grid;place-items:center}
+.vd-it .ib .vi{width:22px;height:22px}
 #dVid .ib{color:#fff;background:rgba(255,255,255,.14)}#dVid .vd-ctl button{color:#fff;border-color:rgba(255,255,255,.3)}
 #nvL{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .nv-it{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px 12px 12px;border-radius:22px;background:var(--soft);color:var(--fg);text-align:left;border:1px solid var(--line);transition:transform .12s}
@@ -2608,8 +2621,8 @@ body:has(#financeiro:not([hidden])) #toast{inset:calc(12px + env(safe-area-inset
 <div id="vdPrev" aria-live="polite"></div>
 <div class="acoes"><button type="button" class="sec" data-fechar>Fechar</button><button type="button" id="vdAddOk" disabled>Adicionar</button></div></div></dialog>
 <dialog id="dVid" class="cheia" aria-label="Player de vídeo"><div class="vd-topo"><button type="button" class="ib" data-fechar aria-label="Fechar"><svg><use href="#i-back"/></svg></button><button type="button" id="vdTb" class="vd-tt" aria-label="Editar nome do vídeo"><b id="vdT"></b><small id="vdS"></small></button><button type="button" class="ib" id="vdMiniB" aria-label="Mini janela" title="Mini janela">⧉</button></div>
-<div class="vd-palco"><video id="vdEl" controls playsinline controlslist="nodownload"></video><div id="vdYt" hidden><div id="vdYtAlvo"></div></div><div class="vd-mbar"><button type="button" id="vdMEx" aria-label="Abrir em tela cheia">⤢</button><button type="button" id="vdMX" aria-label="Fechar vídeo">✕</button></div></div>
-<div class="vd-base"><div class="vd-acoes" id="vdAcoes"><button type="button" id="vdBNome"><i>✎</i>Nome</button><button type="button" id="vdBLeg"><i>CC</i><span>Legendas</span></button><button type="button" id="vdBVel"><i>⏩</i><span>1x</span></button><button type="button" id="vdBRep"><i>🔁</i>Repetir</button><button type="button" id="vdBMini"><i>⧉</i>Mini janela</button><button type="button" id="vdBOff" hidden><i>⬇</i>Offline</button></div>
+<div class="vd-palco"><div class="vd-vw"><video id="vdEl" controls playsinline controlslist="nodownload"></video><div id="vdLeg" class="vd-leg" hidden></div></div><div id="vdYt" hidden><div id="vdYtAlvo"></div></div><div class="vd-mbar"><button type="button" id="vdMEx" aria-label="Abrir em tela cheia">⤢</button><button type="button" id="vdMX" aria-label="Fechar vídeo">✕</button></div></div>
+<div class="vd-base"><div class="vd-acoes" id="vdAcoes"><button type="button" id="vdBNome"><i>✎</i>Nome</button><button type="button" id="vdBLeg"><i>CC</i><span>Legendas</span></button><button type="button" id="vdBVel"><i>⏩</i><span>1x</span></button><button type="button" id="vdBRep"><i>🔁</i>Repetir</button><button type="button" id="vdBMini"></button><button type="button" id="vdBCapa" hidden></button><button type="button" id="vdBOff" hidden><i>⬇</i>Offline</button></div>
 <div class="vd-ctl"><button type="button" class="sec" id="vdAnt">⏮ Anterior</button><button type="button" class="sec" id="vdProx">Próximo ⏭</button></div></div></dialog>
 <dialog id="dPl" aria-labelledby="plT"><div class="folha"><h2 id="plT">Playlist</h2><div id="plL"></div>
   <form class="row" id="fPl2" style="margin-top:12px"><input id="plN2" placeholder="Nova playlist" maxlength="30" autocomplete="off"><button>Criar</button></form>
@@ -3801,8 +3814,31 @@ document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{const a=b.d
     return o}
   function salvaTags(m,arq){Promise.all([banco,m.id]).then(([d,k])=>d.transaction("m","readwrite").objectStore("m").put({n:m.n,arq,cap:m.cap||null,art:m.art||"",tag:1},k)).catch(()=>{})}
   function aplicaTags(m,arq){lerTags(arq).then(t=>{if(t.t)m.n=t.t;m.art=t.art||"";if(t.cap){m.cap=t.cap;m.capU=URL.createObjectURL(t.cap)}salvaTags(m,arq);pintaMu()}).catch(()=>{})}
-  function acItem(t){const m=/^(＋|🗑|✕)\s*/.exec(t),sp=el("span","","ac-t");
-    if(m){const i=el("i","","ac-i");i.innerHTML={"＋":SV.plus,"🗑":SV.lixo,"✕":SV.x}[m[1]];sp.append(i)}
+  const VI={
+    nome:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    cc:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.4 10.2a2.2 2.2 0 1 0 0 3.6M17.4 10.2a2.2 2.2 0 1 0 0 3.6"/>',
+    vel:'<path d="M4.5 17a8 8 0 1 1 15 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/>',
+    rep:'<path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/>',
+    mini:'<rect x="3" y="5" width="18" height="14" rx="3"/><rect x="12" y="11.5" width="6" height="4" rx="1" fill="currentColor" stroke="none"/>',
+    pip:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><rect x="9.5" y="12" width="5" height="4" rx="1" fill="currentColor" stroke="none"/>',
+    download:'<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>',
+    upload:'<path d="M12 16V5"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/>',
+    capa:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+    eye:'<path d="M2.5 12C3.5 10 7 6 12 6s8.5 4 9.5 6c-1 2-4.5 6-9.5 6s-8.5-4-9.5-6z"/><circle cx="12" cy="12" r="2.6"/>',
+    eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.1A9.6 9.6 0 0 1 12 6c5 0 8.5 4 9.5 6a14 14 0 0 1-3.1 3.9M6.4 7.6A14 14 0 0 0 2.5 12c1 2 4.5 6 9.5 6 1.6 0 3-.4 4.2-1"/>',
+    info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    expand:'<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
+    x:'<path d="M6 6l12 12M18 6L6 18"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    tam:'<path d="M3 18l5-12 5 12M4.8 14h6.4M15 18l3-7 3 7M15.8 16h4.4"/>',
+    prev:'<path d="M6 5v14M19 5L9 12l10 7z"/>',
+    next:'<path d="M18 5v14M5 5l10 7-10 7z"/>',
+    mais:'<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
+    play:'<path d="M8 5v14l11-7z" fill="currentColor"/>'};
+  const vsvg=n=>'<svg class="vi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(VI[n]||"")+'</svg>';
+  function acItem(t){const m=/^(＋|🗑|✕|@[a-z0-9]+)\s*/.exec(t),sp=el("span","","ac-t");
+    if(m){const i=el("i","","ac-i");i.innerHTML=m[1][0]==="@"?vsvg(m[1].slice(1)):{"＋":SV.plus,"🗑":SV.lixo,"✕":SV.x}[m[1]];sp.append(i)}
     sp.append(document.createTextNode(m?t.slice(m[0].length):t));return sp}
   function acoes(m,acs){$("acT").textContent=dados(m).t;$("acL").replaceChildren(...acs.map(([t,f])=>{const b=el("button","","lin");b.type="button";b.append(acItem(t));b.onclick=()=>{$("dAc").close();f()};return b}));$("dAc").showModal()}
   $("acX").onclick=()=>$("dAc").close();
@@ -5741,10 +5777,10 @@ Regras:
   const vdDur=x=>{if(!isFinite(x)||!x)return"";const h=Math.floor(x/3600),m=Math.floor(x%3600/60),sg=Math.floor(x%60);return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(sg).padStart(2,"0")};
   const VL=()=>{if(!Array.isArray(s.vidLinks))s.vidLinks=[];return s.vidLinks};
   function vdItemLink(e){return{k:e.yt?"yt:"+e.yt:"u:"+e.u,yt:e.yt||"",u:e.u||"",n:e.n||(e.yt?"Vídeo do YouTube":decodeURIComponent((e.u.split("?")[0].split("/").pop()||"Vídeo").replace(/\.[^.]+$/,""))),art:e.art||"",sem:e.sem?1:0,d:e.d||0,capU:e.yt?"https://i.ytimg.com/vi/"+e.yt+"/mqdefault.jpg":""}}
-  function vdItemLocal(k,r){const m={k:"l:"+k,id:k,n:r.n||"Vídeo",art:"",arq:r.arq,dur:r.dur||0,d:r.d||0,capU:""};if(r.th)m.capU=URL.createObjectURL(r.th);return m}
+  function vdItemLocal(k,r){const m={k:"l:"+k,id:k,n:r.n||"Vídeo",art:"",arq:r.arq,dur:r.dur||0,d:r.d||0,capU:"",cv:r.cv||0};if(r.th)m.capU=URL.createObjectURL(r.th);return m}
   function vdMonta(loc){vids=loc.concat(VL().filter(e=>e&&(e.yt||e.u)).map(vdItemLink)).sort((a,b)=>(b.d||0)-(a.d||0))}
   vdBanco.then(db=>{const loc=[],t=db.transaction("v").objectStore("v").openCursor();
-    t.onsuccess=()=>{const c=t.result;if(c){loc.push(vdItemLocal(c.key,c.value));c.continue()}else{vdMonta(loc);pintaVid()}};
+    t.onsuccess=()=>{const c=t.result;if(c){loc.push(vdItemLocal(c.key,c.value));c.continue()}else{vdMonta(loc);pintaVid();setTimeout(vdRegen,1500)}};
     t.onerror=()=>{vdMonta([]);pintaVid()}}).catch(()=>{vdMonta([]);pintaVid()});
   const vdLocais=()=>vids.filter(m=>m.id!=null);
   const vdSub=m=>{const d=dados(m);if(!navigator.onLine&&(m.yt||m.u))return"Precisa de internet";return m.sem?"Carregando…":m.yt?(d.a||"YouTube"):m.u?(d.a||"Link"):(d.a||"No aparelho")};
@@ -5756,7 +5792,7 @@ Regras:
       th.type=b.type="button";if(m.capU)th.style.backgroundImage='url("'+m.capU+'")';if(m.dur)th.append(el("i",vdDur(m.dur)));
       b.append(el("span",d.t),el("small",vdSub(m)));
       const abre=()=>vdAbre(m,L);th.onclick=abre;b.onclick=abre;
-      r.append(th,b,ib("⋯","Mais opções",()=>acoes(m,[...(m.u?[["⬇  Salvar para ver offline",()=>vdOffline(m)]]:[]),...(m.yt?[["ℹ  Vídeo do YouTube precisa de internet",()=>toast("O YouTube não permite salvar vídeo no aparelho.")]]:[]),...(m.id!=null?[["🖼  Trocar capa",()=>vdCapa(m)]]:[]),["✎  Renomear",()=>vdRenomeia(m)],["🗑  Remover",()=>vdRemove(m)]])));return r}):[el("p",vids.length?"Nada encontrado.":"Nenhum vídeo ainda. Toque em “+ Adicionar”.","vazio-msg")]))}
+      r.append(th,b,vdMaisBtn(m));return r}):[el("p",vids.length?"Nada encontrado.":"Nenhum vídeo ainda. Toque em “+ Adicionar”.","vazio-msg")]))}
   $("vdQ").oninput=()=>{vdQ=$("vdQ").value;pintaVid()};
   $("vdAdd").onclick=()=>nvAbre("Adicionar vídeo",[{i:"cel",t:"Do celular ou de outros apps",s:"Galeria, Downloads, Drive… use a lupa para buscar pelo nome.",f:()=>$("vdIn").click()},{i:"yt",t:"Do YouTube ou por link",s:"Cole o link e confira o nome antes de adicionar.",f:abreVd}]);
   async function vdRenomeia(m){const n=((await appP("Nome do vídeo",dados(m).t,{max:80}))||"").trim();if(!n)return;m.n=n;m.art="";m.sem=0;m._dk=null;
@@ -5768,19 +5804,39 @@ Regras:
     else{s.vidLinks=VL().filter(x=>!((x.yt&&x.yt===m.yt)||(x.u&&x.u===m.u)));salvar()}
     vids=vids.filter(x=>x!==m);pintaVid()}
   /* miniatura de arquivo local: pega um quadro do vídeo */
+  /* desenha o quadro do vídeo numa capa 16:9: recorta barras pretas e preenche as sobras com fundo desfocado */
+  function vdDesenha(v){
+    const vw=v.videoWidth||16,vh=v.videoHeight||9,W=480,H=270;let sx=0,sy=0,sw=vw,sh=vh;
+    try{const q=document.createElement("canvas"),qw=64,qh=Math.max(8,Math.round(qw*vh/vw));q.width=qw;q.height=qh;const g=q.getContext("2d",{willReadFrequently:true});g.drawImage(v,0,0,qw,qh);
+      const d=g.getImageData(0,0,qw,qh).data;let x0=qw,y0=qh,x1=-1,y1=-1;
+      for(let y=0;y<qh;y++)for(let x=0;x<qw;x++){const i=(y*qw+x)*4;if(d[i]*.3+d[i+1]*.59+d[i+2]*.11>28){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+      if(x1>x0&&y1>y0&&((x1-x0+1)*(y1-y0+1))/(qw*qh)>.2&&((x1-x0+1)*(y1-y0+1))/(qw*qh)<.94){sx=x0/qw*vw;sy=y0/qh*vh;sw=(x1-x0+1)/qw*vw;sh=(y1-y0+1)/qh*vh}}catch(e){}
+    const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.fillStyle="#0b1530";g.fillRect(0,0,W,H);
+    const kb=Math.max(W/sw,H/sh);try{g.filter="blur(16px) brightness(.6)"}catch(e){}
+    g.drawImage(v,sx,sy,sw,sh,(W-sw*kb)/2,(H-sh*kb)/2,sw*kb,sh*kb);try{g.filter="none"}catch(e){}
+    const asp=sw/sh,perto=asp>1.45&&asp<2.1,kf=perto?Math.max(W/sw,H/sh):Math.min(W/sw,H/sh);
+    g.drawImage(v,sx,sy,sw,sh,(W-sw*kf)/2,(H-sh*kf)/2,sw*kf,sh*kf);return c}
   function vdThumb(arq){return new Promise(ok=>{const u=URL.createObjectURL(arq),v=document.createElement("video");let fim=false;
     const sai=r=>{if(fim)return;fim=true;URL.revokeObjectURL(u);ok(r)};
     v.muted=true;v.preload="metadata";v.playsInline=true;
     v.onloadedmetadata=()=>{const d=v.duration||0;try{v.currentTime=d>2?Math.min(d/4,10):0.1}catch(e){sai({th:null,dur:d})}};
-    v.onseeked=()=>{try{const c=document.createElement("canvas"),w=320,h=Math.round(w*(v.videoHeight||9)/(v.videoWidth||16));c.width=w;c.height=h;c.getContext("2d").drawImage(v,0,0,w,h);
-      c.toBlob(b=>sai({th:b,dur:v.duration||0}),"image/jpeg",.78)}catch(e){sai({th:null,dur:v.duration||0})}};
+    v.onseeked=()=>{try{vdDesenha(v).toBlob(b=>sai({th:b,dur:v.duration||0}),"image/jpeg",.82)}catch(e){sai({th:null,dur:v.duration||0})}};
     v.onerror=()=>sai({th:null,dur:0});setTimeout(()=>sai({th:null,dur:0}),12000);v.src=u})}
+  async function vdSalvaCapa(m,bl){
+    const db=await vdBanco;
+    await new Promise((ok,no)=>{const tx=db.transaction("v","readwrite"),st=tx.objectStore("v"),g=st.get(m.id);g.onsuccess=()=>{if(g.result){g.result.th=bl;g.result.cv=3;st.put(g.result,m.id)}};tx.oncomplete=ok;tx.onabort=()=>no(tx.error)});
+    if(m.capU)URL.revokeObjectURL(m.capU);m.capU=URL.createObjectURL(bl);m.cv=3;pintaVid()}
+  /* refaz as capas antigas (feitas antes deste visual) uma vez só, em segundo plano */
+  async function vdRegen(){for(const m of vids.filter(x=>x.id!=null&&x.arq&&x.cv!==2&&x.cv!==3)){
+    try{const t=await vdThumb(m.arq);if(!t.th)continue;const db=await vdBanco;
+      await new Promise((ok,no)=>{const tx=db.transaction("v","readwrite"),st=tx.objectStore("v"),g=st.get(m.id);g.onsuccess=()=>{if(g.result&&g.result.cv!==3){g.result.th=t.th;g.result.cv=2;if(!g.result.dur)g.result.dur=t.dur;st.put(g.result,m.id)}};tx.oncomplete=ok;tx.onabort=()=>no(tx.error)});
+      if(m.capU)URL.revokeObjectURL(m.capU);m.capU=URL.createObjectURL(t.th);m.cv=2;if(!m.dur)m.dur=t.dur;pintaVid()}catch(e){}}}
   $("vdIn").onchange=async()=>{const arqs=[...$("vdIn").files];$("vdIn").value="";if(!arqs.length)return;
     if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
     let db;try{db=await vdBanco}catch(e){toast("Não consegui guardar o vídeo no aparelho.");return}
     toast(arqs.length===1?"Salvando vídeo…":"Salvando "+arqs.length+" vídeos…");
     for(const f of arqs){
-      const r={n:f.name.replace(/\.[^.]+$/,""),arq:f,th:null,dur:0,d:Date.now()};
+      const r={n:f.name.replace(/\.[^.]+$/,""),arq:f,th:null,dur:0,d:Date.now(),cv:2};
       try{const t=await vdThumb(f);r.th=t.th;r.dur=t.dur}catch(e){}
       try{const k=await new Promise((ok,no)=>{const tx=db.transaction("v","readwrite"),q=tx.objectStore("v").add(r);tx.oncomplete=()=>ok(q.result);tx.onabort=()=>no(tx.error)});
         vids.unshift(vdItemLocal(k,r));pintaVid()}catch(e){toast("Sem espaço para guardar “"+r.n+"”.")}}
@@ -5828,7 +5884,7 @@ Regras:
     toast("Baixando vídeo… não feche o app.");
     let blob;try{const r=await fetch(m.u);if(!r.ok)throw 0;blob=await r.blob()}catch(e){toast("Não consegui baixar. O site desse vídeo não deixa salvar.");return}
     if(!blob||!blob.size){toast("O arquivo veio vazio.");return}
-    const f=new File([blob],m.n+".mp4",{type:/^video\//.test(blob.type)?blob.type:"video/mp4"}),r={n:m.n,arq:f,th:null,dur:0,d:m.d||Date.now()};
+    const f=new File([blob],m.n+".mp4",{type:/^video\//.test(blob.type)?blob.type:"video/mp4"}),r={n:m.n,arq:f,th:null,dur:0,d:m.d||Date.now(),cv:2};
     try{const t=await vdThumb(f);r.th=t.th;r.dur=t.dur}catch(e){}
     try{
       const k=await new Promise((ok,no)=>{const tx=db.transaction("v","readwrite"),q=tx.objectStore("v").add(r);tx.oncomplete=()=>ok(q.result);tx.onabort=()=>no(tx.error)});
@@ -5841,13 +5897,13 @@ Regras:
     if(m.id==null)return;
     const i=document.createElement("input");i.type="file";i.accept="image/*";
     i.onchange=async()=>{const f=i.files[0];if(!f)return;
-      try{
-        const u=await lerImagem(f,480,false,"image/jpeg",.8),bl=await(await fetch(u)).blob(),db=await vdBanco;
-        await new Promise((ok,no)=>{const tx=db.transaction("v","readwrite"),st=tx.objectStore("v"),g=st.get(m.id);g.onsuccess=()=>{if(g.result){g.result.th=bl;st.put(g.result,m.id)}};tx.oncomplete=ok;tx.onabort=()=>no(tx.error)});
-        if(m.capU)URL.revokeObjectURL(m.capU);m.capU=URL.createObjectURL(bl);pintaVid();toast("Capa trocada.");
-      }catch(e){toast("Não consegui trocar a capa.")}};
+      try{const u=await lerImagem(f,640,false,"image/jpeg",.82),bl=await(await fetch(u)).blob();await vdSalvaCapa(m,bl);toast("Capa trocada.")}
+      catch(e){toast("Não consegui trocar a capa.")}};
     i.click()}
-  addEventListener("online",()=>pintaVid());addEventListener("offline",()=>pintaVid());
+  async function vdCapaQuadro(m){const v=$("vdEl");if(m.id==null||!v.videoWidth){toast("Aguarde o vídeo carregar.");return}
+    try{const bl=await new Promise(ok=>vdDesenha(v).toBlob(ok,"image/jpeg",.84));await vdSalvaCapa(m,bl);toast("Capa atualizada com este quadro.")}catch(e){toast("Não consegui usar este quadro.")}}
+  function vdMaisBtn(m){const b=ib("","Mais opções",()=>acoes(m,[...(m.u?[["@download  Salvar para ver offline",()=>vdOffline(m)]]:[]),...(m.yt?[["@info  YouTube precisa de internet",()=>toast("O YouTube não permite salvar vídeo no aparelho.")]]:[]),...(m.id!=null?[["@capa  Trocar capa",()=>vdCapa(m)]]:[]),["@nome  Renomear",()=>vdRenomeia(m)],["🗑  Remover",()=>vdRemove(m)]]));b.innerHTML=vsvg("mais");return b}
+    addEventListener("online",()=>pintaVid());addEventListener("offline",()=>pintaVid());
 
   /* ===== player melhorado: nome, legendas, velocidade, repetir, mini janela ===== */
   let vdVel=1,vdRep=false,vdCcYt=false,vdTrans=false,vdLegOn=true;
@@ -5855,35 +5911,67 @@ Regras:
   const LEGK="meusite-vd-leg";
   const legLe=()=>{try{return JSON.parse(localStorage.getItem(LEGK)||"{}")}catch(e){return{}}};
   const legGrava=(k,t)=>{try{const o=legLe();if(t)o[k]=t;else delete o[k];localStorage.setItem(LEGK,JSON.stringify(o));return true}catch(e){return false}};
+  let vdCues=[],vdLegOff=0,vdLegSz=1,vdFs=false;const LEGSZ=[[.85,"pequena"],[1,"média"],[1.25,"grande"],[1.5,"enorme"]];
+  function vdCuesDe(txt){const out=[],tm=x=>{const a=x.replace(",",".").split(":").map(parseFloat);return a.length===3?a[0]*3600+a[1]*60+a[2]:a[0]*60+a[1]};
+    String(txt||"").replace(/^\uFEFF/,"").replace(/\r/g,"").split(/\n\s*\n/).forEach(b=>{const ls=b.split("\n"),i=ls.findIndex(l=>l.includes("-->"));if(i<0)return;
+      const mm=ls[i].match(/([\d:.,]+)\s*-->\s*([\d:.,]+)/);if(!mm)return;
+      const t=ls.slice(i+1).join("\n").replace(/<[^>]+>/g,"").replace(/\{[^}]*\}/g,"").replace(/&nbsp;/g," ").trim();if(t)out.push({s:tm(mm[1]),e:tm(mm[2]),t})});
+    return out.sort((a,b)=>a.s-b.s)}
+  const vdLerTxt=async f=>{const b=await f.arrayBuffer();try{return new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(e){return new TextDecoder("windows-1252").decode(b)}};
   function srt2vtt(t){t=String(t||"").replace(/^\uFEFF/,"").replace(/\r/g,"");if(/^WEBVTT/.test(t))return t;
     return"WEBVTT\n\n"+t.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,"$1.$2").replace(/(\d{1,2}:\d{2}),(\d{3})/g,"$1.$2")}
+  function vdLegTick(){const el=$("vdLeg"),v=$("vdEl");
+    if(!vdCues.length||!vdLegOn||vdFs){el.hidden=true;return}
+    const t=v.currentTime+vdLegOff,c=vdCues.find(x=>t>=x.s&&t<x.e);
+    if(!c){el.hidden=true;return}
+    el.style.setProperty("--legsz",LEGSZ[vdLegSz][0]+"rem");
+    if(el.dataset.t!==c.t){el.dataset.t=c.t;const sp=document.createElement("span");sp.textContent=c.t;el.replaceChildren(sp)}
+    el.hidden=false}
+  function vdTrk(){const t=$("vdEl").textTracks&&$("vdEl").textTracks[0];if(t)t.mode=(vdFs&&vdLegOn)?"showing":"hidden"}
   function vdLegPoe(m){const v=$("vdEl");[...v.querySelectorAll("track")].forEach(x=>{try{URL.revokeObjectURL(x.src)}catch(e){}x.remove()});
-    const t=m&&legLe()[m.k];if(!t)return;
+    vdCues=[];$("vdLeg").hidden=true;$("vdLeg").dataset.t="";
+    const t=m&&!m.yt&&legLe()[m.k];if(!t)return;
+    vdCues=vdCuesDe(t);if(!vdCues.length)return;
     const tr=document.createElement("track");tr.kind="subtitles";tr.label="Legenda";tr.srclang="pt";
-    tr.src=URL.createObjectURL(new Blob([t],{type:"text/vtt"}));tr.default=true;v.append(tr);
-    const ap=()=>{if(v.textTracks[0])v.textTracks[0].mode=vdLegOn?"showing":"hidden"};tr.addEventListener("load",ap);setTimeout(ap,300)}
-  function vdLegCarrega(m){const i=document.createElement("input");i.type="file";i.accept=".srt,.vtt,text/vtt,text/plain";
-    i.onchange=async()=>{const f=i.files[0];if(!f)return;if(f.size>400*1024){toast("Arquivo de legenda muito grande.");return}
-      try{const t=srt2vtt(await f.text());if(!/-->/.test(t)){toast("Esse arquivo não parece uma legenda (.srt ou .vtt).");return}
+    tr.src=URL.createObjectURL(new Blob([srt2vtt(t)],{type:"text/vtt"}));v.append(tr);
+    tr.addEventListener("load",vdTrk);setTimeout(vdTrk,400);vdLegTick()}
+  ["timeupdate","seeked","play","loadedmetadata"].forEach(ev=>$("vdEl").addEventListener(ev,vdLegTick));
+  document.addEventListener("fullscreenchange",()=>{vdFs=document.fullscreenElement===$("vdEl");vdTrk();vdLegTick()});
+  document.addEventListener("webkitfullscreenchange",()=>{vdFs=document.webkitFullscreenElement===$("vdEl");vdTrk();vdLegTick()});
+  function vdLegCarrega(m){const i=document.createElement("input");i.type="file";i.accept="*/*";
+    i.onchange=async()=>{const f=i.files[0];if(!f)return;if(f.size>600*1024){toast("Arquivo grande demais para ser uma legenda.");return}
+      try{const t=await vdLerTxt(f),q=vdCuesDe(t);
+        if(!q.length){toast("Não achei falas nesse arquivo. Use uma legenda .srt ou .vtt.");return}
         if(!legGrava(m.k,t)){toast("Sem espaço para guardar a legenda.");return}
-        vdLegOn=true;vdLegPoe(m);vdBarra(m);toast("Legenda carregada. Ela também funciona offline.")}catch(e){toast("Não consegui ler esse arquivo.")}};
+        vdLegOn=true;vdLegOff=0;vdLegPoe(m);vdBarra(m);toast("Legenda carregada: "+q.length+" falas. Funciona offline.")}
+      catch(e){toast("Não consegui ler esse arquivo.")}};
     i.click()}
   function vdYtCc(on){vdCcYt=on;try{if(!vdP||!vdPronto)return;if(on){vdP.loadModule("captions");try{vdP.setOption("captions","track",{languageCode:"pt"})}catch(e){}}else vdP.unloadModule("captions")}catch(e){}}
   function vdYtVelAplica(){try{if(vdP&&vdPronto&&vdP.setPlaybackRate)vdP.setPlaybackRate(vdVel)}catch(e){}if(vdCcYt)try{vdP.loadModule("captions")}catch(e){}}
   function vdBarra(m){m=m||vdAtual();if(!m)return;
     $("vdBLeg").classList.toggle("on",m.yt?vdCcYt:(!!legLe()[m.k]&&vdLegOn));
     $("vdBVel").querySelector("span").textContent=vdVel+"x";$("vdBVel").classList.toggle("on",vdVel!==1);
-    $("vdBRep").classList.toggle("on",vdRep);$("vdBOff").hidden=!m.u;
+    $("vdBRep").classList.toggle("on",vdRep);$("vdBOff").hidden=!m.u;$("vdBCapa").hidden=m.id==null;
     $("vdT").textContent=dados(m).t;$("vdS").textContent=vdSub(m)}
   $("vdBNome").onclick=$("vdTb").onclick=async()=>{const m=vdAtual();if(!m)return;await vdRenomeia(m);vdBarra(m)};
   $("vdBLeg").onclick=()=>{const m=vdAtual();if(!m)return;
-    if(m.yt){acoes(m,[[vdCcYt?"✕  Desligar legendas do YouTube":"CC  Ligar legendas automáticas",()=>{vdYtCc(!vdCcYt);vdBarra(m);toast(vdCcYt?"Legendas ligadas (se o vídeo tiver).":"Legendas desligadas.")}]]);return}
+    if(m.yt){acoes(m,[[vdCcYt?"@eyeoff  Desligar legendas do YouTube":"@cc  Ligar legendas automáticas",()=>{vdYtCc(!vdCcYt);vdBarra(m);toast(vdCcYt?"Legendas ligadas (se o vídeo tiver).":"Legendas desligadas.")}]]);return}
     const tem=!!legLe()[m.k];
-    acoes(m,[...(tem?[[vdLegOn?"✕  Esconder legenda":"CC  Mostrar legenda",()=>{vdLegOn=!vdLegOn;vdLegPoe(m);vdBarra(m)}]]:[]),["＋  "+(tem?"Trocar arquivo de legenda":"Carregar legenda (.srt ou .vtt)"),()=>vdLegCarrega(m)],...(tem?[["🗑  Remover legenda",()=>{legGrava(m.k,null);vdLegPoe(m);vdBarra(m)}]]:[])])};
+    if(!tem)toast("Vídeo do aparelho: escolha um arquivo de legenda .srt ou .vtt.");
+    acoes(m,[...(tem?[[vdLegOn?"@eyeoff  Esconder legenda":"@eye  Mostrar legenda",()=>{vdLegOn=!vdLegOn;vdTrk();vdLegTick();vdBarra(m)}],
+      ["@tam  Letra "+LEGSZ[vdLegSz][1]+" (tocar para mudar)",()=>{vdLegSz=(vdLegSz+1)%LEGSZ.length;vdLegTick();toast("Letra "+LEGSZ[vdLegSz][1]+".")}],
+      ["@clock  Atrasar legenda 0,5 s",()=>{vdLegOff-=.5;toast("Ajuste: "+(vdLegOff>0?"+":"")+vdLegOff.toFixed(1)+" s")}],
+      ["@clock  Adiantar legenda 0,5 s",()=>{vdLegOff+=.5;toast("Ajuste: "+(vdLegOff>0?"+":"")+vdLegOff.toFixed(1)+" s")}]]:[]),
+      ["@upload  "+(tem?"Trocar arquivo de legenda":"Carregar legenda (.srt ou .vtt)"),()=>vdLegCarrega(m)],...(tem?[["🗑  Remover legenda",()=>{legGrava(m.k,null);vdLegPoe(m);vdBarra(m)}]]:[])])};
   $("vdBVel").onclick=()=>{const m=vdAtual();if(!m)return;
-    acoes(m,[.5,.75,1,1.25,1.5,1.75,2].map(x=>[(x===vdVel?"✓  ":"")+x+"x"+(x===1?" (normal)":""),()=>{vdVel=x;const v=$("vdEl");v.defaultPlaybackRate=x;v.playbackRate=x;vdYtVelAplica();vdBarra(m)}]))};
+    acoes(m,[.5,.75,1,1.25,1.5,1.75,2].map(x=>[(x===vdVel?"@check  ":"@vel  ")+x+"x"+(x===1?" (normal)":""),()=>{vdVel=x;const v=$("vdEl");v.defaultPlaybackRate=x;v.playbackRate=x;vdYtVelAplica();vdBarra(m)}]))};
   $("vdBRep").onclick=()=>{vdRep=!vdRep;$("vdEl").loop=vdRep;vdBarra();toast(vdRep?"Repetindo este vídeo.":"Repetição desligada.")};
+  $("vdBCapa").onclick=()=>{const m=vdAtual();if(!m||m.id==null)return;acoes(m,[["@capa  Usar o quadro atual como capa",()=>vdCapaQuadro(m)],["@upload  Escolher imagem da galeria",()=>vdCapa(m)]])};
   $("vdBOff").onclick=()=>{const m=vdAtual();if(m&&m.u)vdOffline(m)};
+  {const CH={vdBNome:["nome","Nome"],vdBLeg:["cc","Legendas"],vdBVel:["vel","1x"],vdBRep:["rep","Repetir"],vdBMini:["mini","Mini janela"],vdBCapa:["capa","Capa"],vdBOff:["download","Offline"]};
+   Object.keys(CH).forEach(id=>{$(id).innerHTML=vsvg(CH[id][0])+"<span>"+CH[id][1]+"</span>"});
+   $("vdMiniB").innerHTML=vsvg("mini");$("vdMEx").innerHTML=vsvg("expand");$("vdMX").innerHTML=vsvg("x");
+   $("vdAnt").innerHTML=vsvg("prev")+"<span>Anterior</span>";$("vdProx").innerHTML="<span>Próximo</span>"+vsvg("next")}
   /* mini janela */
   const vdTocando=()=>{const m=vdAtual();try{if(m&&m.yt)return vdP&&vdPronto&&vdP.getPlayerState()===1}catch(e){}return!$("vdEl").paused};
   const vdRetoma=on=>{if(!on)return;setTimeout(()=>{const m=vdAtual();try{if(m&&m.yt)vdP.playVideo();else $("vdEl").play().catch(()=>{})}catch(e){}},120)};
@@ -5892,7 +5980,7 @@ Regras:
   async function vdPip(){const v=$("vdEl");try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else await v.requestPictureInPicture()}catch(e){toast("Seu navegador não abriu a mini janela do celular.")}}
   function vdMiniMenu(){const m=vdAtual();if(!m)return;
     const pip=!m.yt&&document.pictureInPictureEnabled&&$("vdEl").requestPictureInPicture;
-    acoes(m,[["⧉  Mini janela aqui no app (mexer em outras telas)",vdMini],...(pip?[["📱  Mini janela do celular (fora do app)",vdPip]]:[]),...(m.yt?[["ℹ  YouTube só abre mini janela dentro do app",()=>toast("Use a mini janela aqui no app.")]]:[])])}
+    acoes(m,[["@mini  Mini janela aqui no app (mexer em outras telas)",vdMini],...(pip?[["@pip  Mini janela do celular (fora do app)",vdPip]]:[]),...(m.yt?[["@info  YouTube só abre mini janela dentro do app",()=>toast("Use a mini janela aqui no app.")]]:[])])}
   $("vdBMini").onclick=$("vdMiniB").onclick=vdMiniMenu;
   $("vdMEx").onclick=vdExpande;$("vdMX").onclick=()=>$("dVid").close();
 
@@ -5905,7 +5993,7 @@ Regras:
     const d=dados(m);$("vdT").textContent=d.t;$("vdS").textContent=vdSub(m);
     if($("dVid").open&&$("dVid").classList.contains("mini"))vdExpande();else if(!$("dVid").open)$("dVid").showModal();
     const v=$("vdEl");
-    if(m.yt){v.pause();v.hidden=true;$("vdYt").hidden=false;vdYtCarrega(m.yt)}
+    if(m.yt){v.pause();vdLegPoe(null);v.hidden=true;$("vdYt").hidden=false;vdYtCarrega(m.yt)}
     else{try{if(vdP&&vdPronto)vdP.pauseVideo()}catch(e){}$("vdYt").hidden=true;v.hidden=false;
       if(m.id!=null){if(!m.url)m.url=URL.createObjectURL(m.arq);v.src=m.url}else v.src=m.u;
       v.loop=vdRep;v.defaultPlaybackRate=vdVel;v.playbackRate=vdVel;vdLegPoe(m);
@@ -7294,7 +7382,7 @@ const firebaseConfig = {
       let total=Object.values(nuv).reduce((a,b)=>a+(b.tam||0),0);
       for(const x of loc){
         if(!eu||eu.uid!==quem)break;if(nuv[x.cid]||ap.includes(x.cid))continue;
-        if(x.arq.size>MU_MAX||total+x.arq.size>MU_TOT){if(!avisoMu){avisoMu=true;toast("Uma música é grande demais (ou passou do limite) para salvar na conta.")}continue}
+        if(x.arq.size>MU_MAX||total+x.arq.size>MU_TOT){avisoMu=true;continue}
         try{const np=Math.ceil(x.arq.size/PED);
           for(let i=0;i<np;i++)await db.ref("musicasP/"+quem+"/"+x.cid+"/"+i).set(await b64Ped(x.arq.slice(i*PED,(i+1)*PED)));
           await db.ref("musicas/"+quem+"/"+x.cid).set({n:String(x.n||"música").slice(0,120),k:x.k,tam:x.arq.size,np,t:Date.now(),ty:(x.arq.type||"audio/mpeg").slice(0,40)});
@@ -7378,7 +7466,8 @@ const firebaseConfig = {
     if(eu&&s.nome){const n=s.nome.slice(0,30);db.ref("users/"+eu.uid).update({nome:n,status:(s.status||"").slice(0,40)||null,link:(s.link||"").slice(0,200)||null,jogoFav:s.jogoFav||null}).then(()=>meuNome=n).catch(falha)}});
   /* ---------- notificações: aviso no app + notificação do celular ---------- */
   let swReg=null,tb,pediu=false;
-  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>{swReg=r}).catch(()=>{});
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{swReg=r;r.update().catch(()=>{});addEventListener("online",()=>r.update().catch(()=>{}));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{});
+  if("serviceWorker" in navigator){const tinha=!!navigator.serviceWorker.controller;let rec=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!tinha||rec)return;rec=true;if(document.querySelector("dialog[open]"))toast("Nova versão pronta. Feche e abra o app para atualizar.");else location.reload()})}
   if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tipo==="abrir")abrirNotif(e.data)});
   const corpoDe=m=>{const t=m.tipo||"txt";return t==="img"?"📷 "+(m.leg||"Foto"):t==="aud"?"🎤 Áudio":t==="fig"?"Figurinha"+(m.e&&!/^jq:/.test(m.e)?" "+m.e:""):m.t};
   function abrirNotif(i){
