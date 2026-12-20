@@ -5780,10 +5780,10 @@ Regras:
   function vdItemLocal(k,r){const m={k:"l:"+k,id:k,n:r.n||"Vídeo",art:"",arq:r.arq,dur:r.dur||0,d:r.d||0,capU:"",cv:r.cv||0};if(r.th)m.capU=URL.createObjectURL(r.th);return m}
   function vdMonta(loc){vids=loc.concat(VL().filter(e=>e&&(e.yt||e.u)).map(vdItemLink)).sort((a,b)=>(b.d||0)-(a.d||0))}
   vdBanco.then(db=>{const loc=[],t=db.transaction("v").objectStore("v").openCursor();
-    t.onsuccess=()=>{const c=t.result;if(c){loc.push(vdItemLocal(c.key,c.value));c.continue()}else{vdMonta(loc);pintaVid();setTimeout(vdRegen,1500)}};
+    t.onsuccess=()=>{const c=t.result;if(c){loc.push(vdItemLocal(c.key,c.value));c.continue()}else{vdMonta(loc);pintaVid();setTimeout(vdRegen,6000)}};
     t.onerror=()=>{vdMonta([]);pintaVid()}}).catch(()=>{vdMonta([]);pintaVid()});
   const vdLocais=()=>vids.filter(m=>m.id!=null);
-  const vdSub=m=>{const d=dados(m);if(!navigator.onLine&&(m.yt||m.u))return"Precisa de internet";return m.sem?"Carregando…":m.yt?(d.a||"YouTube"):m.u?(d.a||"Link"):(d.a||"No aparelho")};
+  const vdSub=m=>{const d=dados(m);if(m.pend)return"Salvando no aparelho…";if(m.soSessao)return"Só nesta sessão (sem espaço)";if(!navigator.onLine&&(m.yt||m.u))return"Precisa de internet";return m.sem?"Carregando…":m.yt?(d.a||"YouTube"):m.u?(d.a||"Link"):(d.a||"No aparelho")};
   function pintaVid(){
     const q=vdQ.trim().toLowerCase(),L=vids.filter(m=>!q||(m.n+" "+m.art).toLowerCase().includes(q));
     $("vdCard").textContent=vids.length?vids.length+(vids.length===1?" vídeo":" vídeos"):"Vídeos e filmes";
@@ -5799,7 +5799,7 @@ Regras:
     if(m.id!=null)vdBanco.then(db=>{const st=db.transaction("v","readwrite").objectStore("v"),g=st.get(m.id);g.onsuccess=()=>{if(g.result){g.result.n=n;st.put(g.result,m.id)}}}).catch(()=>{});
     else{const e=VL().find(x=>(x.yt&&x.yt===m.yt)||(x.u&&x.u===m.u));if(e){e.n=n;e.art="";delete e.sem}salvar()}
     pintaVid()}
-  async function vdRemove(m){if(!await appC("Remover este vídeo?"))return;
+  async function vdRemove(m){if(!await appC("Remover este vídeo?"))return;m.gone=1;
     if(m.id!=null){vdBanco.then(db=>db.transaction("v","readwrite").objectStore("v").delete(m.id)).catch(()=>{});if(m.capU)URL.revokeObjectURL(m.capU);if(m.url)URL.revokeObjectURL(m.url)}
     else{s.vidLinks=VL().filter(x=>!((x.yt&&x.yt===m.yt)||(x.u&&x.u===m.u)));salvar()}
     vids=vids.filter(x=>x!==m);pintaVid()}
@@ -5827,20 +5827,29 @@ Regras:
     await new Promise((ok,no)=>{const tx=db.transaction("v","readwrite"),st=tx.objectStore("v"),g=st.get(m.id);g.onsuccess=()=>{if(g.result){g.result.th=bl;g.result.cv=3;st.put(g.result,m.id)}};tx.oncomplete=ok;tx.onabort=()=>no(tx.error)});
     if(m.capU)URL.revokeObjectURL(m.capU);m.capU=URL.createObjectURL(bl);m.cv=3;pintaVid()}
   /* refaz as capas antigas (feitas antes deste visual) uma vez só, em segundo plano */
-  async function vdRegen(){for(const m of vids.filter(x=>x.id!=null&&x.arq&&x.cv!==2&&x.cv!==3)){
+  async function vdRegen(){for(const m of vids.filter(x=>x.id!=null&&!x.pend&&x.arq&&x.cv!==2&&x.cv!==3)){
+    if($("dVid").open||m.gone)return;
     try{const t=await vdThumb(m.arq);if(!t.th)continue;const db=await vdBanco;
       await new Promise((ok,no)=>{const tx=db.transaction("v","readwrite"),st=tx.objectStore("v"),g=st.get(m.id);g.onsuccess=()=>{if(g.result&&g.result.cv!==3){g.result.th=t.th;g.result.cv=2;if(!g.result.dur)g.result.dur=t.dur;st.put(g.result,m.id)}};tx.oncomplete=ok;tx.onabort=()=>no(tx.error)});
       if(m.capU)URL.revokeObjectURL(m.capU);m.capU=URL.createObjectURL(t.th);m.cv=2;if(!m.dur)m.dur=t.dur;pintaVid()}catch(e){}}}
-  $("vdIn").onchange=async()=>{const arqs=[...$("vdIn").files];$("vdIn").value="";if(!arqs.length)return;
+  let vdFila=Promise.resolve(),vdSeq=0;
+  async function vdSalvaPend(m,r){
+    try{const t=await vdThumb(r.arq);if(!m.gone){r.th=t.th;r.dur=t.dur;m.dur=t.dur;if(t.th){m.capU=URL.createObjectURL(t.th)}pintaVid()}}catch(e){}
+    if(m.gone)return;
+    let db;try{db=await vdBanco}catch(e){m.pend=0;m.soSessao=1;pintaVid();toast("Não consegui guardar no aparelho. O vídeo toca agora, mas some ao fechar o app.");return}
+    r.n=m.n;
+    try{const k=await new Promise((ok,no)=>{const tx=db.transaction("v","readwrite"),q=tx.objectStore("v").add(r);tx.oncomplete=()=>ok(q.result);tx.onabort=()=>no(tx.error)});
+      if(m.gone){db.transaction("v","readwrite").objectStore("v").delete(k);return}
+      m.id=k;m.k="l:"+k;m.pend=0;pintaVid();toast("“"+m.n+"” salvo no aparelho.")}
+    catch(e){m.pend=0;m.soSessao=1;pintaVid();toast("Sem espaço para guardar “"+m.n+"”. Ele toca agora, mas some ao fechar o app.")}}
+  $("vdIn").onchange=()=>{const arqs=[...$("vdIn").files];$("vdIn").value="";if(!arqs.length)return;
     if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-    let db;try{db=await vdBanco}catch(e){toast("Não consegui guardar o vídeo no aparelho.");return}
-    toast(arqs.length===1?"Salvando vídeo…":"Salvando "+arqs.length+" vídeos…");
-    for(const f of arqs){
+    arqs.forEach(f=>{
       const r={n:f.name.replace(/\.[^.]+$/,""),arq:f,th:null,dur:0,d:Date.now(),cv:2};
-      try{const t=await vdThumb(f);r.th=t.th;r.dur=t.dur}catch(e){}
-      try{const k=await new Promise((ok,no)=>{const tx=db.transaction("v","readwrite"),q=tx.objectStore("v").add(r);tx.oncomplete=()=>ok(q.result);tx.onabort=()=>no(tx.error)});
-        vids.unshift(vdItemLocal(k,r));pintaVid()}catch(e){toast("Sem espaço para guardar “"+r.n+"”.")}}
-    vids.sort((a,b)=>(b.d||0)-(a.d||0));pintaVid();toast("Vídeo adicionado.")};
+      const m=vdItemLocal("p"+(++vdSeq)+"_"+Date.now(),r);m.pend=1;vids.unshift(m);
+      vdFila=vdFila.then(()=>vdSalvaPend(m,r)).catch(()=>{})});
+    vids.sort((a,b)=>(b.d||0)-(a.d||0));pintaVid();
+    toast(arqs.length===1?"Vídeo adicionado. Já pode assistir; estou salvando no aparelho.":arqs.length+" vídeos adicionados. Salvando no aparelho…")};
 
   /* adicionar por link: YouTube ou .mp4 direto */
   const vdCache=new Map();
@@ -5894,13 +5903,13 @@ Regras:
     }catch(e){toast("Sem espaço no aparelho para guardar esse vídeo.")}}
   /* trocar a capa de um vídeo salvo no aparelho */
   function vdCapa(m){
-    if(m.id==null)return;
+    if(m.id==null)return;if(m.pend){toast("Aguarde terminar de salvar.");return}
     const i=document.createElement("input");i.type="file";i.accept="image/*";
     i.onchange=async()=>{const f=i.files[0];if(!f)return;
       try{const u=await lerImagem(f,640,false,"image/jpeg",.82),bl=await(await fetch(u)).blob();await vdSalvaCapa(m,bl);toast("Capa trocada.")}
       catch(e){toast("Não consegui trocar a capa.")}};
     i.click()}
-  async function vdCapaQuadro(m){const v=$("vdEl");if(m.id==null||!v.videoWidth){toast("Aguarde o vídeo carregar.");return}
+  async function vdCapaQuadro(m){const v=$("vdEl");if(m.pend){toast("Aguarde terminar de salvar.");return}if(m.id==null||!v.videoWidth){toast("Aguarde o vídeo carregar.");return}
     try{const bl=await new Promise(ok=>vdDesenha(v).toBlob(ok,"image/jpeg",.84));await vdSalvaCapa(m,bl);toast("Capa atualizada com este quadro.")}catch(e){toast("Não consegui usar este quadro.")}}
   function vdMaisBtn(m){const b=ib("","Mais opções",()=>acoes(m,[...(m.u?[["@download  Salvar para ver offline",()=>vdOffline(m)]]:[]),...(m.yt?[["@info  YouTube precisa de internet",()=>toast("O YouTube não permite salvar vídeo no aparelho.")]]:[]),...(m.id!=null?[["@capa  Trocar capa",()=>vdCapa(m)]]:[]),["@nome  Renomear",()=>vdRenomeia(m)],["🗑  Remover",()=>vdRemove(m)]]));b.innerHTML=vsvg("mais");return b}
     addEventListener("online",()=>pintaVid());addEventListener("offline",()=>pintaVid());
@@ -5908,6 +5917,11 @@ Regras:
   /* ===== player melhorado: nome, legendas, velocidade, repetir, mini janela ===== */
   let vdVel=1,vdRep=false,vdCcYt=false,vdTrans=false,vdLegOn=true;
   const vdAtual=()=>vdLista[vdAt]||null;
+  const legDB=new Promise((ok,no)=>{const r=indexedDB.open("meusite-legendas",1);r.onupgradeneeded=()=>r.result.createObjectStore("l");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+  const legGet=async k=>{try{const d=await legDB;return await new Promise(ok=>{const q=d.transaction("l").objectStore("l").get(k);q.onsuccess=()=>ok(q.result||"");q.onerror=()=>ok("")})}catch(e){return""}};
+  const legPut=async(k,t)=>{try{const d=await legDB;await new Promise((ok,no)=>{const tx=d.transaction("l","readwrite");if(t)tx.objectStore("l").put(t,k);else tx.objectStore("l").delete(k);tx.oncomplete=ok;tx.onabort=()=>no(tx.error)});return true}catch(e){return false}};
+  const legKey=m=>m.arq&&m.arq.name?"f:"+m.arq.name+"|"+m.arq.size:m.k;
+  let vdLegTok=0;
   const LEGK="meusite-vd-leg";
   const legLe=()=>{try{return JSON.parse(localStorage.getItem(LEGK)||"{}")}catch(e){return{}}};
   const legGrava=(k,t)=>{try{const o=legLe();if(t)o[k]=t;else delete o[k];localStorage.setItem(LEGK,JSON.stringify(o));return true}catch(e){return false}};
@@ -5928,10 +5942,13 @@ Regras:
     if(el.dataset.t!==c.t){el.dataset.t=c.t;const sp=document.createElement("span");sp.textContent=c.t;el.replaceChildren(sp)}
     el.hidden=false}
   function vdTrk(){const t=$("vdEl").textTracks&&$("vdEl").textTracks[0];if(t)t.mode=(vdFs&&vdLegOn)?"showing":"hidden"}
-  function vdLegPoe(m){const v=$("vdEl");[...v.querySelectorAll("track")].forEach(x=>{try{URL.revokeObjectURL(x.src)}catch(e){}x.remove()});
-    vdCues=[];$("vdLeg").hidden=true;$("vdLeg").dataset.t="";
-    const t=m&&!m.yt&&legLe()[m.k];if(!t)return;
-    vdCues=vdCuesDe(t);if(!vdCues.length)return;
+  async function vdLegPoe(m){const v=$("vdEl"),tok=++vdLegTok;[...v.querySelectorAll("track")].forEach(x=>{try{URL.revokeObjectURL(x.src)}catch(e){}x.remove()});
+    vdCues=[];$("vdLeg").hidden=true;$("vdLeg").dataset.t="";if(m)m._leg=m._leg||false;
+    if(!m||m.yt)return;
+    let t=await legGet(legKey(m));if(!t)t=legLe()[m.k]||"";
+    if(tok!==vdLegTok)return;
+    m._leg=!!t;if(!t){vdBarra(m);return}
+    vdCues=vdCuesDe(t);vdBarra(m);if(!vdCues.length)return;
     const tr=document.createElement("track");tr.kind="subtitles";tr.label="Legenda";tr.srclang="pt";
     tr.src=URL.createObjectURL(new Blob([srt2vtt(t)],{type:"text/vtt"}));v.append(tr);
     tr.addEventListener("load",vdTrk);setTimeout(vdTrk,400);vdLegTick()}
@@ -5939,30 +5956,30 @@ Regras:
   document.addEventListener("fullscreenchange",()=>{vdFs=document.fullscreenElement===$("vdEl");vdTrk();vdLegTick()});
   document.addEventListener("webkitfullscreenchange",()=>{vdFs=document.webkitFullscreenElement===$("vdEl");vdTrk();vdLegTick()});
   function vdLegCarrega(m){const i=document.createElement("input");i.type="file";i.accept="*/*";
-    i.onchange=async()=>{const f=i.files[0];if(!f)return;if(f.size>600*1024){toast("Arquivo grande demais para ser uma legenda.");return}
+    i.onchange=async()=>{const f=i.files[0];if(!f)return;if(f.size>2*1024*1024){toast("Arquivo grande demais para ser uma legenda.");return}
       try{const t=await vdLerTxt(f),q=vdCuesDe(t);
         if(!q.length){toast("Não achei falas nesse arquivo. Use uma legenda .srt ou .vtt.");return}
-        if(!legGrava(m.k,t)){toast("Sem espaço para guardar a legenda.");return}
-        vdLegOn=true;vdLegOff=0;vdLegPoe(m);vdBarra(m);toast("Legenda carregada: "+q.length+" falas. Funciona offline.")}
+        if(!await legPut(legKey(m),t)){toast("Não consegui guardar a legenda.");return}
+        vdLegOn=true;vdLegOff=0;await vdLegPoe(m);toast("Legenda carregada: "+q.length+" falas. Funciona offline.")}
       catch(e){toast("Não consegui ler esse arquivo.")}};
     i.click()}
   function vdYtCc(on){vdCcYt=on;try{if(!vdP||!vdPronto)return;if(on){vdP.loadModule("captions");try{vdP.setOption("captions","track",{languageCode:"pt"})}catch(e){}}else vdP.unloadModule("captions")}catch(e){}}
   function vdYtVelAplica(){try{if(vdP&&vdPronto&&vdP.setPlaybackRate)vdP.setPlaybackRate(vdVel)}catch(e){}if(vdCcYt)try{vdP.loadModule("captions")}catch(e){}}
   function vdBarra(m){m=m||vdAtual();if(!m)return;
-    $("vdBLeg").classList.toggle("on",m.yt?vdCcYt:(!!legLe()[m.k]&&vdLegOn));
+    $("vdBLeg").classList.toggle("on",m.yt?vdCcYt:(!!m._leg&&vdLegOn));
     $("vdBVel").querySelector("span").textContent=vdVel+"x";$("vdBVel").classList.toggle("on",vdVel!==1);
     $("vdBRep").classList.toggle("on",vdRep);$("vdBOff").hidden=!m.u;$("vdBCapa").hidden=m.id==null;
     $("vdT").textContent=dados(m).t;$("vdS").textContent=vdSub(m)}
   $("vdBNome").onclick=$("vdTb").onclick=async()=>{const m=vdAtual();if(!m)return;await vdRenomeia(m);vdBarra(m)};
   $("vdBLeg").onclick=()=>{const m=vdAtual();if(!m)return;
     if(m.yt){acoes(m,[[vdCcYt?"@eyeoff  Desligar legendas do YouTube":"@cc  Ligar legendas automáticas",()=>{vdYtCc(!vdCcYt);vdBarra(m);toast(vdCcYt?"Legendas ligadas (se o vídeo tiver).":"Legendas desligadas.")}]]);return}
-    const tem=!!legLe()[m.k];
-    if(!tem)toast("Vídeo do aparelho: escolha um arquivo de legenda .srt ou .vtt.");
+    const tem=!!m._leg;
     acoes(m,[...(tem?[[vdLegOn?"@eyeoff  Esconder legenda":"@eye  Mostrar legenda",()=>{vdLegOn=!vdLegOn;vdTrk();vdLegTick();vdBarra(m)}],
       ["@tam  Letra "+LEGSZ[vdLegSz][1]+" (tocar para mudar)",()=>{vdLegSz=(vdLegSz+1)%LEGSZ.length;vdLegTick();toast("Letra "+LEGSZ[vdLegSz][1]+".")}],
       ["@clock  Atrasar legenda 0,5 s",()=>{vdLegOff-=.5;toast("Ajuste: "+(vdLegOff>0?"+":"")+vdLegOff.toFixed(1)+" s")}],
       ["@clock  Adiantar legenda 0,5 s",()=>{vdLegOff+=.5;toast("Ajuste: "+(vdLegOff>0?"+":"")+vdLegOff.toFixed(1)+" s")}]]:[]),
-      ["@upload  "+(tem?"Trocar arquivo de legenda":"Carregar legenda (.srt ou .vtt)"),()=>vdLegCarrega(m)],...(tem?[["🗑  Remover legenda",()=>{legGrava(m.k,null);vdLegPoe(m);vdBarra(m)}]]:[])])};
+      ["@upload  "+(tem?"Trocar arquivo de legenda":"Carregar legenda (.srt ou .vtt)"),()=>vdLegCarrega(m)],...(tem?[["🗑  Remover legenda",async()=>{await legPut(legKey(m),null);legGrava(m.k,null);m._leg=false;await vdLegPoe(m)}]]:[])]);
+    $("acT").textContent=tem?"Legenda do vídeo":"Legenda: precisa de um arquivo .srt ou .vtt"};
   $("vdBVel").onclick=()=>{const m=vdAtual();if(!m)return;
     acoes(m,[.5,.75,1,1.25,1.5,1.75,2].map(x=>[(x===vdVel?"@check  ":"@vel  ")+x+"x"+(x===1?" (normal)":""),()=>{vdVel=x;const v=$("vdEl");v.defaultPlaybackRate=x;v.playbackRate=x;vdYtVelAplica();vdBarra(m)}]))};
   $("vdBRep").onclick=()=>{vdRep=!vdRep;$("vdEl").loop=vdRep;vdBarra();toast(vdRep?"Repetindo este vídeo.":"Repetição desligada.")};
