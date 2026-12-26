@@ -2320,6 +2320,23 @@ body:has(#financeiro:not([hidden])) #toast{inset:calc(12px + env(safe-area-inset
 .hs-mkbar button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:14px;background:var(--soft);color:var(--fg);font-size:.72rem}
 .hs-mkbar i{font-style:normal;font-size:1.15rem}.hs-mkbar button.perigo{color:var(--danger)}
 .hs-opts2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.hs-bi{display:inline-flex;align-items:center;justify-content:center;gap:7px}.hs-bi .hs-sv svg{width:19px;height:19px}
+.hs-bi.hs-prim,.hs-pubt{display:flex;width:100%}.hs-pubt{margin:10px 0 2px;padding:13px;border-radius:16px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff}
+.hs-mktop .hs-bi{padding:8px 12px}
+.hs-mkbar i{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#7c3aed;color:#fff}
+.hs-mkbar button:nth-child(2) i{background:#16a34a}.hs-mkbar button:nth-child(3) i{background:#d97706}.hs-mkbar button:nth-child(4) i{background:#2563eb}
+.hs-mkbar button:nth-child(5) i{background:#0d9488}.hs-mkbar button:nth-child(6) i{background:#db2777}.hs-mkbar button:nth-child(7) i{background:#475569}.hs-mkbar button.perigo i{background:#dc2626}
+.hs-2col{display:flex;gap:10px}.hs-2col>label{flex:1;min-width:0}
+.hs-manhwa{background:#000}.hs-pags{max-width:720px;margin:0 auto;font-size:0;line-height:0}.hs-pags img{display:block;width:100%;height:auto;min-height:40px;margin:0}
+.hs-pags p{font-size:.9rem;line-height:1.4;padding:30px 16px;text-align:center}
+.hs-lbar{transition:transform .2s}.hs-lbar.some{transform:translateY(-105%)}
+.hs-rapido{display:flex;gap:8px;margin-bottom:12px}.hs-rapido button{flex:1;margin:0;width:auto}.hs .hs-rapido .hs-prim{display:inline-flex;flex:2}
+.hs-pgrade{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.hs-pg{position:relative;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.hs-pg-i{width:100%;height:190px;object-fit:contain;background:#000}
+.hs-pg>b{position:absolute;top:6px;left:6px;min-width:26px;padding:2px 8px;border-radius:99px;background:#7c3aed;color:#fff;font-size:.75rem;text-align:center}
+.hs-pg-a{display:flex;justify-content:space-between;padding:6px}.hs-pg-a button{width:38px;height:34px;padding:0;border-radius:10px;background:var(--card);color:var(--fg)}.hs-pg-a button:disabled{opacity:.3}.hs-pg-a button:last-child{color:var(--danger)}
+.hs-pacoes{display:flex;flex-wrap:wrap;gap:8px}.hs-pacoes>*{flex:1 1 40%}.hs-pacoes .hs-pk{margin:0;display:inline-flex}
 </style>
 </head>
 <body>
@@ -5518,7 +5535,7 @@ Regras:
       cc&&h("button",{class:"hs-cont2",type:"button",onclick:()=>hGo("ler",u.id,cc.id)},hCv(u.cv,"hs-cont-bg"),hD("hs-cont-sh"),hCv(u.cv,"hs-cont-i2"),
         hD("hs-cont-tx",h("em",null,"Continuar lendo"),h("strong",null,u.t),h("span",null,cc.t),hD("hs-prog",h("i",{style:"width:"+pct+"%"})),h("small",null,pct+"% lido")),
         hD("hs-cont-go",hSv(HI.play))),
-      L.length>0&&hD("hs-bar",h("strong",null,"Minhas obras"),hD("hs-bar-a",btn("☑ Selecionar",()=>hMkIni("obra"),"sec"),btn("+ Nova obra",()=>hGo("eo")))),
+      L.length>0&&hD("hs-bar",h("strong",null,"Minhas obras"),hD("hs-bar-a",hBt(HI.sel,"Selecionar",()=>hMkIni("obra"),"sec"),hBt(HI.plus,"Nova obra",()=>hGo("eo")))),
       !L.length&&hD("hs-vazio",hD("hs-vazio-i",ico("livro",false)),h("strong",null,"Sua biblioteca está vazia"),h("p",{class:"muted"},"Crie uma obra para escrever e publicar capítulos, com imagens em cada cena."),btn("+ Criar obra",()=>hGo("eo"),"hs-prim")),
       hD("hs-grade",...L.map(capa)),
       ult.length>0&&h("h2",{class:"hs-h"},"Últimos capítulos"),
@@ -5609,9 +5626,21 @@ Regras:
   /* PDF: texto com capítulos, temporadas e imagens; PDF escaneado (ou a pedido) vira páginas em imagem */
   const hTPL=/^temporada\s+(\d{1,3}|[ivxl]{1,6})\b\s*[:\-–—.|]?\s*(.*)$/i,hESP=/^(pr[óo]logo|ep[íi]logo|interl[úu]dio)\b/i,hNPG=/^(p[áa]g(ina|\.)?\s*)?[-–—]?\s*\d{1,4}\s*((de|\/)\s*\d{1,4})?\s*[-–—]?$/i;
   const hEspera=(p,ms)=>Promise.race([p,new Promise(ok=>setTimeout(()=>ok(null),ms))]);
-  async function hPagImg(pg,larg){const b=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(larg/b.width,3)}),c=document.createElement("canvas");
-    c.width=Math.round(vp.width);c.height=Math.round(vp.height);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
-    await pg.render({canvasContext:g,viewport:vp}).promise;const u=c.toDataURL("image/jpeg",.8);c.width=c.height=0;return u}
+  /* encurta faixas lisas (espaço em branco) para as páginas ficarem justas, como manhwa; devolve null se a página é vazia */
+  function hJusta(c){const W=c.width,H=c.height,d=c.getContext("2d").getImageData(0,0,W,H).data,x0=Math.round(W*.03),x1=W-x0;
+    const lisa=y=>{const i=(y*W+x0)*4;for(let x=x0+3;x<x1;x+=3){const j=(y*W+x)*4;if(Math.abs(d[j]-d[i])+Math.abs(d[j+1]-d[i+1])+Math.abs(d[j+2]-d[i+2])>24)return null}return[d[i],d[i+1],d[i+2]]};
+    const F=[];let ini=0,cor=lisa(0),temArte=false;
+    for(let y=1;y<=H;y++){const k=y<H?lisa(y):null,igual=y<H&&(cor?!!k&&Math.abs(k[0]-cor[0])+Math.abs(k[1]-cor[1])+Math.abs(k[2]-cor[2])<=18:!k);
+      if(!igual){F.push({y:ini,h:y-ini,lisa:!!cor});if(!cor)temArte=true;ini=y;cor=k}}
+    if(!temArte)return null;
+    const meio=Math.round(W*.07),borda=Math.round(W*.035);
+    F.forEach((f,i)=>{const max=i===0||i===F.length-1?borda:meio;f.fica=f.lisa?Math.min(f.h,max):f.h});
+    const total=F.reduce((a,f)=>a+f.fica,0);if(total>=H-4)return c;
+    const n=document.createElement("canvas");n.width=W;n.height=total;const g=n.getContext("2d");let p=0;
+    F.forEach((f,i)=>{if(!f.fica)return;const sy=i===0?f.y+f.h-f.fica:f.y;g.drawImage(c,0,sy,W,f.fica,0,p,W,f.fica);p+=f.fica});return n}
+  async function hPagImg(pg,larg,justa){const b=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(larg/b.width,3)}),c=document.createElement("canvas");
+    c.width=Math.round(vp.width);c.height=Math.round(vp.height);const g=c.getContext("2d",{willReadFrequently:true});g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:g,viewport:vp}).promise;const f=justa?hJusta(c):c,u=f?f.toDataURL("image/jpeg",.82):"";c.width=c.height=0;if(f)f.width=f.height=0;return u}
   function hObjImg(o){if(!o||!o.width||o.width<80||o.height<80)return"";
     const c=document.createElement("canvas");c.width=o.width;c.height=o.height;const g=c.getContext("2d");
     if(o.bitmap)g.drawImage(o.bitmap,0,0);else if(o.data){const d=g.createImageData(o.width,o.height),S=o.data,D=d.data,n=o.width*o.height;
@@ -5652,7 +5681,7 @@ Regras:
     const fim=()=>{const t=cur.trim();if(t)B.push({k:"p",t});cur=""};
     for(const p of P){
       if(!p.L.length){fim();ant=null;tit=null;const temFoto=p.I.length;if(temFoto)p.I.forEach(i=>B.push({k:"img",src:i.src}));
-        else{const ol=await p.pg.getOperatorList();if(ol.fnArray.length>3)B.push({k:"img",src:await hPagImg(p.pg,1300),g:1})}continue}
+        else{const ol=await p.pg.getOperatorList();if(ol.fnArray.length>3){const u=await hPagImg(p.pg,1080,true);if(u)B.push({k:"img",src:u,g:1})}}continue}
       const gs=[];for(let i=1;i<p.L.length;i++){const g=p.L[i-1].y-p.L[i].y;if(g>0)gs.push(g)}gs.sort((a,b)=>a-b);
       const med=gs.length?gs[gs.length>>1]:0,esq=Math.min(...p.L.map(l=>l.x)),larg=Math.max(...p.L.map(l=>l.fim))-esq,fotos=p.I.slice().sort((a,b)=>b.y-a.y);
       let novaPag=true;
@@ -5673,10 +5702,29 @@ Regras:
         ant=l;novaPag=false}
       if(fotos.length){fim();fotos.forEach(i=>B.push({k:"img",src:i.src}))}}
     fim();return B}
-  /* cada página vira uma imagem, igual ao original */
-  async function hPdfPaginas(f,prog){const pdf=await hAbrePdf(f),cap={id:uid(),t:f.name.replace(/\.pdf$/i,"").slice(0,80),res:"",pub:0,pubS:false,cr:Date.now(),cenas:[]};
-    for(let n=1;n<=pdf.numPages;n++){if(n===1||n%3===0)prog(n,pdf.numPages);const id=uid();await iPut(id,await hPagImg(await pdf.getPage(n),1300));cap.cenas.push({tx:"",img:id})}
-    return[cap]}
+  /* acha "Capítulo N: Nome" e a temporada no texto */
+  const hBonito=t=>{t=String(t||"").replace(/\s+/g," ").trim();if(t&&t===t.toUpperCase())t=t[0]+t.slice(1).toLowerCase();return t.slice(0,80)};
+  function hAcha(linhas){const r={t:"",n:null,tp:""},RX=/^cap(?:[ií]tulo|\.)?\s*(\d{1,4})\b\s*[:\-–—.|]*\s*(.*)$/i,achou=linhas.filter(l=>l.length<90&&RX.test(l));
+    const tp=linhas.map(l=>l.length<60&&/\btemporada\s+(\d{1,3})\b/i.exec(l)).find(Boolean);if(tp)r.tp=tp[1];
+    if(achou.length===1){const m=RX.exec(achou[0]),prox=linhas[linhas.indexOf(achou[0])+1]||"";r.n=+m[1];r.t=hBonito(m[2]||(prox.length<50&&!/[.!?…,:"”]$/.test(prox)?prox:""))}
+    return r}
+  const hDoNome=nome=>{const t=nome.replace(/\.[^.]+$/,"").replace(/_+/g," ").replace(/\s*\(\d+\)$/,"").trim(),r=hAcha([t]);if(r.n==null)r.t=t.slice(0,80);return r};
+  const hTextoPag=async pg=>{try{return hLinhas((await pg.getTextContent()).items).map(l=>l.t)}catch(_){return[]}};
+  async function hDetecta(f){const r={t:"",n:null,tp:""};
+    if(hExt(f)==="pdf"){const pdf=await hAbrePdf(f);for(let n=1;n<=Math.min(3,pdf.numPages);n++){const a=hAcha(await hTextoPag(await pdf.getPage(n)));r.tp=r.tp||a.tp;if(a.n!=null){r.n=a.n;r.t=a.t;break}}}
+    const d=hDoNome(f.name);return{t:r.t||d.t,n:r.n!=null?r.n:d.n,tp:r.tp||d.tp}}
+  /* cada página vira uma imagem (3 de cada vez, para ir mais rápido) */
+  async function hPdfPaginas(f,prog){const pdf=await hAbrePdf(f),tot=pdf.numPages,R=Array(tot);let prox=0,feitas=0;
+    const um=async()=>{while(prox<tot){const i=prox++,pg=await pdf.getPage(i+1),L=await hTextoPag(pg),u=await hPagImg(pg,1080,true);let id="";if(u){id=uid();await iPut(id,u)}R[i]={id,a:hAcha(L)};prog(++feitas,tot)}};
+    await Promise.all([um(),um(),um()]);
+    const dn=hDoNome(f.name),caps=[];let cap=null,tp="";
+    const novo=()=>{cap={id:uid(),t:"",res:"",pub:0,pubS:false,cr:Date.now(),cenas:[]};if(tp)cap.tp=tp;caps.push(cap)};
+    for(const x of R){if(x.a.tp)tp=x.a.tp;
+      if(x.a.n!=null){if(!cap||(cap.n!=null&&cap.n!==x.a.n))novo();if(cap.n==null){cap.n=x.a.n;cap.t=x.a.t;if(tp)cap.tp=tp}}
+      if(!x.id)continue;if(!cap)novo();cap.cenas.push({tx:"",img:x.id})}
+    const C=caps.filter(c=>c.cenas.length);
+    C.forEach((c,i)=>{if(!c.t)c.t=c.n!=null?"Capítulo "+c.n:(dn.t||"Capítulo "+(i+1));if(c.n==null&&dn.n!=null&&C.length===1)c.n=dn.n});
+    return C}
 
   /* HTML com visual próprio (cenas, balões, imagens): guarda igual ao arquivo */
   const hEhRico=tx=>((tx.match(/<style[^>]*>[\s\S]*?<\/style>/gi)||[]).join("").length>300);
@@ -5719,23 +5767,33 @@ Regras:
       else if(ext==="txt"||ext===""||(f.type||"").startsWith("text/"))B=hTxt(await hLe(f),false);
       else return toast(ext==="doc"?"Arquivo .doc antigo não dá. Salve como .docx e tente de novo.":"Formato não suportado. Use .docx, .odt, .epub, .pdf, .html, .md, .rtf ou .txt.");
       let im=0;
+      if(caps&&!caps.length)return toast("Esse arquivo não tem nenhuma página.","erro");
       if(!caps){caps=hMonta(B);if(!caps.length)return toast("Não achei texto nesse arquivo.");
         for(const c of caps)for(const z of c.cenas){if(z._i){try{const bl=await(await fetch(z._i)).blob(),u=await lerImagem(bl,z._g?1800:1100,false,"image/jpeg",.8),id=uid();await iPut(id,u);z.img=id;im++}catch(_){}}delete z._i;delete z._g}}
       else im=caps[0].cenas.length;
       caps.forEach(c=>{if(op.tp)c.tp=op.tp;if(op.pub)c.pub=Date.now()});
+      if(caps.length===1&&!op.varios){if(op.nome)caps[0].t=op.nome;if(op.n!=null)caps[0].n=op.n}
       o.cap=o.cap||[];caps.forEach(c=>o.cap.push(c));
-      toast((salvar()?"Importado: "+caps.length+(caps.length===1?" capítulo, ":" capítulos, ")+caps.reduce((a,c)=>a+c.cenas.length,0)+" cenas, "+im+" imagens.":"Sem espaço para salvar."));
-      if(!op.varios)hGo(caps.length===1?"ec":"obra",o.id,caps[0].id)
+      toast((salvar()?"Importado: "+caps.length+(caps.length===1?" capítulo, ":" capítulos, ")+caps.reduce((a,c)=>a+c.cenas.length,0)+(ext==="pdf"&&op.modo==="img"?" páginas.":" partes, "+im+" imagens."):"Sem espaço para salvar."));
+      if(!op.varios)hGo(caps.length===1?(op.pub?"ler":"ec"):"obra",o.id,caps[0].id)
     }catch(e){toast(e&&e.name==="PasswordException"?"Esse PDF tem senha. Salve uma cópia sem senha e tente de novo.":e&&e.message==="net"?"Não consegui carregar o leitor desse formato. Verifique a internet.":"Não consegui ler esse arquivo. Formatos: .docx, .odt, .epub, .pdf, .html, .md, .rtf, .txt.")}}
   async function hImportaVarios(F,o,op){F.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR",{numeric:true}));
     for(const f of F)await hImporta(f,o,{...op,varios:F.length>1});if(F.length>1)hGo("obra",o.id)}
-  function hPergImporta(F,o){let modo="txt",tp="",pub=false;const pdf=F.some(f=>hExt(f)==="pdf");
-    abre(F.length>1?"Importar "+F.length+" arquivos":"Importar arquivo",()=>[
+  function hPergImporta(F,o){const um=F.length===1,pdf=F.some(f=>hExt(f)==="pdf");
+    const v={modo:"img",nome:"",n:"",tp:"",mexeu:{}};let els={},lendo=um;
+    const campo=(k,ph)=>{const e=hIn(v[k],x=>{v[k]=x;v.mexeu[k]=1},0,ph);els[k]=e;return e};
+    const vai=pub=>{dlg.close();const n=parseInt(v.n);hImportaVarios(F,o,{modo:v.modo,tp:v.tp.trim(),nome:um?v.nome.trim():"",n:um&&!isNaN(n)?n:null,pub})};
+    abre(um?"Importar capítulo":"Importar "+F.length+" arquivos",()=>[
       h("p",{class:"muted"},F.map(f=>f.name).join(" · ")),
-      pdf&&hF("Como ler o PDF",hSel(modo,[["txt","Texto e imagens (separa capítulos)"],["img","Páginas iguais ao original"]],v=>{modo=v})),
-      hF("Temporada (opcional)",hIn(tp,v=>tp=v,0,"Ex.: 1")),
-      hF("Situação",hSel("r",[["r","Rascunho"],["p","Publicar já"]],v=>{pub=v==="p"})),
-      btn("Importar",()=>{dlg.close();hImportaVarios(F,o,{modo,tp:tp.trim(),pub})},"hs-prim")])}
+      pdf&&hF("Como ler o PDF",hSel(v.modo,[["img","Manhwa: páginas justas"],["txt","Só texto e imagens"]],x=>{v.modo=x})),
+      um&&hF(lendo?"Nome do capítulo (procurando…)":"Nome do capítulo (pode editar)",campo("nome","Automático")),
+      hD("hs-2col",um&&hF("Número",campo("n","Auto")),hF("Temporada",campo("tp","Ex.: 1"))),
+      !um&&h("p",{class:"muted"},"O nome de cada capítulo é detectado automaticamente."),
+      hBt(HI.enviar,"Importar e publicar",()=>vai(true),"hs-prim"),
+      hBt(HI.rasc,"Salvar como rascunho",()=>vai(false),"sec hs-prim")]);
+    if(um)hDetecta(F[0]).catch(()=>hDoNome(F[0].name)).then(a=>{lendo=false;
+      [["nome",a.t],["n",a.n!=null?String(a.n):""],["tp",a.tp]].forEach(([k,x])=>{if(!v.mexeu[k]&&x){v[k]=x;if(els[k])els[k].value=x}});
+      const l=els.nome&&els.nome.parentNode;if(l&&l.firstChild)l.firstChild.textContent="Nome do capítulo (pode editar)"})}
   const hImpBtn=o=>{const i=h("input",{type:"file",multiple:true,accept:".docx,.odt,.epub,.pdf,.html,.htm,.md,.markdown,.rtf,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,application/epub+zip,application/pdf,text/html,text/markdown,application/rtf,text/rtf,text/plain",hidden:true});i.onchange=()=>{const F=[...i.files];i.value="";if(F.length)hPergImporta(F,o)};return h("label",{class:"hs-pk hs-imp"},hSv(HI.up),h("span",null,"Importar PDF ou arquivo"),i)};
 
   /* gêneros: aceita vírgula, * , lista, "e"; e vira etiquetas */
@@ -5794,10 +5852,10 @@ Regras:
     el.addEventListener("contextmenu",e=>e.preventDefault());
     el.addEventListener("click",e=>{if(Date.now()<hSolto){e.preventDefault();e.stopImmediatePropagation()}},true);
     el.classList.add("hs-seg");return el};
-  const hMkTopo=todos=>{const n=hMk.s.size,tudo=n===todos.length&&n>0;return hD("hs-mktop",btn("✕",hMkFim,"sec","Cancelar seleção"),
+  const hMkTopo=todos=>{const n=hMk.s.size,tudo=n===todos.length&&n>0;return hD("hs-mktop",(()=>{const b=hBt(HI.x,"",hMkFim,"sec");b.setAttribute("aria-label","Cancelar seleção");return b})(),
     h("strong",null,n?n+(n===1?" selecionado":" selecionados"):"Toque para selecionar"),
     btn(tudo?"Nenhum":"Todos",()=>{hMk.s=new Set(tudo?[]:todos);pinta()},"sec"))};
-  const hMkBarra=ac=>hD("hs-mkbar",...ac.map(([ic,t,fn,c])=>{const b=h("button",{type:"button",class:c||"",onclick:()=>{if(!hMk.s.size)return toast("Selecione pelo menos um item.","erro");fn()}},h("i",null,ic),h("span",null,t));return b}));
+  const hMkBarra=ac=>hD("hs-mkbar",...ac.map(([ic,t,fn,c])=>{return h("button",{type:"button",class:c||"",onclick:()=>{if(!hMk.s.size)return toast("Selecione pelo menos um item.","erro");fn()}},h("i",null,hSv(HI[ic])),h("span",null,t))}));
   const hImgs=c=>[...(c.cenas||[]).map(z=>z.img),...(c.rico?c.rico.imgs:[])].filter(Boolean);
   /* só apaga a imagem se nenhum outro capítulo usar */
   const hLimpa=ids=>{const usadas=new Set(HS().obras.flatMap(o=>[o.cv,...(o.cap||[]).flatMap(hImgs)]));ids.filter(i=>i&&!usadas.has(i)).forEach(iDel)};
@@ -5812,26 +5870,26 @@ Regras:
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
   function hCapAcoes(o){const S=()=>hOrdem(o,hMk.s);
     return hMkBarra([
-      ["🗂️","Temporada",()=>{let v="";const poe=tp=>{const L=S();L.forEach(k=>{if(tp)k.c.tp=tp;else delete k.c.tp});hFeito(tp?hPl(L.length)+" em "+hTpL(tp)+" ✅":"Temporada removida ✅")};
+      ["temp","Temporada",()=>{let v="";const poe=tp=>{const L=S();L.forEach(k=>{if(tp)k.c.tp=tp;else delete k.c.tp});hFeito(tp?hPl(L.length)+" em "+hTpL(tp)+" ✅":"Temporada removida ✅")};
         const tps=[...new Set(hCapI(o).map(k=>k.tp).filter(Boolean))],prox=String(Math.max(0,...tps.map(t=>parseInt(t)||0))+1);
         abre("Colocar na temporada",()=>[hD("hs-opts2",...tps.map(t=>btn(hTpL(t),()=>poe(t),"sec")),!tps.includes(prox)&&btn("+ Temporada "+prox,()=>poe(prox),"sec"),btn("Sem temporada",()=>poe(""),"sec")),
           hF("Ou escreva o nome",hIn(v,x=>v=x,0,"Ex.: 2 ou Especial")),btn("Aplicar",()=>v.trim()?poe(v.trim()):toast("Escreva o nome da temporada."),"hs-prim")])}],
-      ["📢","Publicar",()=>{const L=S();L.forEach(k=>{k.c.pub=k.c.pub||Date.now()});hFeito(hPl(L.length)+": publicado ✅")}],
-      ["📝","Rascunho",()=>{const L=S();L.forEach(k=>{k.c.pub=0});hFeito(hPl(L.length)+": rascunho ✅")}],
-      ["🔢","Numerar",async()=>{const v=await appP("Começar a numerar em","1",{max:5});if(v==null)return;const ini=parseInt(v);if(isNaN(ini))return toast("Digite um número.");
+      ["enviar","Publicar",()=>{const L=S();L.forEach(k=>{k.c.pub=k.c.pub||Date.now()});hFeito(hPl(L.length)+": publicado ✅")}],
+      ["rasc","Rascunho",()=>{const L=S();L.forEach(k=>{k.c.pub=0});hFeito(hPl(L.length)+": rascunho ✅")}],
+      ["num","Numerar",async()=>{const v=await appP("Começar a numerar em","1",{max:5});if(v==null)return;const ini=parseInt(v);if(isNaN(ini))return toast("Digite um número.");
         S().forEach((k,i)=>{k.c.n=ini+i;k.c.t=k.t});hFeito("Capítulos numerados ✅")}],
-      ["📦","Mover",()=>{const D=HS().obras.filter(x=>x.id!==o.id);if(!D.length)return toast("Crie outra obra para poder mover.","erro");
+      ["mover","Mover",()=>{const D=HS().obras.filter(x=>x.id!==o.id);if(!D.length)return toast("Crie outra obra para poder mover.","erro");
         abre("Mover para qual obra?",()=>[hD("hs-opts2",...D.map(d=>btn(d.t,()=>{const ids=hMk.s,L=S().map(k=>k.c);d.cap=(d.cap||[]).concat(L);o.cap=o.cap.filter(c=>!ids.has(c.id));hFeito(hPl(L.length)+": movido ✅")},"sec")))])}],
-      ["🔗","Juntar",async()=>{const L=S().map(k=>k.c);if(L.length<2)return toast("Selecione 2 ou mais para juntar.","erro");if(L.some(c=>c.rico))return toast("Capítulos com visual original não podem ser juntados.","erro");
+      ["juntar","Juntar",async()=>{const L=S().map(k=>k.c);if(L.length<2)return toast("Selecione 2 ou mais para juntar.","erro");if(L.some(c=>c.rico))return toast("Capítulos com visual original não podem ser juntados.","erro");
         if(!await appC("Juntar "+L.length+" capítulos? Tudo vai para o primeiro."))return;const [a,...r]=L;a.cenas=L.flatMap(c=>c.cenas||[]);const fora=new Set(r.map(c=>c.id));o.cap=o.cap.filter(c=>!fora.has(c.id));hFeito("Capítulos juntados ✅")}],
-      ["⬇️","Baixar",()=>{const L=S();hTxtExp(o,L);toast("Arquivo de texto gerado ✅")}],
-      ["🗑️","Excluir",async()=>{const L=S().map(k=>k.c);if(!await appC("Excluir "+hPl(L.length)+"? Isso não pode ser desfeito."))return;const fora=new Set(L.map(c=>c.id));o.cap=o.cap.filter(c=>!fora.has(c.id));hLimpa(L.flatMap(hImgs));hFeito(hPl(L.length)+": excluído ✅")},"perigo"]])}
+      ["baixar","Baixar",()=>{const L=S();hTxtExp(o,L);toast("Arquivo de texto gerado ✅")}],
+      ["lixo","Excluir",async()=>{const L=S().map(k=>k.c);if(!await appC("Excluir "+hPl(L.length)+"? Isso não pode ser desfeito."))return;const fora=new Set(L.map(c=>c.id));o.cap=o.cap.filter(c=>!fora.has(c.id));hLimpa(L.flatMap(hImgs));hFeito(hPl(L.length)+": excluído ✅")},"perigo"]])}
   function hObraAcoes(){const d=HS(),S=()=>d.obras.filter(o=>hMk.s.has(o.id));
     return hMkBarra([
-      ["★","Favoritar",()=>{const L=S(),v=L.every(o=>o.fav)?0:1;L.forEach(o=>o.fav=v);hFeito(v?"Favoritadas ✅":"Removidas dos favoritos ✅")}],
-      ["🏷️","Status",()=>abre("Mudar status",()=>[hD("hs-opts2",...Object.entries(HST).map(([k,t])=>btn(t,()=>{S().forEach(o=>o.st=k);hFeito("Status atualizado ✅")},"sec")))])],
-      ["⬇️","Baixar",()=>{S().forEach(o=>hTxtExp(o,hOrdem(o,new Set((o.cap||[]).map(c=>c.id)))));toast("Arquivos gerados ✅")}],
-      ["🗑️","Excluir",async()=>{const L=S(),n=L.length;if(!await appC("Excluir "+n+(n===1?" obra":" obras")+"? Os capítulos também serão apagados."))return;const fora=new Set(L.map(o=>o.id));
+      ["estrela","Favoritar",()=>{const L=S(),v=L.every(o=>o.fav)?0:1;L.forEach(o=>o.fav=v);hFeito(v?"Favoritadas ✅":"Removidas dos favoritos ✅")}],
+      ["tag","Status",()=>abre("Mudar status",()=>[hD("hs-opts2",...Object.entries(HST).map(([k,t])=>btn(t,()=>{S().forEach(o=>o.st=k);hFeito("Status atualizado ✅")},"sec")))])],
+      ["baixar","Baixar",()=>{S().forEach(o=>hTxtExp(o,hOrdem(o,new Set((o.cap||[]).map(c=>c.id)))));toast("Arquivos gerados ✅")}],
+      ["lixo","Excluir",async()=>{const L=S(),n=L.length;if(!await appC("Excluir "+n+(n===1?" obra":" obras")+"? Os capítulos também serão apagados."))return;const fora=new Set(L.map(o=>o.id));
         d.obras=d.obras.filter(o=>!fora.has(o.id));L.forEach(o=>delete d.prog[o.id]);if(fora.has(d.ult))d.ult="";hLimpa(L.flatMap(o=>[o.cv,...(o.cap||[]).flatMap(hImgs)]));hFeito("Excluído ✅")},"perigo"]])}
 
   /* cartão da lista de gerenciar (tela da obra) */
@@ -5885,27 +5943,30 @@ Regras:
       hD("hs-hero",hCv(o.cv,"hs-hero-bg"),hCv(o.cv,"hs-hero-i"),h("div",null,h("h2",null,o.t),I.sub&&h("em",{class:"hs-sub"},I.sub),chips(),h("small",null,HST[o.st||"em"]+" · "+L.length+(L.length===1?" capítulo":" capítulos")))),
       hD("hs-acoes",btn(pr?"▶ Continuar":"▶ Ler do início",ler,"hs-play"),btn(o.fav?"★":"☆",()=>{o.fav=o.fav?0:1;salvar();pinta()},"sec hs-ib","Favoritar"),(()=>{const b=btn(hSv(HI.livro),()=>hGo("caps",o.id),"sec hs-ib hs-capi","Ver capítulos publicados");b.append(h("i",{class:"hs-badge"},String(L.length)));return b})(),btn("✎",()=>hGo("eo",o.id),"sec hs-ib","Editar obra")),
       I.sin&&h("button",{type:"button",class:"hs-sin",onclick:()=>abre("Sinopse",()=>[chips(),hD("hs-md",...hMd(I.sin))])},hD("hs-md hs-clamp",...hMd(I.sin)),longa&&h("b",null,"Ver sinopse completa ›")),
-      hD("hs-bar",h("h2",{class:"hs-h"},"Capítulos"),(o.cap||[]).length>0&&btn("☑ Selecionar",()=>hMkIni("cap"),"sec hs-selb")),
+      hD("hs-bar",h("h2",{class:"hs-h"},"Capítulos"),(o.cap||[]).length>0&&hBt(HI.sel,"Selecionar",()=>hMkIni("cap"),"sec hs-selb")),
       hD("hs-tools",hImpBtn(o),h("button",{type:"button",class:"hs-novo",onclick:()=>hGo("ec",o.id)},hSv(HI.plus),h("span",null,"Capítulo"))),
       !(o.cap||[]).length&&h("p",{class:"muted"},"Sem capítulos. Toque em + Capítulo."),
+      (()=>{const R=(o.cap||[]).filter(c=>!c.pub);return R.length>0&&hBt(HI.enviar,R.length===1?"Publicar o rascunho":"Publicar os "+R.length+" rascunhos",()=>{R.forEach(c=>{c.pub=Date.now()});toast(salvar()?"Publicado ✅":"Sem espaço para salvar.");pinta()},"hs-pubt")})(),
       (o.cap||[]).length>4&&h("input",{class:"hs-q",type:"search",placeholder:"Buscar capítulo","aria-label":"Buscar capítulo",oninput:filtra}),
       ...lista,
       o.pers&&h("h2",{class:"hs-h"},"Personagens"),o.pers&&hD("hs-md hs-pers",...hMd(o.pers)))}
 
   const hSv=d=>{const e=h("span",{class:"hs-sv"});e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';return e};
-  const HI={volta:"M15 5l-7 7 7 7",lista:"M4 6h16M4 12h16M4 18h11",prox:"M9 5l7 7-7 7",play:"M8 5v14l11-7z",livro:"M2 5.500c3.200-1.500 6.200-1.300 10 1 3.800-2.300 6.800-2.500 10-1V19c-3.200-1.500-6.200-1.300-10 1-3.800-2.300-6.800-2.500-10-1zM12 6.500V20",menu:"M4 6h16M4 12h16M4 18h16",up:"M12 16V4M7.500 8.500 12 4l4.500 4.500M4 20h16",plus:"M12 5v14M5 12h14",chev:"M6 9l6 6 6-6",check:"M5 12.500l4.500 4.500L19 7.500",som:"M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"};
+  const HI={enviar:"M22 2 11 13M22 2l-7 20-4-9-9-4z",rasc:"M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4",temp:"M12 3 3 8l9 5 9-5zM3 13l9 5 9-5",num:"M10 6h11M10 12h11M10 18h11M4 4v5M3 15h3l-3 5h3",mover:"M3 6h6l2 2h10v11H3zM9 13.5h6M13 11l2.5 2.5L13 16",juntar:"M7 3v4c0 3 5 4 5 7v7M17 3v4c0 3-5 4-5 7",baixar:"M12 4v11M7 11l5 5 5-5M4 20h16",lixo:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",estrela:"M12 3l2.7 5.6 6.1.8-4.500 4.300 1.100 6.100-5.400-3-5.400 3 1.100-6.100-4.500-4.300 6.100-.8z",tag:"M3 12V3h9l9 9-9 9zM7.500 7.500h.01",sel:"M4 4h16v16H4zM8 12l3 3 5-6",x:"M6 6l12 12M18 6 6 18",cortar:"M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4 8.500 15.500M14.500 14.500 20 20M8.500 8.500 12 12",foto:"M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4",cima:"M12 19V5M6 11l6-6 6 6",baixo:"M12 5v14M6 13l6 6 6-6",texto:"M5 6h14M12 6v13",salvar:"M5 4h12l2 2v14H5zM8 4v5h7V4M8 20v-6h8v6",volta:"M15 5l-7 7 7 7",lista:"M4 6h16M4 12h16M4 18h11",prox:"M9 5l7 7-7 7",play:"M8 5v14l11-7z",livro:"M2 5.500c3.200-1.500 6.200-1.300 10 1 3.800-2.300 6.800-2.500 10-1V19c-3.200-1.500-6.200-1.300-10 1-3.800-2.300-6.800-2.500-10-1zM12 6.500V20",menu:"M4 6h16M4 12h16M4 18h16",up:"M12 16V4M7.500 8.500 12 4l4.500 4.500M4 20h16",plus:"M12 5v14M5 12h14",chev:"M6 9l6 6 6-6",check:"M5 12.500l4.500 4.500L19 7.500",som:"M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"};
+  const hBt=(d,t,fn,c)=>h("button",{type:"button",class:(c||"")+" hs-bi",onclick:fn},hSv(d),t&&h("span",null,t));
   const hTb=(d,t,fn)=>{const b=h("button",{type:"button",class:"hs-tb",title:t,onclick:fn},hSv(d));b.setAttribute("aria-label",t);return b};
+  const hSoPag=c=>!c.rico&&(c.cenas||[]).length>0&&c.cenas.every(z=>z.img&&!String(z.tx||"").trim());
   function hLer(){const o=hObra(hv.o),A=o?(o.cap||[]):[],cc=A.find(x=>x.id===hv.c),L=o?(cc&&!cc.pub?A:hPub(o)):[],i=L.findIndex(c=>c.id===hv.c),c=L[i];
     if(!c){hv={v:o?"obra":"lib",o:hv.o};return o?hObraV():hLib()}
     const d=HS(),p=d.prog[o.id];if(d.ult!==o.id||!p||p.c!==c.id){d.ult=o.id;d.prog[o.id]={c:c.id,y:0};salvar()}
-    const y=d.prog[o.id].y||0,w=h("div",{class:"nm-rolo hs-ler hs-full"+(c.rico?" hs-lr":"")});
+    const y=d.prog[o.id].y||0,w=h("div",{class:"nm-rolo hs-ler hs-full"+(c.rico?" hs-lr":"")+(hSoPag(c)?" hs-manhwa":"")});
     let tocou=false;["touchstart","wheel","mousedown","keydown"].forEach(ev=>w.addEventListener(ev,()=>{tocou=true},{passive:true}));
     const salvaY=()=>{const m=w.scrollHeight-w.clientHeight;d.prog[o.id]={c:c.id,y:m>0?w.scrollTop/m:0};salvar()};
     const vai=n=>{if(!n)return;d.prog[o.id]={c:n.id,y:0};salvar();hGo("ler",o.id,n.id)};
     const lista=()=>abre("Capítulos",()=>[hD("hs-caps",...hCapI(o).filter(q=>A.includes(q.c)).map(q=>{const k=q.c;return h("button",{type:"button",class:"hs-cp"+(k.id===c.id?" on":""),onclick:()=>{try{dlg.close()}catch(_){}vai(k)}},
       h("b",null,String(q.n)),h("span",null,q.tp&&h("em",{class:"hs-cc-tag"},hTpL(q.tp)),h("strong",null,q.t),h("small",null,k.pub?"Publicado em "+hData(k.pub):"Rascunho")),k.id===c.id&&h("i",null,"lendo"))}))]);
     const nb=(ic,t,fn,off,fim)=>{const b=h("button",{type:"button",class:"sec hs-nb",onclick:fn},...(fim?[h("span",null,t),hSv(ic)]:[hSv(ic),h("span",null,t)]));b.disabled=!!off;return b};
-    const corpo=c.rico?hRicoV(c):hD("hs-txt",hD("hs-ch",h("h2",null,c.t)),...(c.cenas||[]).map(z=>hD("hs-cena hs-md",z.img&&hImg(z.img,"hs-cena-i"),...hMd(z.tx))));
+    const corpo=c.rico?hRicoV(c):hSoPag(c)?hD("hs-pags",...c.cenas.map((z,n)=>{const im=h("img",{alt:"Página "+(n+1)});iGet(z.img).then(u=>{if(u)im.src=u;else im.replaceWith(h("p",{class:"muted"},"Página "+(n+1)+": imagem não encontrada neste aparelho."))});return im})):hD("hs-txt",hD("hs-ch",h("h2",null,c.t)),...(c.cenas||[]).map(z=>hD("hs-cena hs-md",z.img&&hImg(z.img,"hs-cena-i"),...hMd(z.tx))));
     /* ----- ouvir o capítulo (voz do aparelho; funciona offline se houver voz em português instalada) ----- */
     const TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),autoI=hTtsAuto;hTtsAuto=false;
     let ch=[],ci=0,tOn=false,tPausa=false,taxa=1;try{taxa=+localStorage.getItem("hs_tts_taxa")||1}catch(e){}
@@ -5927,26 +5988,45 @@ Regras:
     bPp.onclick=pausa;bX.onclick=()=>{tOn=false;tPausa=false;hTtsStop();ch=[];pinT()};
     bVel.onclick=()=>{const V=[1,1.25,1.5,.85];taxa=V[(V.indexOf(taxa)+1)%V.length];try{localStorage.setItem("hs_tts_taxa",String(taxa))}catch(e){}if(tOn&&!tPausa){hTtsStop();fala()}else pinT()};
     if(TTS&&speechSynthesis.getVoices)speechSynthesis.getVoices();
-    const bar=hD("hs-lbar",hTb(HI.volta,"Voltar para os capítulos",()=>{salvaY();hGo("obra",o.id)}),hD("hs-lt",h("small",null,o.t),h("strong",null,c.t)),ttsBtn,hTb(HI.lista,"Capítulos",lista));
+    const bar=hD("hs-lbar",hTb(HI.volta,"Voltar para os capítulos",()=>{salvaY();hGo("obra",o.id)}),hD("hs-lt",h("small",null,o.t),h("strong",null,c.t)),!hSoPag(c)&&ttsBtn,hTb(HI.lista,"Capítulos",lista));
     const nav=hD("hs-nav",nb(HI.volta,"Anterior",()=>vai(L[i-1]),!L[i-1]),nb(HI.lista,"Capítulos",lista),nb(HI.prox,"Próximo",()=>vai(L[i+1]),!L[i+1],1));
-    w.onscroll=()=>{clearTimeout(hT);hT=setTimeout(salvaY,900)};
+    let uy=0;w.onscroll=()=>{const t=w.scrollTop;if(Math.abs(t-uy)>12){bar.classList.toggle("some",hSoPag(c)&&t>uy&&t>90);uy=t}clearTimeout(hT);hT=setTimeout(salvaY,900)};
     const ras=!c.pub&&hD("hs-rasc",h("span",null,"Rascunho · só você vê"),btn("Publicar",()=>{c.pub=Date.now();salvar();toast("Capítulo publicado ✅");pinta()},"hs-prim"));
     w.append(...[bar,strip,ras,corpo,nav].filter(Boolean));if(autoI)setTimeout(comeca,500);
-    const volta=()=>{if(tocou)return;const m=w.scrollHeight-w.clientHeight;if(y>0&&m>0)w.scrollTop=y*m};setTimeout(volta,80);setTimeout(volta,600);if(c.rico){setTimeout(volta,1800);setTimeout(volta,4000)}
+    const volta=()=>{if(tocou)return;const m=w.scrollHeight-w.clientHeight;if(y>0&&m>0)w.scrollTop=y*m};setTimeout(volta,80);setTimeout(volta,600);if(c.rico||hSoPag(c)){setTimeout(volta,1800);setTimeout(volta,4000)}
     return w}
+
+  /* capítulo só de imagens: grade de páginas */
+  function hPaginas(c){const troca=(a,b)=>{const L=c.cenas;[L[a],L[b]]=[L[b],L[a]];pinta()};
+    const mini=(d,t,fn,off)=>{const b=hBt(d,"",fn,"hs-mini");b.setAttribute("aria-label",t);b.disabled=!!off;return b};
+    const inp=h("input",{type:"file",accept:"image/*",multiple:true,hidden:true});
+    inp.onchange=async()=>{const F=[...inp.files].sort((a,b)=>a.name.localeCompare(b.name,"pt-BR",{numeric:true}));inp.value="";if(!F.length)return;toast("Adicionando páginas…","info");
+      try{for(const f of F){const u=await lerImagem(f,2400,false,"image/jpeg",.82),id=uid();await iPut(id,u);c.cenas.push({tx:"",img:id})}}catch(_){toast("Não consegui abrir uma das imagens.","erro")}pinta()};
+    const apara=async()=>{toast("Ajustando páginas…","info");let n=0;
+      for(const z of c.cenas){try{const u=await iGet(z.img);if(!u)continue;const im=new Image();im.src=u;await im.decode();
+        const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext("2d",{willReadFrequently:true}).drawImage(im,0,0);
+        const j=hJusta(cv);if(j&&j!==cv){const id=uid();await iPut(id,j.toDataURL("image/jpeg",.85));z.img=id;n++}}catch(_){}}
+      toast(n?"Espaços ajustados. Toque em Salvar ✅":"As páginas já estão justas.");pinta()};
+    return hD("hs-ed",h("strong",null,"Páginas ("+c.cenas.length+")"),
+      hD("hs-pgrade",...c.cenas.map((z,n)=>hD("hs-pg",hImg(z.img,"hs-pg-i"),h("b",null,String(n+1)),
+        hD("hs-pg-a",mini(HI.cima,"Subir página",()=>troca(n,n-1),!n),mini(HI.baixo,"Descer página",()=>troca(n,n+1),n===c.cenas.length-1),mini(HI.lixo,"Remover página",()=>{c.cenas.splice(n,1);pinta()}))))),
+      hD("hs-pacoes",h("label",{class:"hs-pk hs-bi"},hSv(HI.foto),h("span",null,"Adicionar páginas"),inp),hBt(HI.cortar,"Tirar espaços",apara,"sec"),
+        hBt(HI.texto,"Escrever texto",()=>{c.cenas.push({tx:"",img:""});pinta()},"sec")))}
 
   function hEc(){const o=hObra(hv.o);if(!o){hv={v:"lib"};return hLib()}
     const x=hv.c&&(o.cap||[]).find(c=>c.id===hv.c),c=hv.dr||(hv.dr=x?{...JSON.parse(JSON.stringify(x)),pubS:!!x.pub}:{id:uid(),t:"",res:"",pub:0,pubS:false,cr:Date.now(),cenas:[{tx:"",img:""}]});
     const salvarC=()=>{const t=c.t.trim();if(!t)return toast("Dê um título ao capítulo.");
       const nv={...c,t,cenas:c.cenas.filter(z=>z.tx.trim()||z.img)};const nn=String(c.n==null?"":c.n).trim();if(nn!==""&&!isNaN(+nn))nv.n=+nn;else delete nv.n;nv.tp=String(c.tp||"").trim();if(!nv.tp)delete nv.tp;nv.pub=c.pubS?(c.pub||Date.now()):0;delete nv.pubS;
       o.cap=o.cap||[];const k=o.cap.findIndex(a=>a.id===nv.id);k<0?o.cap.push(nv):o.cap[k]=nv;
-      toast(salvar()?"Capítulo salvo ✅":"Sem espaço para salvar.");hGo("obra",o.id)};
+      if(x)hLimpa(hImgs(x));
+      toast(salvar()?(nv.pub?"Capítulo publicado ✅":"Capítulo salvo ✅"):"Sem espaço para salvar.");hGo("obra",o.id)};
     return hRolo(btn("← Voltar",()=>hGo("obra",o.id),"sec"),h("h2",{class:"hs-h"},x?"Editar capítulo":"Novo capítulo"),
+      hD("hs-rapido",hBt(HI.salvar,"Salvar",salvarC,"sec"),hBt(HI.enviar,"Publicar agora",()=>{c.pubS=true;salvarC()},"hs-prim")),
       card("Capítulo",hF("Número do capítulo",hIn(c.n==null?"":String(c.n),v=>c.n=v,0,"Ex.: 1 (vazio = automático)")),hF("Temporada (opcional)",hIn(c.tp||"",v=>c.tp=v,0,"Ex.: 1 ou Temporada 1")),hF("Título",hIn(c.t,v=>c.t=v,0,"Título do capítulo (sem o número)")),hF("Resumo",hIn(c.res,v=>c.res=v)),
         hF("Situação",hSel(c.pubS?"p":"r",[["r","Rascunho"],["p","Publicado"]],v=>{c.pubS=v==="p"}))),
-      ...(c.rico?[hD("hs-ed",h("p",{class:"muted"},"Este capítulo foi importado com o visual original do arquivo (cenas, balões, imagens). Para mudar o texto, edite o arquivo e importe de novo: ele substitui este. Aqui você muda título, resumo e situação."))]:c.cenas.map((z,n)=>hD("hs-ed",h("strong",null,"Cena "+(n+1)),hIn(z.tx,v=>z.tx=v,"textarea","Texto da cena. Linha em branco separa parágrafos."),z.img&&hImg(z.img,"hs-prev"),
-        hD("row",hPick(1100,z.img?"Trocar imagem":"📷 Imagem",id=>{z.img=id;pinta()}),z.img&&btn("Tirar imagem",()=>{z.img="";pinta()},"sec"),c.cenas.length>1&&btn("Remover cena",()=>{c.cenas.splice(n,1);pinta()},"sec perigo"))))),
-      !c.rico&&btn("+ Cena",()=>{c.cenas.push({tx:"",img:""});pinta()},"sec"),btn("Salvar capítulo",salvarC,"hs-prim"),!c.pubS&&btn("Salvar e publicar",()=>{c.pubS=true;salvarC()},"hs-prim"),
+      ...(c.rico?[hD("hs-ed",h("p",{class:"muted"},"Este capítulo foi importado com o visual original do arquivo (cenas, balões, imagens). Para mudar o texto, edite o arquivo e importe de novo: ele substitui este. Aqui você muda título, resumo e situação."))]:hSoPag(c)?[hPaginas(c)]:c.cenas.map((z,n)=>hD("hs-ed",h("strong",null,"Parte "+(n+1)),hIn(z.tx,v=>z.tx=v,"textarea","Texto da cena. Linha em branco separa parágrafos."),z.img&&hImg(z.img,"hs-prev"),
+        hD("row",hPick(1100,z.img?"Trocar imagem":"📷 Imagem",id=>{z.img=id;pinta()}),z.img&&btn("Tirar imagem",()=>{z.img="";pinta()},"sec"),c.cenas.length>1&&btn("Remover parte",()=>{c.cenas.splice(n,1);pinta()},"sec perigo"))))),
+      !c.rico&&!hSoPag(c)&&btn("+ Parte",()=>{c.cenas.push({tx:"",img:""});pinta()},"sec"),btn("Salvar capítulo",salvarC,"hs-prim"),!c.pubS&&btn("Salvar e publicar",()=>{c.pubS=true;salvarC()},"hs-prim"),
       x&&btn("Excluir capítulo",async()=>{if(!await appC("Excluir este capítulo?"))return;(x.rico?x.rico.imgs:[]).forEach(iDel);(x.cenas||[]).forEach(z=>z.img&&iDel(z.img));o.cap=o.cap.filter(k=>k.id!==x.id);salvar();hGo("obra",o.id)},"sec perigo"))}
 
   function hEo(){const d=HS(),x=hv.o&&hObra(hv.o),o=hv.dr||(hv.dr=x?(({cap,...r})=>r)(x):{id:uid(),t:"",sin:"",gen:"",st:"em",pers:"",cv:"",fav:0});
