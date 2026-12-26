@@ -5715,8 +5715,11 @@ Regras:
     return C}
 
   /* HTML com visual próprio (cenas, balões, imagens): guarda igual ao arquivo */
-  const hEhRico=tx=>((tx.match(/<style[^>]*>[\s\S]*?<\/style>/gi)||[]).join("").length>300);
-  async function hImportaRico(tx,o){
+  const hEhRico=tx=>((tx.match(/<style[^>]*>[\s\S]*?<\/style>/gi)||[]).join("").length>300)||hSoImg(tx);
+  /* HTML feito de páginas em imagem (manhwa): tem imagem e quase nenhum texto */
+  const hSoImg=tx=>{if(!/<img[^>]+src=["']data:image\//i.test(tx))return false;const d=new DOMParser().parseFromString(tx,"text/html");
+    d.querySelectorAll("script,style").forEach(e=>e.remove());return((d.body&&d.body.textContent)||"").trim().length<200};
+  async function hImportaRico(tx,o,op){op=op||{};
     const doc=new DOMParser().parseFromString(tx,"text/html");
     doc.querySelectorAll("script,iframe,object,embed,base").forEach(e=>e.remove());
     doc.querySelectorAll("*").forEach(e=>{[...e.attributes].forEach(a=>{if(/^on/i.test(a.name))e.removeAttribute(a.name)})});
@@ -5727,13 +5730,15 @@ Regras:
     const fonts=[...doc.querySelectorAll('link[rel="stylesheet"]')].map(e=>e.getAttribute("href")||"").filter(u=>/^https:\/\/fonts\.googleapis\.com\//.test(u));
     const hd=doc.querySelector(".cover h2")||doc.querySelector("h2");
     let t=((hd&&hd.textContent)||(doc.title||"").split("·").pop()||"Capítulo").trim().slice(0,80);
+    if(!op.varios&&op.nome)t=op.nome.slice(0,80);
     const nv={id:uid(),t,res:"",pub:0,pubS:false,cr:Date.now(),cenas:[],rico:{css,fonts,html:doc.body.innerHTML,imgs}};
     o.cap=o.cap||[];const k=o.cap.findIndex(a=>a.t===t);
     if(k>=0){if(!await appC("Substituir o capítulo \""+t+"\"? Ele já existe nesta obra e será trocado pelo arquivo, mantendo a situação.")){imgs.forEach(iDel);return toast("Importação cancelada.")}
       const v=o.cap[k];(v.rico?v.rico.imgs:[]).forEach(iDel);(v.cenas||[]).forEach(z=>z.img&&iDel(z.img));nv.id=v.id;nv.pub=v.pub||0;nv.cr=v.cr||nv.cr;nv.res=v.res||"";o.cap[k]=nv}
     else o.cap.push(nv);
+    const nc=o.cap.find(a=>a.id===nv.id);if(op.tp)nc.tp=op.tp;if(op.pub)nc.pub=Date.now();if(!op.varios&&op.n!=null)nc.n=op.n;
     toast(salvar()?"Importado com o visual do arquivo ✅":"Sem espaço para salvar.");
-    hGo("ler",o.id,nv.id)}
+    if(!op.varios)hGo("ler",o.id,nv.id)}
   const hRicoV=c=>{const r=c.rico,f=h("iframe",{class:"hs-rico",sandbox:"allow-same-origin",scrolling:"no"});
     f.style.cssText="width:100%;border:0;display:block;height:70vh";
     (async()=>{let H=r.html;for(const id of r.imgs||[]){const u=await iGet(id);H=H.split('data-i="'+id+'"').join('src="'+u+'"')}
@@ -5746,7 +5751,7 @@ Regras:
     try{const ext=hExt(f);toast("Lendo o arquivo…");let B,caps;
       const prog=(n,t)=>toast("Lendo página "+n+" de "+t+"…","info");
       if(ext==="docx"){await hCarrega();const r=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});B=hDom(new DOMParser().parseFromString(r.value,"text/html"))}
-      else if(/^(html?|xhtml)$/.test(ext)){const tx=await hLe(f);if(hEhRico(tx))return await hImportaRico(tx,o);B=hDom(new DOMParser().parseFromString(tx,"text/html"))}
+      else if(/^(html?|xhtml)$/.test(ext)){const tx=await hLe(f);if(hEhRico(tx))return await hImportaRico(tx,o,op);B=hDom(new DOMParser().parseFromString(tx,"text/html"))}
       else if(ext==="epub")B=await hEpub(f);
       else if(ext==="odt")B=await hOdt(f);
       else if(ext==="pdf"){if(op.modo==="img")caps=await hPdfPaginas(f,prog);else B=await hPdf(f,prog)}
