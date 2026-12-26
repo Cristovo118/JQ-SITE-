@@ -5626,21 +5626,9 @@ Regras:
   /* PDF: texto com capítulos, temporadas e imagens; PDF escaneado (ou a pedido) vira páginas em imagem */
   const hTPL=/^temporada\s+(\d{1,3}|[ivxl]{1,6})\b\s*[:\-–—.|]?\s*(.*)$/i,hESP=/^(pr[óo]logo|ep[íi]logo|interl[úu]dio)\b/i,hNPG=/^(p[áa]g(ina|\.)?\s*)?[-–—]?\s*\d{1,4}\s*((de|\/)\s*\d{1,4})?\s*[-–—]?$/i;
   const hEspera=(p,ms)=>Promise.race([p,new Promise(ok=>setTimeout(()=>ok(null),ms))]);
-  /* encurta faixas lisas (espaço em branco) para as páginas ficarem justas, como manhwa; devolve null se a página é vazia */
-  function hJusta(c){const W=c.width,H=c.height,d=c.getContext("2d").getImageData(0,0,W,H).data,x0=Math.round(W*.03),x1=W-x0;
-    const lisa=y=>{const i=(y*W+x0)*4;for(let x=x0+3;x<x1;x+=3){const j=(y*W+x)*4;if(Math.abs(d[j]-d[i])+Math.abs(d[j+1]-d[i+1])+Math.abs(d[j+2]-d[i+2])>24)return null}return[d[i],d[i+1],d[i+2]]};
-    const F=[];let ini=0,cor=lisa(0),temArte=false;
-    for(let y=1;y<=H;y++){const k=y<H?lisa(y):null,igual=y<H&&(cor?!!k&&Math.abs(k[0]-cor[0])+Math.abs(k[1]-cor[1])+Math.abs(k[2]-cor[2])<=18:!k);
-      if(!igual){F.push({y:ini,h:y-ini,lisa:!!cor});if(!cor)temArte=true;ini=y;cor=k}}
-    if(!temArte)return null;
-    const meio=Math.round(W*.07),borda=Math.round(W*.035);
-    F.forEach((f,i)=>{const max=i===0||i===F.length-1?borda:meio;f.fica=f.lisa?Math.min(f.h,max):f.h});
-    const total=F.reduce((a,f)=>a+f.fica,0);if(total>=H-4)return c;
-    const n=document.createElement("canvas");n.width=W;n.height=total;const g=n.getContext("2d");let p=0;
-    F.forEach((f,i)=>{if(!f.fica)return;const sy=i===0?f.y+f.h-f.fica:f.y;g.drawImage(c,0,sy,W,f.fica,0,p,W,f.fica);p+=f.fica});return n}
-  async function hPagImg(pg,larg,justa){const b=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(larg/b.width,3)}),c=document.createElement("canvas");
+  async function hPagImg(pg,larg){const b=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(larg/b.width,3)}),c=document.createElement("canvas");
     c.width=Math.round(vp.width);c.height=Math.round(vp.height);const g=c.getContext("2d",{willReadFrequently:true});g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
-    await pg.render({canvasContext:g,viewport:vp}).promise;const f=justa?hJusta(c):c,u=f?f.toDataURL("image/jpeg",.82):"";c.width=c.height=0;if(f)f.width=f.height=0;return u}
+    await pg.render({canvasContext:g,viewport:vp}).promise;const u=c.toDataURL("image/jpeg",.82);c.width=c.height=0;return u}
   function hObjImg(o){if(!o||!o.width||o.width<80||o.height<80)return"";
     const c=document.createElement("canvas");c.width=o.width;c.height=o.height;const g=c.getContext("2d");
     if(o.bitmap)g.drawImage(o.bitmap,0,0);else if(o.data){const d=g.createImageData(o.width,o.height),S=o.data,D=d.data,n=o.width*o.height;
@@ -5681,7 +5669,7 @@ Regras:
     const fim=()=>{const t=cur.trim();if(t)B.push({k:"p",t});cur=""};
     for(const p of P){
       if(!p.L.length){fim();ant=null;tit=null;const temFoto=p.I.length;if(temFoto)p.I.forEach(i=>B.push({k:"img",src:i.src}));
-        else{const ol=await p.pg.getOperatorList();if(ol.fnArray.length>3){const u=await hPagImg(p.pg,1080,true);if(u)B.push({k:"img",src:u,g:1})}}continue}
+        else{const ol=await p.pg.getOperatorList();if(ol.fnArray.length>3)B.push({k:"img",src:await hPagImg(p.pg,1080),g:1})}continue}
       const gs=[];for(let i=1;i<p.L.length;i++){const g=p.L[i-1].y-p.L[i].y;if(g>0)gs.push(g)}gs.sort((a,b)=>a-b);
       const med=gs.length?gs[gs.length>>1]:0,esq=Math.min(...p.L.map(l=>l.x)),larg=Math.max(...p.L.map(l=>l.fim))-esq,fotos=p.I.slice().sort((a,b)=>b.y-a.y);
       let novaPag=true;
@@ -5715,13 +5703,13 @@ Regras:
     const d=hDoNome(f.name);return{t:r.t||d.t,n:r.n!=null?r.n:d.n,tp:r.tp||d.tp}}
   /* cada página vira uma imagem (3 de cada vez, para ir mais rápido) */
   async function hPdfPaginas(f,prog){const pdf=await hAbrePdf(f),tot=pdf.numPages,R=Array(tot);let prox=0,feitas=0;
-    const um=async()=>{while(prox<tot){const i=prox++,pg=await pdf.getPage(i+1),L=await hTextoPag(pg),u=await hPagImg(pg,1080,true);let id="";if(u){id=uid();await iPut(id,u)}R[i]={id,a:hAcha(L)};prog(++feitas,tot)}};
+    const um=async()=>{while(prox<tot){const i=prox++,pg=await pdf.getPage(i+1),L=await hTextoPag(pg),id=uid();await iPut(id,await hPagImg(pg,1080));R[i]={id,a:hAcha(L)};prog(++feitas,tot)}};
     await Promise.all([um(),um(),um()]);
     const dn=hDoNome(f.name),caps=[];let cap=null,tp="";
     const novo=()=>{cap={id:uid(),t:"",res:"",pub:0,pubS:false,cr:Date.now(),cenas:[]};if(tp)cap.tp=tp;caps.push(cap)};
     for(const x of R){if(x.a.tp)tp=x.a.tp;
       if(x.a.n!=null){if(!cap||(cap.n!=null&&cap.n!==x.a.n))novo();if(cap.n==null){cap.n=x.a.n;cap.t=x.a.t;if(tp)cap.tp=tp}}
-      if(!x.id)continue;if(!cap)novo();cap.cenas.push({tx:"",img:x.id})}
+      if(!cap)novo();cap.cenas.push({tx:"",img:x.id})}
     const C=caps.filter(c=>c.cenas.length);
     C.forEach((c,i)=>{if(!c.t)c.t=c.n!=null?"Capítulo "+c.n:(dn.t||"Capítulo "+(i+1));if(c.n==null&&dn.n!=null&&C.length===1)c.n=dn.n});
     return C}
@@ -5785,7 +5773,7 @@ Regras:
     const vai=pub=>{dlg.close();const n=parseInt(v.n);hImportaVarios(F,o,{modo:v.modo,tp:v.tp.trim(),nome:um?v.nome.trim():"",n:um&&!isNaN(n)?n:null,pub})};
     abre(um?"Importar capítulo":"Importar "+F.length+" arquivos",()=>[
       h("p",{class:"muted"},F.map(f=>f.name).join(" · ")),
-      pdf&&hF("Como ler o PDF",hSel(v.modo,[["img","Manhwa: páginas justas"],["txt","Só texto e imagens"]],x=>{v.modo=x})),
+      pdf&&hF("Como ler o PDF",hSel(v.modo,[["img","Manhwa: página inteira"],["txt","Só texto e imagens"]],x=>{v.modo=x})),
       um&&hF(lendo?"Nome do capítulo (procurando…)":"Nome do capítulo (pode editar)",campo("nome","Automático")),
       hD("hs-2col",um&&hF("Número",campo("n","Auto")),hF("Temporada",campo("tp","Ex.: 1"))),
       !um&&h("p",{class:"muted"},"O nome de cada capítulo é detectado automaticamente."),
@@ -6002,16 +5990,10 @@ Regras:
     const inp=h("input",{type:"file",accept:"image/*",multiple:true,hidden:true});
     inp.onchange=async()=>{const F=[...inp.files].sort((a,b)=>a.name.localeCompare(b.name,"pt-BR",{numeric:true}));inp.value="";if(!F.length)return;toast("Adicionando páginas…","info");
       try{for(const f of F){const u=await lerImagem(f,2400,false,"image/jpeg",.82),id=uid();await iPut(id,u);c.cenas.push({tx:"",img:id})}}catch(_){toast("Não consegui abrir uma das imagens.","erro")}pinta()};
-    const apara=async()=>{toast("Ajustando páginas…","info");let n=0;
-      for(const z of c.cenas){try{const u=await iGet(z.img);if(!u)continue;const im=new Image();im.src=u;await im.decode();
-        const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext("2d",{willReadFrequently:true}).drawImage(im,0,0);
-        const j=hJusta(cv);if(j&&j!==cv){const id=uid();await iPut(id,j.toDataURL("image/jpeg",.85));z.img=id;n++}}catch(_){}}
-      toast(n?"Espaços ajustados. Toque em Salvar ✅":"As páginas já estão justas.");pinta()};
     return hD("hs-ed",h("strong",null,"Páginas ("+c.cenas.length+")"),
       hD("hs-pgrade",...c.cenas.map((z,n)=>hD("hs-pg",hImg(z.img,"hs-pg-i"),h("b",null,String(n+1)),
         hD("hs-pg-a",mini(HI.cima,"Subir página",()=>troca(n,n-1),!n),mini(HI.baixo,"Descer página",()=>troca(n,n+1),n===c.cenas.length-1),mini(HI.lixo,"Remover página",()=>{c.cenas.splice(n,1);pinta()}))))),
-      hD("hs-pacoes",h("label",{class:"hs-pk hs-bi"},hSv(HI.foto),h("span",null,"Adicionar páginas"),inp),hBt(HI.cortar,"Tirar espaços",apara,"sec"),
-        hBt(HI.texto,"Escrever texto",()=>{c.cenas.push({tx:"",img:""});pinta()},"sec")))}
+      hD("hs-pacoes",h("label",{class:"hs-pk hs-bi"},hSv(HI.foto),h("span",null,"Adicionar páginas"),inp),hBt(HI.texto,"Escrever texto",()=>{c.cenas.push({tx:"",img:""});pinta()},"sec")))}
 
   function hEc(){const o=hObra(hv.o);if(!o){hv={v:"lib"};return hLib()}
     const x=hv.c&&(o.cap||[]).find(c=>c.id===hv.c),c=hv.dr||(hv.dr=x?{...JSON.parse(JSON.stringify(x)),pubS:!!x.pub}:{id:uid(),t:"",res:"",pub:0,pubS:false,cr:Date.now(),cenas:[{tx:"",img:""}]});
