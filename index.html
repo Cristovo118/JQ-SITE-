@@ -5576,9 +5576,9 @@ Regras:
   const hDom=(doc,capPrimeiro)=>{const B=[];let usou=false;
     const partes=el=>{const out=[];let t="";const fim=()=>{t=t.replace(/[ \t]+/g," ").trim();if(t)out.push({t});t=""};
       (function w(n){n.childNodes.forEach(c=>{if(c.nodeName==="IMG"){fim();out.push({i:c.getAttribute("src")})}else if(c.nodeName==="BR")t+="\n";else if(c.nodeType===3)t+=c.textContent;else w(c)})})(el);fim();return out};
-    [...doc.body.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,figure")].filter(e=>!(e.tagName==="P"&&e.closest("li"))).forEach(el=>{
+    [...doc.body.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,figure,img")].filter(e=>!(e.tagName==="IMG"&&e.parentElement.closest("p,h1,h2,h3,h4,h5,h6,li,figure"))).filter(e=>!(e.tagName==="P"&&e.closest("li"))).forEach(el=>{
       let nv=/^H(\d)$/.test(el.tagName)?+el.tagName[1]:0;if(capPrimeiro&&nv&&!usou){nv=1;usou=true}
-      partes(el).forEach(p=>{if(p.i)return B.push({k:"img",src:p.i});B.push(hCls(p.t,nv))})});
+      (el.tagName==="IMG"?[{i:el.getAttribute("src")}]:partes(el)).forEach(p=>{if(p.i)return B.push({k:"img",src:p.i});B.push(hCls(p.t,nv))})});
     if(!B.length){const t=(doc.body.textContent||"").trim();if(t)return hTxt(t,false)}
     return B};
 
@@ -5696,10 +5696,11 @@ Regras:
     const tp=linhas.map(l=>l.length<60&&/\btemporada\s+(\d{1,3})\b/i.exec(l)).find(Boolean);if(tp)r.tp=tp[1];
     if(achou.length===1){const m=RX.exec(achou[0]),prox=linhas[linhas.indexOf(achou[0])+1]||"";r.n=+m[1];r.t=hBonito(m[2]||(prox.length<50&&!/[.!?…,:"”]$/.test(prox)?prox:""))}
     return r}
-  const hDoNome=nome=>{const t=nome.replace(/\.[^.]+$/,"").replace(/_+/g," ").replace(/\s*\(\d+\)$/,"").trim(),r=hAcha([t]);if(r.n==null)r.t=t.slice(0,80);return r};
+  const hDoNome=nome=>{const t=nome.replace(/\.[^.]+$/,"").replace(/_+/g," ").replace(/\s*\(\d+\)$/,"").trim(),r=hAcha([t]);if(r.n==null){const m=/\bcap(?:[ií]tulo|\.)?\s*(\d{1,4})\b\s*[:\-–—.|]*\s*(.*)$/i.exec(t);if(m){r.n=+m[1];r.t=m[2].trim().slice(0,80)||"Capítulo "+m[1]}else r.t=t.slice(0,80)}return r};
   const hTextoPag=async pg=>{try{return hLinhas((await pg.getTextContent()).items).map(l=>l.t)}catch(_){return[]}};
   async function hDetecta(f){const r={t:"",n:null,tp:""};
     if(hExt(f)==="pdf"){const pdf=await hAbrePdf(f);for(let n=1;n<=Math.min(3,pdf.numPages);n++){const a=hAcha(await hTextoPag(await pdf.getPage(n)));r.tp=r.tp||a.tp;if(a.n!=null){r.n=a.n;r.t=a.t;break}}}
+    if(/^(html?|xhtml)$/.test(hExt(f))){const x=new DOMParser().parseFromString(await hLe(f),"text/html"),a=hAcha([(x.title||"").trim()]);if(a.n!=null&&a.t){r.t=a.t;r.n=a.n}}
     const d=hDoNome(f.name);return{t:r.t||d.t,n:r.n!=null?r.n:d.n,tp:r.tp||d.tp}}
   /* cada página vira uma imagem (3 de cada vez, para ir mais rápido) */
   async function hPdfPaginas(f,prog){const pdf=await hAbrePdf(f),tot=pdf.numPages,R=Array(tot);let prox=0,feitas=0;
@@ -5715,7 +5716,7 @@ Regras:
     return C}
 
   /* HTML com visual próprio (cenas, balões, imagens): guarda igual ao arquivo */
-  const hEhRico=tx=>((tx.match(/<style[^>]*>[\s\S]*?<\/style>/gi)||[]).join("").length>300)||hSoImg(tx);
+  const hEhRico=tx=>((tx.match(/<style[^>]*>[\s\S]*?<\/style>/gi)||[]).join("").length>300)||(tx.match(/<img[^>]+src=["']data:image\//gi)||[]).length>=3||hSoImg(tx);
   /* HTML feito de páginas em imagem (manhwa): tem imagem e quase nenhum texto */
   const hSoImg=tx=>{if(!/<img[^>]+src=["']data:image\//i.test(tx))return false;const d=new DOMParser().parseFromString(tx,"text/html");
     d.querySelectorAll("script,style").forEach(e=>e.remove());return((d.body&&d.body.textContent)||"").trim().length<200};
