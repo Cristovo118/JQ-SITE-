@@ -5953,7 +5953,7 @@ Regras:
   function hLer(){const o=hObra(hv.o),A=o?(o.cap||[]):[],cc=A.find(x=>x.id===hv.c),L=o?(cc&&!cc.pub?A:hPub(o)):[],i=L.findIndex(c=>c.id===hv.c),c=L[i];
     if(!c){hv={v:o?"obra":"lib",o:hv.o};return o?hObraV():hLib()}
     const d=HS(),p=d.prog[o.id];if(d.ult!==o.id||!p||p.c!==c.id){d.ult=o.id;d.prog[o.id]={c:c.id,y:0};salvar()}
-    const y=d.prog[o.id].y||0,w=h("div",{class:"nm-rolo hs-ler hs-full"+(c.rico?" hs-lr":"")+(hSoPag(c)?" hs-manhwa":"")});
+    const y=d.prog[o.id].y||0,w=h("div",{class:"nm-rolo hs-ler hs-full"+(c.rico?" hs-lr":"")+(hSoPag(c)?" hs-manhwa":"")+(!c.rico&&(c.cenas||[]).some(z=>z.img)?" hs-junto":"")});
     let tocou=false;["touchstart","wheel","mousedown","keydown"].forEach(ev=>w.addEventListener(ev,()=>{tocou=true},{passive:true}));
     const salvaY=()=>{const m=w.scrollHeight-w.clientHeight;d.prog[o.id]={c:c.id,y:m>0?w.scrollTop/m:0};salvar()};
     const vai=n=>{if(!n)return;d.prog[o.id]={c:n.id,y:0};salvar();hGo("ler",o.id,n.id)};
@@ -8562,6 +8562,7 @@ html[data-paleta="azul"] #financeiro .fx-hero{background:radial-gradient(120% 90
 .hs-ler{max-width:640px;margin:0 auto}.hs-lr{max-width:none}.hs-lr .hs-ch{display:none}.hs-lr .hs-nav,.hs-lr .hs-rasc{max-width:640px;margin-left:auto;margin-right:auto;width:100%}.hs-rasc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px;padding:8px 12px;border:1px dashed var(--line);border-radius:14px;font-size:.9rem}.hs-li em{cursor:pointer}.hs-ch{margin:8px 0 14px;text-align:center}.hs-ch h2{font-size:1.5rem}
 .hs-cena p{font-size:1.06rem;line-height:1.75;margin:0 0 14px}
 .hs-cena+.hs-cena{border-top:1px dashed var(--line);padding-top:16px;margin-top:6px}
+.hs-junto .hs-ch{display:none}.hs-junto .hs-txt{padding-left:0;padding-right:0}.hs-junto .hs-cena+.hs-cena{border:0;padding-top:0;margin-top:0}.hs-junto .hs-cena-i{border-radius:0;margin:0}.hs-junto .hs-cena p{margin:0;padding:12px 16px}
 .hs-cena-i{display:block;width:100%;border-radius:16px;margin:0 0 14px;background:var(--soft)}
 .hs-nav{display:flex;gap:8px;margin:18px 0 28px}.hs-nav button{flex:1;padding:10px 6px}.hs-nav button:disabled{opacity:.35}
 .hs-ed{padding:12px;margin:10px 0;border-radius:16px;background:var(--soft);display:flex;flex-direction:column;gap:8px}.hs-ed textarea{margin:0}
