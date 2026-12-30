@@ -3508,7 +3508,7 @@ function jogoTela(){
   }catch(e){}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-jogo]");if(!b)return;const u=b.dataset.url;
   $("jogos").classList.add("jogando");document.body.classList.add("jogando");$("palco").classList.toggle("barra-off",s.jbOff==="1");
-  $("jogoFrame").title=b.dataset.jogo;$("jNome").textContent=b.dataset.jogo;$("jAba").href=u;$("jogoFrame").src=u;gravaJogo(b.dataset.jogo)});
+  $("jogoFrame").title=b.dataset.jogo;$("jNome").textContent=b.dataset.jogo;const nu=new URL(u,location.href);nu.searchParams.set("v",Date.now());$("jAba").href=nu.href;$("jogoFrame").src=nu.href;gravaJogo(b.dataset.jogo)});
 $("jFechar").onclick=jogoParar;$("jTela").onclick=jogoTela;
 /* depois de recarregar a página, volta para o jogo que estava aberto */
 const gravaJogo=n=>{n=n||(svLer("jq_jogo")||{}).n;if(n)svGrava("jq_jogo",{n,c:$("palco").classList.contains("cheio")})};
